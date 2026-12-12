@@ -2062,6 +2062,31 @@ window.KK_UI = {
       W.tick.push(function (dt) { W.drawers.forEach(function (d) { if (d.goal === 1) { d.hold -= dt; if (d.hold <= 0) d.goal = 0; } d.open += (d.goal - d.open) * (1 - Math.exp(-dt * 6)); d.g.position.z = d.z0 - d.open * 0.42; }); });
     })();
 
+    /* ---------------- FLOOR 1 extra: the Office and information desk (right-hand back corner) ---------------- */
+    (function () {
+      noOff(); var g = rooms[1];
+      var mDesk = M(0xc9a36a, { r: 0.6 }), mDark = M(0x25252c, { r: 0.5 }), mBlueC = M(0x1f3a6a, { r: 0.9 });
+      bx(g, 3.6, 0.02, 6.2, 5.4, 0.015, -20.0, mBlueC);
+      // information counter
+      bx(g, 0.7, 1.0, 2.6, 4.1, 0.5, -18.5, M(0x5a3322, { r: 0.7 })); bx(g, 0.8, 0.05, 2.7, 4.1, 1.025, -18.5, mDesk); bx(g, 0.04, 0.9, 2.5, 3.74, 0.5, -18.5, mGoldI);
+      var texInfo = cvTex(512, 160, function (q, w, h) { q.fillStyle = "#1f3a6a"; q.fillRect(0, 0, w, h); q.strokeStyle = "#f0c860"; q.lineWidth = 6; q.strokeRect(6, 6, w - 12, h - 12); q.fillStyle = "#ffffff"; q.textAlign = "center"; q.font = "bold 62px Georgia"; q.fillText("INFORMASI", 256, 70); q.font = "34px Georgia"; q.fillText("Information · Office", 256, 120); });
+      [-1, 1].forEach(function (s) { bx(g, 0.06, 1.2, 0.06, 4.1, 1.6, -18.5 + s * 1.2, mDark); });
+      var sg = pl(g, 2.4, 0.75, 3.86, 2.05, -18.5, new THREE.MeshBasicMaterial({ map: texInfo }), -Math.PI / 2); bx(g, 0.04, 0.8, 2.46, 3.9, 2.05, -18.5, mGoldI);
+      bx(g, 0.18, 0.04, 0.3, 4.1, 1.07, -17.6, M(0xf4f1ea)); bx(g, 0.18, 0.04, 0.3, 4.1, 1.1, -19.2, M(0xf4f1ea)); cy(g, 0.05, 0.04, 0.09, 4.0, 1.09, -18.5, mBrass2(), 10);
+      function mBrass2() { return M(0xd9a441, { r: 0.3, m: 0.8 }); }
+      // two desks with computers, chairs, a filing cabinet and the events notice board
+      [-20.6, -22.8].forEach(function (z) {
+        bx(g, 0.9, 0.05, 1.7, 7.0, 0.75, z, mDesk); bx(g, 0.86, 0.7, 0.05, 7.0, 0.37, z - 0.8, M(0x5a3322)); bx(g, 0.86, 0.7, 0.05, 7.0, 0.37, z + 0.8, M(0x5a3322));
+        bx(g, 0.04, 0.34, 0.56, 7.15, 1.0, z, mDark); bx(g, 0.02, 0.28, 0.5, 7.12, 1.0, z, new THREE.MeshBasicMaterial({ color: 0x9fd0ff })); bx(g, 0.2, 0.02, 0.4, 6.78, 0.79, z, mDark); bx(g, 0.2, 0.01, 0.3, 6.78, 0.785, z + 0.55, M(0xf4f1ea));
+        bx(g, 0.5, 0.06, 0.5, 6.1, 0.38, z, mDark); bx(g, 0.06, 0.5, 0.5, 5.86, 0.62, z, mDark); cy(g, 0.04, 0.04, 0.36, 6.1, 0.18, z, mDark, 8);
+      });
+      bx(g, 0.5, 1.4, 0.8, 7.2, 0.7, -24.4, M(0x7a7a84, { m: 0.4, r: 0.5 })); [0.3, 0.7, 1.1].forEach(function (y) { bx(g, 0.02, 0.3, 0.6, 6.94, y, -24.4, M(0x8a8a94)); });
+      var texEv = cvTex(256, 320, function (q, w, h) { q.fillStyle = "#b58a52"; q.fillRect(0, 0, w, h); q.fillStyle = "#4a1018"; q.fillRect(0, 0, w, 56); q.fillStyle = "#f3d98b"; q.textAlign = "center"; q.font = "bold 34px Georgia"; q.fillText("Acara · Events", w / 2, 40); [[20, 76, 100, 100, "#f4efe0"], [136, 76, 100, 100, "#cfe6f6"], [20, 196, 100, 100, "#f6d7c8"], [136, 196, 100, 100, "#e6f0cf"]].forEach(function (r) { q.fillStyle = r[4]; q.fillRect(r[0], r[1], r[2], r[3]); q.fillStyle = "#555"; for (var i = 0; i < 4; i++) q.fillRect(r[0] + 10, r[1] + 14 + i * 20, 80 - i * 8, 6); }); });
+      bx(g, 0.05, 1.5, 1.2, 7.47, 1.6, -16.4, mGoldI); pl(g, 1.1, 1.4, 7.43, 1.6, -16.4, new THREE.MeshBasicMaterial({ map: texEv }), -Math.PI / 2);
+      rc(1, 3.7, 4.5, -19.9, -17.1); rc(1, 6.5, 7.5, -21.5, -19.7); rc(1, 6.5, 7.5, -23.7, -21.9); rc(1, 6.9, 7.5, -24.8, -24.0);
+      st(1, "office", 3.0, -18.5, 2.2, 4.1, -18.5); hit(g, 1, "office", 0.9, 1.3, 2.8, 4.1, 0.6, -18.5); st(1, "events", 6.2, -16.4, 1.4, 7.4, -16.4); hit(g, 1, "events", 0.3, 1.6, 1.3, 7.43, 1.6, -16.4);
+    })();
+
     /* ---------------- FLOOR 3 : Sangha dining, rest rooms, Ngondro stations, the 4 reminders ---------------- */
     makeRoom(3); lift_stairs(3);
     (function () {
@@ -2262,6 +2287,7 @@ window.KK_UI = {
     }
     W.fireSeats.forEach(function (q) { seat(0, q.x, q.h, q.z, q.rot); });
     seat(2, 0, 0.47, -19.5, 0);
+    [-20.6, -22.8].forEach(function (z) { seat(1, 6.1, 0.4, z, Math.PI / 2); });
     [-1, 1].forEach(function (sd) { [2.6, 3.9].forEach(function (ax) { [-19.4, -18.4, -17.4, -16.4].forEach(function (z) { seat(2, sd * ax, 0.17, z, sd < 0 ? Math.PI / 2 : -Math.PI / 2); }); }); });
     [-5.9, -3.4].forEach(function (tx) { [-0.85, 0.85].forEach(function (dx) { [-9.6, -11.0, -12.4, -13.8].forEach(function (z) { seat(1, tx + dx, 0.45, z, dx < 0 ? Math.PI / 2 : -Math.PI / 2); }); }); });
     W.f2cols.forEach(function (cx) { for (var row = 0; row < 11; row++) seat(2, cx, 0.17, -3.6 - row * 1.15, Math.PI); });
@@ -2432,11 +2458,10 @@ window.KK_UI = {
       var ht = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.6, 1.1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); ht.position.set(0, 1.1, 0); ht.userData = { npc: W.people.length, floor: p.floor }; p.g.add(ht); c.hitTargets.push(ht); p.hit = ht;
       if (p.hitA) { p.g.remove(p.hitA); var hi = c.hitTargets.indexOf(p.hitA); if (hi >= 0) c.hitTargets.splice(hi, 1); p.hitA = null; } W.people.push({ name: name, en: en, id: idn, p: p, kind: kind }); return p;
     }
-    var texEmb = cvTex(128, 128, function (q, w, h) {
-      q.clearRect(0, 0, w, h); q.translate(64, 64); q.strokeStyle = "#f0c860"; q.fillStyle = "#f0c860"; q.lineWidth = 9; q.beginPath(); q.arc(0, 0, 50, 0, 6.3); q.stroke(); q.lineWidth = 5;
-      for (var k = 0; k < 8; k++) { q.save(); q.rotate(k * Math.PI / 4); q.beginPath(); q.moveTo(0, 0); q.lineTo(0, -46); q.stroke(); q.beginPath(); q.arc(0, -50, 7, 0, 6.3); q.fill(); q.restore(); }
-      q.beginPath(); q.arc(0, 0, 16, 0, 6.3); q.fill(); q.fillStyle = "#1f4a8a"; q.beginPath(); q.arc(0, 0, 8, 0, 6.3); q.fill();
-    });
+    /* the Karma Kagyu symbol (supplied by the center) on a round white patch, worn by every helper */
+    var EMB_IMG = "data:image/png;base64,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";
+    var texEmb = cvTex(128, 128, function (q, w, h) { q.clearRect(0, 0, w, h); q.fillStyle = "#ffffff"; q.beginPath(); q.arc(64, 64, 60, 0, 6.3); q.fill(); q.strokeStyle = "#f0c860"; q.lineWidth = 5; q.stroke(); });
+    (function () { var im = new Image(); im.onload = function () { var q = texEmb.image.getContext("2d"); q.drawImage(im, 12, 12, 104, 104); texEmb.needsUpdate = true; }; im.src = EMB_IMG; })();
     function isNight() { return c.state.tod < 0.5; }
     // resolve a stop that points at a bonfire seat or a bed
     function resolve(s) {
@@ -2456,17 +2481,17 @@ window.KK_UI = {
     }
     function crew(name, kind, f, o, en, idn, stops) {
       // helpers never stand at the altar or the throne of the puja hall: only the Sangha lead or sit there
-      if (kind !== "sangha") stops.forEach(function (q) { if (q.f === 2 && q.z != null && q.z < -15) q.z = -14.0; });
+      if (kind !== "sangha") stops.forEach(function (q) { if (q.f === 2 && q.z != null && q.z < -15 && !q.keep) q.z = -14.0; });
       var blue = 0x2a5aa8, first = resolve(stops[0]), sangha = kind === "sangha";
       var p = npc(first.f != null ? first.f : f, first.x, first.z, sangha ? { robe: o.robe, sash: o.sash, hair: "bald", hat: o.hat, skin: o.skin, scale: o.scale, rot: first.rot || 0 } : { robe: blue, sash: blue, hair: o.hair, skin: o.skin, hairC: o.hairC, scale: o.scale, rot: 0 });
       p.g.rotation.order = "YXZ";
       if (!sangha) {
         var pants = new THREE.MeshStandardMaterial({ color: o.pants || 0x232a3a, roughness: 0.8 }); p.skirt.material = pants; p.legs.forEach(function (l) { l.children[0].material = pants; });
-        var em = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), new THREE.MeshBasicMaterial({ map: texEmb, transparent: true, depthWrite: false })); em.position.set(0, 0.52, 0.375); em.rotation.x = -0.12; p.upper.add(em);
+        var em = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ map: texEmb, transparent: true, depthWrite: false })); em.position.set(0, 0.52, 0.375); em.rotation.x = -0.12; p.upper.add(em);
         if (o.apron) { var ap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.62, 0.03), new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.9 })); ap.position.set(0, 0.6, 0.455); p.g.add(ap); }
         var tray = new THREE.Group(); cy(tray, 0.3, 0.3, 0.03, 0, 0, 0, new THREE.MeshStandardMaterial({ color: 0xc8c8d0, metalness: 0.5, roughness: 0.4 }), 16); [[-0.1, 0xe9d7a0], [0.1, 0xc66a2a], [0, 0xf2f2e8]].forEach(function (q) { cy(tray, 0.09, 0.07, 0.07, q[0], 0.05, q[0] * 0.4, M(q[1]), 10); }); tray.position.set(0, 0.34, 0.68); tray.visible = false; p.upper.add(tray); p.tray = tray;
       }
-      p.mode = "helper"; p.hspd = 0; p.hi = 0; p.stops = stops; p.stuck = 0; person(p, name, en, idn, sangha ? "sangha" : "helper");
+      p.mode = "helper"; p.hspd = 0; p.hi = 0; p.stops = stops; p.stuck = 0; p.crewName = name; p.crewKind = kind; person(p, name, en, idn, sangha ? "sangha" : "helper");
       // start at the first stop that fits the time of day
       var k = 0; while (k < stops.length && !okNow(stops[k])) k++; p.hi = k % stops.length; resolve(stops[p.hi]); if (stops[p.hi].f !== p.floor) { var par = stops[p.hi].f === 0 ? OUT : rooms[stops[p.hi].f]; par.add(p.g); p.floor = stops[p.hi].f; p.hit.userData.floor = p.floor; }
       p.x = stops[p.hi].x; p.z = stops[p.hi].z; p.g.position.set(p.x, 0, p.z); applyStop(p, stops[p.hi]); p.hwait = stops[p.hi].t * Math.random();
@@ -2505,8 +2530,135 @@ window.KK_UI = {
     crew("Ibu Masak Anna", "helper", 3, { hair: "bun", skin: 2, hairC: 0x8a8a92, scale: 0.97, pants: 0x1f2f55, apron: true }, "Cook: cooks on floor 3, serves food on floors 1 and 3 and clears the dirty plates.", "Juru masak: memasak di lantai 3, menyajikan makanan di lantai 1 dan 3 dan membereskan piring kotor.", [
       { f: 3, x: -5.7, z: -11.6, t: 22, rot: -Math.PI / 2, pose: "wheel" }, { f: 3, x: -0.4, z: -4.4, t: 11, rot: 0, pose: "carry", tray: true }, { f: 3, x: -5.7, z: -11.6, t: 16, rot: -Math.PI / 2, pose: "wheel" }, { f: 1, x: -4.6, z: -12.2, t: 11, rot: Math.PI / 2, pose: "carry", tray: true },
       { f: 1, x: -4.6, z: -9.8, t: 10, rot: Math.PI / 2, pose: "carry", tray: true }, { f: 3, x: 3.0, z: -6.8, t: 10, rot: 0, pose: "carry", tray: true }]);
+    crew("Pijen", "helper", 2, { hair: "short", skin: 2, scale: 1.0, pants: 0x232a3a }, "Translator: usually sits on the 2nd floor beside the Sangha and translates the Puja Leader's teachings and speeches (Tibetan/English into Indonesian).", "Penerjemah: biasanya duduk di lantai 2 di samping Sangha dan menerjemahkan ucapan serta ajaran Pemimpin Puja (Tibet/Inggris ke bahasa Indonesia).", [
+      { f: 2, x: 3.9, z: -18.4, rot: -Math.PI / 2, t: 80, sit: true, pose: "chant", keep: true, w: "d" }, { f: 2, x: 5.0, z: -11.0, rot: Math.PI, t: 12, w: "d" }, { f: 1, x: 4.6, z: -14.0, rot: Math.PI, t: 12, w: "d" },
+      { f: 2, x: 3.9, z: -18.4, rot: -Math.PI / 2, t: 80, sit: true, pose: "chant", keep: true, w: "d" }, { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: -0.4, z: -18.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
+    crew("Asan", "helper", 1, { hair: "short", skin: 3, scale: 1.04, pants: 0x2a2a30 }, "Office helper: gives information about the events and the center and helps with general matters.", "Staf kantor: memberi informasi tentang acara dan vihara serta membantu urusan umum.", [
+      { f: 1, x: 6.1, z: -20.6, rot: Math.PI / 2, t: 45, sit: true, w: "d" }, { f: 1, x: 3.1, z: -18.0, rot: -Math.PI / 2, t: 25, w: "d" }, { f: 1, x: 6.2, z: -16.4, rot: Math.PI / 2, t: 12, w: "d" }, { f: 2, x: 6.6, z: -10.0, rot: -Math.PI / 2, t: 10, w: "d" },
+      { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: -0.4, z: -17.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
+    crew("Nelly", "helper", 1, { hair: "ponytail", skin: 2, scale: 0.96, pants: 0x1f2f55 }, "Office helper: gives information about the events and the center and helps with general matters.", "Staf kantor: memberi informasi tentang acara dan vihara serta membantu urusan umum.", [
+      { f: 1, x: 3.1, z: -19.2, rot: -Math.PI / 2, t: 35, w: "d" }, { f: 1, x: 6.1, z: -22.8, rot: Math.PI / 2, t: 40, sit: true, w: "d" }, { f: 1, x: 1.0, z: -12.0, rot: 0, t: 12, w: "d" }, { f: 3, x: 0.0, z: -5.0, rot: 0, t: 10, w: "d" },
+      { f: 3, x: 1.9, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: -0.4, z: -16.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
+    crew("Rina", "helper", 1, { hair: "long", skin: 1, scale: 0.95, pants: 0x232a3a }, "Office helper: gives information about the events and the center and helps with general matters.", "Staf kantor: memberi informasi tentang acara dan vihara serta membantu urusan umum.", [
+      { f: 1, x: 6.2, z: -17.2, rot: Math.PI / 2, t: 20, w: "d" }, { f: 1, x: 3.1, z: -17.8, rot: -Math.PI / 2, t: 35, w: "d" }, { f: 2, x: 5.2, z: -6.0, rot: Math.PI, t: 12, w: "d" }, { f: 1, x: 3.1, z: -19.0, rot: -Math.PI / 2, t: 30, w: "d" },
+      { f: 3, x: 0.9, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: -0.4, z: -15.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
+    /* =========================================================== PUJA: gathering, chanting, Kalpe service */
+    var PJ = W.pj = { on: false, venue: 2, phase: "", chantAll: false, eatNow: false, ents: [], ext: {}, ready: 0 };
+    (function () {
+      var PI = Math.PI, mCup = M(0xf4f1ea, { r: 0.5 }), mTea = M(0xa8642a, { r: 0.6 }), mBun = M(0xe9c27a, { r: 0.8 }), mFruit = M(0xe0602a, { r: 0.6 });
+      W.mkKalpe = function () { var g = new THREE.Group(); cy(g, 0.06, 0.045, 0.1, 0, 0.05, 0, mCup, 12); cy(g, 0.055, 0.055, 0.01, 0, 0.095, 0, mTea, 12); sp(g, 0.05, 0.12, 0.04, 0.02, mBun, 1, 0.8, 1); sp(g, 0.035, -0.11, 0.035, 0.03, mFruit); return g; };
+      function hand(p) { return p.arms && p.arms[1] && p.arms[1].children[1]; }
+      W.pjGive = function (p) { if (!p || p.kal) return; var h = hand(p); if (!h) return; var k = W.mkKalpe(); k.position.set(0, -0.05, 0.12); h.add(k); p.kal = k; };
+      W.pjTake = function (p) { if (p && p.kal) { p.kal.parent && p.kal.parent.remove(p.kal); p.kal = null; } };
+      function reparent(p, f) { var par = f === 0 ? OUT : rooms[f]; if (f >= 0) par.add(p.g); else if (p.g.parent) p.g.parent.remove(p.g); p.floor = f; if (p.hit) p.hit.userData.floor = f; if (p.hitA) p.hitA.userData.floor = f; }
+      function sitDown(p, pl) { c.setSit(p, true); p.g.position.y = pl.y == null ? 0.18 : pl.y; p.x = pl.x; p.z = pl.z; p.rot = pl.rot; p.hspd = 0; if (p.tray) p.tray.visible = false; }
+      function standUp(p) { c.setSit(p, false); p.g.position.y = 0; p.g.rotation.x = 0; c.setPose(p, "idle", 0); }
+      // ---- venue plans
+      var HELPERS = ["Erwin", "Kusnin", "Ibu Masak Anna", "Asan", "Nelly", "Rina", "Pijen"];
+      function planF2() {
+        var cr = { "Rinpoche": { x: 0, z: -19.5, rot: 0, y: 0.48 }, "Khenpo Norbu": { x: 2.6, z: -19.4, rot: -PI / 2 }, "Umze Tashi": { x: -3.9, z: -19.4, rot: PI / 2 }, "Lama Kota": { x: -2.6, z: -19.4, rot: PI / 2 }, "Lama Tashi": { x: -3.9, z: -18.4, rot: PI / 2 }, "Tjipa La": { x: 3.9, z: -19.4, rot: -PI / 2 }, "Umze Tshering": { x: 3.9, z: -16.4, rot: -PI / 2 }, "Pijen": { x: 3.9, z: -18.4, rot: -PI / 2 },
+          "Erwin": { x: 5.6, z: -4.75, rot: PI }, "Kusnin": { x: 5.6, z: -5.9, rot: PI }, "Ibu Masak Anna": { x: 5.6, z: -7.05, rot: PI }, "Asan": { x: 5.6, z: -8.2, rot: PI }, "Nelly": { x: 4.0, z: -4.75, rot: PI }, "Rina": { x: 4.0, z: -5.9, rot: PI } };
+        var ex = []; for (var r = 3; r <= 8; r++) ex.push({ x: 4.0, z: -3.6 - r * 1.15, rot: PI }); for (r = 5; r <= 10; r++) ex.push({ x: 5.6, z: -3.6 - r * 1.15, rot: PI });
+        return { f: 2, crew: cr, ext: ex, arrive: [{ x: -3.2, z: -8 }, { x: -3.2, z: -2.4 }, { x: 4.8, z: -2.4 }], spawn: { x: -6.0, z: -8.0 }, lane: 4.8 };
+      }
+      function planF0() {
+        var sa = W.fireSeats.filter(function (q) { return q.kind === "sangha"; }), de = W.fireSeats.filter(function (q) { return q.kind === "devotee"; }), ld = W.fireSeats.filter(function (q) { return q.kind === "leader"; })[0];
+        function at(q, y) { return { x: q.x, z: q.z, rot: q.rot, y: y }; }
+        var cr = { "Khenpo Norbu": { x: ld.x, z: ld.z, rot: 0, y: 0.38 }, "Umze Tashi": at(sa[1], 0.18), "Lama Kota": at(sa[2], 0.18), "Lama Tashi": at(sa[3], 0.18), "Tjipa La": at(sa[4], 0.18), "Rinpoche": { x: -1.7, z: ld.z + 0.2, rot: 0, y: 0.18 }, "Umze Tshering": { x: 1.7, z: ld.z + 0.2, rot: 0, y: 0.18 } };
+        [0, 3, 4, 7, 8, 11, 12].forEach(function (k, i) { cr[HELPERS[i]] = at(de[k], 0.18); });
+        var ex = [at(de[15], 0.18), at(de[16], 0.18), at(de[17], 0.18)];
+        [[-3.9, 16.8], [3.9, 16.8], [-3.9, 19.6], [3.9, 19.6], [-3.9, 22.4], [3.9, 22.4], [-1.5, 23.8], [1.5, 23.8]].forEach(function (q) { ex.push({ x: q[0], z: q[1], rot: Math.atan2(FX - q[0], FZ - q[1]), y: 0.18 }); });
+        return { f: 0, crew: cr, ext: ex, arrive: [], spawn: { x: 0, z: 2.4 }, extSpawn: { x: 0, z: 30.5 }, lane: 0 };
+      }
+      function pool(f, n) {
+        var key = f; if (PJ.ext[key] && PJ.ext[key].length >= n) return PJ.ext[key]; var arr = PJ.ext[key] = PJ.ext[key] || [];
+        while (arr.length < n) { var i = arr.length, p = lay(f, 0, 0, { rot: 0 }, 900 + i * 7 + f * 3, i % 2 ? "f" : "m"); p.mode = "helper"; p.hspd = 0; reparent(p, -1); arr.push(p); }
+        return arr;
+      }
+      function mkEnt(p, pl, kind) { return { p: p, pl: pl, kind: kind, st: "idle", delay: 0, route: [], ri: 0, stuck: 0, srv: null, pau: 0 }; }
+      // ---- start / phases
+      W.pjStart = function (venue) {
+        if (PJ.on) return false; var P = PJ.plan = venue === 0 ? planF0() : planF2(); PJ.on = true; PJ.venue = venue; PJ.floor = P.f; PJ.phase = "gather"; PJ.chantAll = false; PJ.eatNow = false; PJ.ents = []; PJ.t = 0;
+        var k = 0;
+        W.helpers.forEach(function (h) { var pl = P.crew[h.crewName]; if (!pl) return; var e = mkEnt(h, pl, h.crewKind === "sangha" ? "sangha" : "helper"); e.delay = 1 + k * 1.4 + Math.random() * 2; k++; e.name = h.crewName; h.pj = e; PJ.ents.push(e); if (h.floor === P.f && h.sit) { /* already seated somewhere */ } });
+        var ex = pool(P.f, P.ext.length); P.ext.forEach(function (pl, i) { var e = mkEnt(ex[i], pl, "ext"); e.delay = 3 + i * 1.3 + Math.random() * 2; e.name = "ext" + i; PJ.ents.push(e); });
+        return true;
+      };
+      W.pjPhase = function (ph) {
+        PJ.phase = ph;
+        if (ph === "chant" || ph === "speech" || ph === "chant2") PJ.chantAll = true;
+        if (ph === "serve") { PJ.chantAll = false; PJ.ents.forEach(function (e) { if (e.kind === "helper") startServe(e); }); }
+        if (ph === "mantra") { PJ.chantAll = true; giveAll(); }
+        if (ph === "enjoy") { PJ.chantAll = false; PJ.eatNow = true; }
+        if (ph === "chant2") { PJ.eatNow = false; takeAll(); PJ.ents.forEach(function (e) { if (e.kind === "helper" && e.st === "stand") { e.route = [{ x: e.pl.x, z: e.pl.z }]; e.ri = 0; e.pau = 0; } }); }
+        if (ph === "end") W.pjEnd();
+      };
+      function people() { var a = []; W.npcs.forEach(function (p) { if (p.floor === PJ.floor && p.mode === "sit") a.push(p); }); PJ.ents.forEach(function (e) { if (e.st === "sit") a.push(e.p); }); return a; }
+      function giveAll() { people().forEach(W.pjGive); }
+      function takeAll() { W.npcs.forEach(W.pjTake); PJ.eatNow = false; }
+      function startServe(e) {
+        var P = PJ.plan, j = PJ.ents.filter(function (q) { return q.kind === "helper"; }).indexOf(e), lanes = P.f === 2 ? [4.8, 0.8, -0.8, 4.8, 0.8, -0.8, -3.2] : [-3.6, 3.6, -3.6, 3.6, -3.6, 3.6, -3.6];
+        var lx = lanes[j % lanes.length], r = [];
+        if (P.f === 2) { if (e.p.sit) { var sx = e.pl.x; if (sx < 4.7 && e.name === "Pijen") { r.push({ x: 1.8, z: e.pl.z }); r.push({ x: 1.8, z: -14 }); } else r.push({ x: 4.8, z: e.pl.z }); }
+          r.push({ x: lx, z: -2.6 }); for (var z = -4.4; z >= -13.2; z -= 2.3) r.push({ x: lx, z: z, pau: 1.7 }); r.push({ x: lx, z: -2.6 }); r.push({ x: 4.8, z: -2.6 }); r.push({ x: 4.8, z: e.pl.z }); }
+        else { var z0 = e.pl.z; r.push({ x: lx, z: z0 }); for (var a = 0; a < 4; a++) r.push({ x: lx, z: z0 + (j % 2 ? 1 : -1) * (a + 1) * 1.9, pau: 1.7 }); r.push({ x: e.pl.x * 0.7, z: e.pl.z }); }
+        e.route = r; e.ri = 0; e.st = "stand"; e.srv = true;
+      }
+      W.pjEnd = function () {
+        PJ.phase = "end"; PJ.chantAll = false; takeAll();
+        PJ.ents.forEach(function (e) {
+          if (e.kind === "ext") { if (e.st === "gone") return; if (e.p.sit) standUp(e.p); var P = PJ.plan; e.route = P.f === 2 ? [{ x: 4.8, z: e.pl.z }, { x: 4.8, z: -2.4 }, { x: -3.2, z: -2.4 }, { x: -3.2, z: -8 }, P.spawn] : [{ x: e.pl.x * 1.2, z: 26 }, PJ.plan.extSpawn]; e.ri = 0; e.st = "leave"; }
+          else { var p = e.p; if (e.st === "sit" || e.st === "stand" || e.st === "walk") { if (p.sit) standUp(p); p.pj = null; p.arrived = true; p.hwait = 0.5 + Math.random() * 3; p.hspd = 0; if (p.tray) p.tray.visible = false; e.st = "done"; } else { p.pj = null; p.arrived = true; p.hwait = 1; e.st = "done"; } }
+        });
+        setTimeout(function () { PJ.on = false; }, 100);
+      };
+      // ---- per frame
+      function walk(e, tx, tz, dt, spd) {
+        var p = e.p, dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz); if (d < 0.18) return true;
+        p.hspd = spd; p.rot += c.angDiff(p.rot, Math.atan2(dx, dz)) * (1 - Math.exp(-dt * 6)); var q = { x: p.x + Math.sin(p.rot) * spd * dt, z: p.z + Math.cos(p.rot) * spd * dt }, ox = q.x, oz = q.z;
+        if (e.kind !== "ext" && d > 1.5) c.pushOut(q, 0.4, W.cols[p.floor]); if (Math.hypot(q.x - ox, q.z - oz) > 0.02) e.stuck += dt; else e.stuck = Math.max(0, e.stuck - dt); p.x = q.x; p.z = q.z; if (e.stuck > 3.5) { p.x = tx; p.z = tz; e.stuck = 0; return true; } return false;
+      }
+      function wantPose(e) {
+        var p = e.p, w = PJ.eatNow && p.kal ? "eat" : PJ.chantAll ? "chant" : "idle"; if (p.pose !== w) c.setPose(p, w, 0);
+      }
+      function tickEnt(e, dt) {
+        var p = e.p, P = PJ.plan, near = P.f === W.cur;
+        if (e.st === "idle") { e.delay -= dt; if (e.delay > 0) return; e.st = "start"; }
+        if (e.st === "start") {
+          if (p.sit && !(e.kind === "ext")) { /* leave the old seat */ standUp(p); }
+          var from = p.floor;
+          if (e.kind === "ext") { reparent(p, P.f); var sp0 = P.extSpawn || P.spawn; p.x = sp0.x + (Math.random() - 0.5); p.z = sp0.z; p.g.position.set(p.x, 0, p.z); }
+          else if (from !== P.f) { reparent(p, P.f); p.x = P.spawn.x; p.z = P.spawn.z; p.g.position.set(p.x, 0, p.z); }
+          var r = []; if (P.f === 2 && (e.kind === "ext" || from !== 2)) { P.arrive.forEach(function (q) { r.push(q); }); if (e.kind !== "sangha" || true) r.push({ x: 4.8, z: e.pl.z }); if (e.kind === "sangha") r = [{ x: -3.2, z: -8 }, { x: -3.2, z: -12.5 }, { x: e.pl.x < 0 ? -1.0 : 1.0, z: -14.5 }]; }
+          else if (P.f === 2) { if (e.kind !== "sangha") r.push({ x: 4.8, z: Math.min(-3, Math.max(-14, e.pl.z)) }); }
+          r.push({ x: e.pl.x, z: e.pl.z }); e.route = r; e.ri = 0; e.st = "walk";
+        }
+        if (e.st === "walk" || e.st === "leave" || e.st === "stand") {
+          if (!near && e.st !== "stand") { // out of sight: jump
+            if (e.st === "walk") { sitDown(p, e.pl); e.st = "sit"; } else if (e.st === "leave") { e.st = "gone"; reparent(p, -1); } return; }
+          if (!near && e.st === "stand") { e.st = "walk"; e.route = [{ x: e.pl.x, z: e.pl.z }]; e.ri = 0; p.x = e.pl.x; p.z = e.pl.z; sitDown(p, e.pl); e.st = "sit"; if (p.tray) p.tray.visible = false; return; }
+          var w = e.route[e.ri]; if (!w) { if (e.st === "leave") { e.st = "gone"; reparent(p, -1); p.hspd = 0; } else if (e.st === "stand") { e.st = "walk"; e.route = [{ x: e.pl.x, z: e.pl.z }]; e.ri = 0; } else { sitDown(p, e.pl); e.st = "sit"; } return; }
+          if (e.pau > 0) { e.pau -= dt; p.hspd = 0; return; }
+          if (e.st === "stand") { c.setPose(p, "carry", 0); if (p.tray) p.tray.visible = true; }
+          else if (p.pose !== "idle" && e.st !== "walk") c.setPose(p, "idle", 0);
+          if (walk(e, w.x, w.z, dt, e.st === "leave" ? 1.7 : 1.6)) { if (w.pau) e.pau = w.pau; e.ri++; if (e.st === "walk" && e.ri >= e.route.length) { /* final: seat */ } }
+          if (e.st === "walk" && !e.route[e.ri]) { sitDown(p, e.pl); e.st = "sit"; }
+          return;
+        }
+        if (e.st === "sit") { wantPose(e); }
+      }
+      W.tick.push(function (dt) {
+        if (!PJ.on) return; PJ.t += dt;
+        PJ.ents.forEach(function (e) { if (e.st === "done" || e.st === "gone") return; tickEnt(e, dt); if (e.p.floor === W.cur) { /* sync handled by update */ } });
+        // helpers give out the Kalpe as they pass: people close to a serving helper get a cup
+        if (PJ.phase === "serve") PJ.ents.forEach(function (h) { if (h.kind === "helper" && h.st === "stand" && h.p.floor === PJ.floor) people().forEach(function (q) { if (!q.kal && Math.hypot(q.x - h.p.x, q.z - h.p.z) < 2.2) W.pjGive(q); }); });
+      });
+      W.pjFind = function (name) { var r = null; PJ.ents.forEach(function (e) { if (e.name === name) r = e; }); return r; };
+    })();
+
     function helperTick(dt) {
       W.helpers.forEach(function (h) {
+        if (h.pj) return;
         var s = h.stops[h.hi], cur = W.cur; resolve(s);
         if (!h.arrived && (s.sit || s.lie) && W.playerSpot && W.playerSpot.floor === h.floor && Math.hypot(W.playerSpot.x - s.x, W.playerSpot.z - s.z) < 0.9) { h.hi = (h.hi + 1) % h.stops.length; return; }   // the player is using that seat or bed
         if (!h.arrived) {
@@ -2543,7 +2695,8 @@ window.KK_UI = {
           if (p.mode === "wait") { p.t -= dt; if (p.t <= 0) { p.tx = p.wb[0] + Math.random() * (p.wb[1] - p.wb[0]); p.tz = p.wb[2] + Math.random() * (p.wb[3] - p.wb[2]); p.mode = "walk"; p.stuck = 0; } }
           else { var dx = p.tx - p.x, dz = p.tz - p.z, d = Math.hypot(dx, dz); if (d < 0.4 || p.stuck > 6) { p.mode = "wait"; p.t = 2 + Math.random() * 5; } else { spd = 1.3; p.rot += c.angDiff(p.rot, Math.atan2(dx, dz)) * (1 - Math.exp(-dt * 5)); var q2 = { x: p.x + Math.sin(p.rot) * spd * dt, z: p.z + Math.cos(p.rot) * spd * dt }; c.pushOut(q2, 0.4, W.cols[cur]); p.x = q2.x; p.z = q2.z; p.stuck += dt; } }
         } else if (p.pr === "pray" || p.mode === "stand") { p.cyc -= dt; if (p.pr === "pray" && p.cyc < 0) { c.setPose(p, "pray", 5); p.cyc = 8 + Math.random() * 6; } }
-        if (p.mode === "sit" && p.pr === "sit") { p.cyc -= dt; if (p.cyc < 0) { c.setPose(p, Math.random() < 0.5 ? "chant" : "idle", 8); p.cyc = 10 + Math.random() * 10; } }
+        if (PJ.on && p.mode === "sit" && p.floor === PJ.floor) { var wp = PJ.eatNow && p.kal ? "eat" : PJ.chantAll ? "chant" : null; if (wp && p.pose !== wp) c.setPose(p, wp, 0); if (!wp && (p.pose === "eat" || p.pose === "chant") && p.poseDur === 0) c.setPose(p, "idle", 0); }
+        else if (p.mode === "sit" && p.pr === "sit") { p.cyc -= dt; if (p.cyc < 0) { c.setPose(p, Math.random() < 0.5 ? "chant" : "idle", 8); p.cyc = 10 + Math.random() * 10; } }
         p.g.position.x = p.x; p.g.position.z = p.z; p.g.rotation.y = p.rot; c.animateWalker(p, dt, spd);
       });
     };
@@ -2678,7 +2831,7 @@ window.KK_UI = {
     function openCard(html, cls) { closePanel(); var wrap = document.createElement("div"); wrap.className = "kk-panel " + (cls || ""); wrap.innerHTML = '<div class="kk-card">' + html + "</div>"; layer.appendChild(wrap); panelAnchor = { x: me.x, z: me.z, f: W.cur }; panelKeep = /kk-keep/.test(cls || ""); panel = { el: wrap, close: function () { wrap.remove(); panel = null; } }; wrap.addEventListener("click", function (e) { if (e.target === wrap) closePanel(); }); return wrap; }
 
     /* ---- prayers (editable content) ---- */
-    function prayerItems() { var p = opts.getContent && opts.getContent("prayers"); var d = window.KK_DEFAULTS && window.KK_DEFAULTS.prayers; return ((p && p.items && p.items.length ? p : d) || { items: [] }).items; }
+    function prayerItems() { var p = opts.getContent && opts.getContent("prayers"); var d = window.KK_DEFAULTS && window.KK_DEFAULTS.prayers; var it = ((p && p.items && p.items.length ? p : d) || { items: [] }).items; return it.some(function (x) { return x.id === "kalpe"; }) ? it : it.concat([KALPE]); }
     function tr(v) { return v == null ? "" : typeof v === "string" ? v : (v[window.KK && KK.lang] || v.en || v.id || ""); }
     var prayTimer = 0, prayRunning = false;
     function stopPrayer() { clearTimeout(prayTimer); prayRunning = false; sfx.chant(false); var rb = document.querySelector("[data-run]"); if (rb) rb.textContent = "▶ " + t("Recite together", "Ucapkan bersama"); var hl = document.querySelectorAll(".kk-lines p.hl"); for (var q = 0; q < hl.length; q++) hl[q].classList.remove("hl"); }
@@ -2707,6 +2860,7 @@ window.KK_UI = {
       })();
     }
     function finishPrayer(item) {
+      if (item.id === "kalpe") { addMerit(3); if (pj.on) { pj.recited = true; pj.joined = true; toast(t("Now you may enjoy the Kalpe 🍵", "Sekarang Anda boleh menikmati Kalpe 🍵"), 3600); pjRefresh(); } else toast(t("May all beings be nourished. ", "Semoga semua makhluk tercukupi. ") + "🙏"); return; }
       addMerit(item.id === "zhambala" ? 4 : 3);
       if (item.id === "refuge") step("refuge"); else if (item.id === "immeasurables") step("four"); else if (item.id === "dedication") { step("dedication"); floatText(t("Dedicated by ", "Didedikasikan oleh ") + (myName || t("you", "Anda")), me.x, me.y + 3.4, me.z); sparkle(me.x, me.y + 2, me.z, 18, 1.2, 1.8); W.beamBoost = 1; } else if (item.id === "zhambala") { step("zhambala"); sparkle(me.x, me.y + 1.8, me.z, 16, 1.2, 1.6, 0xffe08a); } else if (item.id === "vajrasattva") { markNg(2); sparkle(me.x, me.y + 3, me.z, 18, 0.7, -1.2, 0xe8f4ff); } else if (item.id === "mandala") markNg(3); else if (item.id === "guruyoga") markNg(4);
       toast(t("May all beings be happy. ", "Semoga semua makhluk berbahagia. ") + "🙏");
@@ -2973,6 +3127,81 @@ window.KK_UI = {
       priv1: ["pray", "info"], priv2: ["pray", "info"], meeting: ["info"], lounge: ["info"], gym: ["info"], sak: ["sakpray", "nama", "pr_ded"]
     };
     ST.pujabooks = ["takebook", "retbook", "info"]; ST.instR = ["play", "info"]; ST.instL = ["play", "info"];
+    /* ---------- Office information desk and the Puja with Kalpe ---------- */
+    var OFFICE = ["Asan", "Nelly", "Rina"];
+    INFO.office = ["Information desk of the Center: ask the office helpers (Asan, Nelly, Rina) about events and anything about the Center.", "Meja informasi vihara: tanyakan kepada staf kantor (Asan, Nelly, Rina) tentang acara dan hal-hal seputar vihara."];
+    INFO.events = ["Notice board with the events of the Center.", "Papan pengumuman acara vihara."];
+    function officeCard(who) {
+      var fl = FN.map(function (f, i) { return i ? "<li>" + esc(t(f[0], f[1])) + "</li>" : ""; }).join("");
+      var w = openCard("<h3>ℹ️ " + t("Information", "Informasi") + '</h3><p class="kk-mean">' + esc((who ? who + ": " : "") + t("Welcome to ERDI Karma Kagyu Center. How can I help you?", "Selamat datang di ERDI Karma Kagyu Center. Ada yang bisa saya bantu?")) + '</p><div class="kk-lines"><p><b>' + t("Floors", "Lantai") + "</b></p><ul style=\"margin:.2em 0 .6em 1.1em;padding:0\">" + fl + "</ul><p><b>" + t("Puja", "Puja") + "</b>: " + esc(t("Start a puja at the altar on floor 2 or at the bonfire (sur-chod). Everyone gathers and chants; in the middle the helpers serve Kalpe. Recite the Kalpe mantra before you enjoy it.", "Mulai puja di altar lantai 2 atau di api unggun (sur-chod). Semua berkumpul dan melantun; di tengah puja para helper menyajikan Kalpe. Bacalah mantra Kalpe sebelum menikmatinya.")) + '</p></div><div class="kk-btns"><button type="button" data-k="events">📅 ' + t("Events", "Acara") + '</button><button type="button" data-k="about">🏯 ' + t("About the Center", "Tentang vihara") + '</button><button type="button" data-k="lineage">📜 ' + t("Lineage", "Silsilah") + '</button><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>");
+      w.querySelectorAll("[data-k]").forEach(function (b) { b.addEventListener("click", function () { closePanel(); if (opts.go) opts.go(b.getAttribute("data-k")); }); });
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
+    }
+    E.officeCard = officeCard;
+    ACT.infodesk = ["ℹ️", function () { return t("Ask for information", "Minta informasi"); }, function () { officeCard(); }];
+    ACT.evgo = ["📅", function () { return t("See the events", "Lihat acara"); }, function () { if (opts.go) opts.go("events"); }];
+    ST.office = ["infodesk", "info"]; ST.events = ["evgo", "info"];
+    function helperExtra(p, nm, at) {
+      if (OFFICE.indexOf(nm) >= 0) { at(1500, function () { say(p, t("May I help you with information? 🙏", "Ada yang bisa dibantu? 🙏"), 2600); officeCard(nm); }); }
+      else if (nm === "Pijen") at(1500, function () { say(p, t("I translate the Puja Leader's teachings into Indonesian 🙏", "Saya menerjemahkan ajaran Pemimpin Puja ke bahasa Indonesia 🙏"), 3800); });
+    }
+    var KALPE = { id: "kalpe", title: { en: "Kalpe Mantra", id: "Mantra Kalpe" }, text: "Namo Bhagavate Sumeru Kalpa Rajaya\nTatha Gataya Arhate Samyak Sambuddhaya\nTadyatha Om Kalpe Kalpe Pari Sodhani Svaha", meaning: { en: "Recited before enjoying the Kalpe (the food and drink offering), so that it is blessed and nourishes all beings. Please check the wording with your teacher.", id: "Dibaca sebelum menikmati Kalpe (persembahan makanan dan minuman) agar menjadi berkah dan menyehatkan semua makhluk. Mohon cek lafalnya dengan guru Anda." }, repeat: 3 };
+    var pj = { on: false, venue: 2, phase: "", recited: false, timers: [], k: 1, joined: false, kalpe: true };
+    E.pujaK = 1; E.pj = pj;
+    function pjAt(ms, fn) { pj.timers.push(setTimeout(function () { if (pj.on) fn(); }, ms * E.pujaK)); }
+    function pjHere() { return W.cur === (pj.venue === 0 ? 0 : 2) && !(pj.venue === 0 && E.inside); }
+    function pjKey() { return pj.on ? "P" + (pj.kalpe ? "k" : "n") + pj.phase + (pj.recited ? 1 : 0) + (player.kal ? 1 : 0) + (pjHere() ? 1 : 0) : ""; }
+    function pjActs() { if (!pj.on || me.ride || !pjHere()) return []; var a = []; if (pj.phase === "chant" || pj.phase === "chant2" || pj.phase === "speech") a.push("pujachant"); if (player.kal && (pj.phase === "mantra" || pj.phase === "enjoy" || pj.phase === "serve")) { if (!pj.recited) a.push("kalpemantra"); else a.push("kalpeenjoy"); } else if (pj.phase === "mantra" && !pj.recited) a.push("kalpemantra"); if (a.length && pj.phase !== "chant2" && pj.phase !== "enjoy") a.push("kalpetoggle"); return a; }
+    function pjRefresh() { chipsFor = null; updateNear(true); }
+    var crewP = function (n) { var e = W.pjFind(n); return e && e.p; };
+    function leaders() { return (pj.venue === 0 ? ["Khenpo Norbu"] : ["Rinpoche", "Khenpo Norbu"]).map(crewP).filter(Boolean); }
+    function seatedCrew() { return (W.pj.ents || []).filter(function (e) { return e.st === "sit" && e.p.floor === W.pj.floor; }).map(function (e) { return e.p; }); }
+    E.pujaStart = function (venue) {
+      if (pj.on) { E.pujaEnd(true); return; }
+      if (me.ride) return; closePanel(); pj.on = true; pj.venue = venue; pj.recited = false; pj.phase = "gather"; pj.joined = pjHere(); pj.timers = [];
+      W.pjStart(venue); sfx.bell(); sfx.cymbal && sfx.cymbal(); sfx.bowl();
+      toast(venue === 0 ? t("The sur-chod puja is starting! Everyone gathers around the bonfire 🔥", "Puja sur-chod dimulai! Semua berkumpul di sekitar api unggun 🔥") : t("The puja is starting! Everyone gathers in the Puja Room 🙏", "Puja dimulai! Semua berkumpul di Ruang Puja 🙏"), 5200);
+      pjRefresh();
+      pjAt(45000, function () { pj.phase = "chant"; W.pjPhase("chant"); sfx.chant(true); sfx.bowl(196); toast(t("Chanting together 🎶  Join in.", "Melantun bersama 🎶  Ikutlah."), 4200); pjRefresh(); });
+      var chantBub = function () { if (pj.phase === "chant" || pj.phase === "chant2") { var a = seatedCrew(), p = a[Math.floor(Math.random() * a.length)]; if (p) say(p, pick(["Om Mani Padme Hum 🙏", "Om Ah Hum 🙏", "Karmapa Khyenno 🙏"]), 3200); } if (pj.on) pjAt(7000, chantBub); }; pjAt(50000, chantBub);
+      var talk = [["Let us remember why we practise: for the benefit of all beings.", "Mari ingat mengapa kita berlatih: demi manfaat semua makhluk."], ["Offering Kalpe makes the merit of this puja grow.", "Persembahan Kalpe menambah kebajikan puja ini."], ["Recite the Kalpe mantra before you enjoy it.", "Bacalah mantra Kalpe sebelum menikmatinya."]];
+      pjAt(115000, function () { pj.phase = "speech"; W.pjPhase("speech"); sfx.chant(false); pjRefresh(); toast(t("The Puja Leader speaks · Pijen translates", "Pemimpin Puja berbicara · Pijen menerjemahkan"), 4200); });
+      talk.forEach(function (q, i) { pjAt(118000 + i * 10000, function () { var ld = leaders()[0], pi = crewP("Pijen"); if (ld) { pose(ld, "idle", 1); say(ld, q[0], 4200); } pjAt(4500, function () { if (pi) say(pi, "🌐 " + q[1], 4800); }); }); });
+      pjAt(148000, function () { if (!pj.kalpe) { toChant2(); return; } pj.phase = "serve"; W.pjPhase("serve"); sfx.bell(); toast(t("Kalpe is being served by the helpers 🍵", "Kalpe disajikan oleh para helper 🍵"), 4600); pjRefresh(); });
+      pjAt(160000, function () { if (pj.phase !== "serve") return; var hs = ["Erwin", "Kusnin", "Ibu Masak Anna", "Asan", "Nelly", "Rina", "Pijen"].map(crewP).filter(Boolean); hs.forEach(function (p, i) { setTimeout(function () { if (pj.on) say(p, pick(["Kalpe 🍵", "Silakan, Kalpe 🙏", "Kalpe, please 🍵"]), 2800); }, i * 1400); }); });
+      pjAt(173000, function () { if (pj.phase === "serve" && pjHere() && !player.kal) { W.pjGive(player); toast(t("A helper hands you the Kalpe 🍵 (don't enjoy it yet)", "Helper memberi Anda Kalpe 🍵 (jangan dinikmati dulu)"), 4200); pjRefresh(); } });
+      pjAt(198000, function () {
+        if (pj.phase !== "serve") return; pj.phase = "mantra"; W.pjPhase("mantra"); if (pjHere() && !player.kal) W.pjGive(player); sfx.bowl(); pjRefresh();
+        toast(t("Before enjoying the Kalpe: recite the Kalpe mantra 🙏", "Sebelum menikmati Kalpe: bacalah mantra Kalpe 🙏"), 6000);
+        var ls = KALPE.text.split("\n"), who = leaders().concat(seatedCrew().slice(0, 3)); ls.forEach(function (l, i) { setTimeout(function () { if (pj.on && pj.phase === "mantra") who.forEach(function (p, k) { if (k < 2 || i === 2) say(p, l, 3200); }); }, 1500 + i * 3500 * E.pujaK); });
+        var wait = function (n) { if (pj.recited || n >= 45 || !pjHere()) { enjoy(); } else pjAt(1000, function () { wait(n + 1); }); }; pjAt(12000, function () { wait(12); });
+      });
+      function enjoy() { if (pj.phase !== "mantra") return; pj.phase = "enjoy"; W.pjPhase("enjoy"); sfx.bowl(); pjRefresh(); toast(pj.recited || !pjHere() ? t("Now everyone enjoys the Kalpe 😋", "Sekarang semua menikmati Kalpe 😋") : t("Everyone enjoys the Kalpe. Recite the mantra first, then you may too.", "Semua menikmati Kalpe. Bacalah mantra dulu, lalu Anda boleh menikmatinya."), 5000); var a = seatedCrew(); a.slice(0, 4).forEach(function (p, i) { setTimeout(function () { if (pj.on) say(p, "😋", 2200); }, 2000 + i * 2500 * E.pujaK); }); pjAt(32000, function () { if (pj.phase === "enjoy") toChant2(); }); }
+      function toChant2() { if (pj.phase === "chant2" || !pj.on) return; pj.phase = "chant2"; W.pjPhase("chant2"); W.pjTake(player); sfx.chant(true); toast(t("Dedication chanting 🙏  Dedicate the merit to all beings.", "Lantunan dedikasi 🙏  Dedikasikan kebajikan untuk semua makhluk."), 5000); pjRefresh(); pjAt(40000, function () { E.pujaEnd(false); }); }
+      pj.toChant2 = toChant2;
+    };
+    E.kalpeToggle = function () {
+      pj.kalpe = !pj.kalpe;
+      if (!pj.kalpe && pj.on && (pj.phase === "serve" || pj.phase === "mantra" || pj.phase === "enjoy")) { toast(t("Kalpe turned OFF: the service stops and the cups are cleared.", "Kalpe dimatikan: penyajian dihentikan dan cangkir diambil kembali."), 4200); pj.toChant2(); }
+      else if (!pj.kalpe) toast(t("Kalpe is OFF: the puja will go on without the Kalpe offering.", "Kalpe MATI: puja berjalan tanpa persembahan Kalpe."), 3800);
+      else toast(pj.on && (pj.phase === "chant2" || (pj.phase && pj.phase !== "gather" && pj.phase !== "chant" && pj.phase !== "speech")) ? t("Kalpe is ON: it will be served in the next puja.", "Kalpe NYALA: akan disajikan pada puja berikutnya.") : t("Kalpe is ON: the helpers will serve it in the middle of the puja 🍵", "Kalpe NYALA: helper akan menyajikannya di tengah puja 🍵"), 3800);
+      pjRefresh();
+    };
+    ACT.kalpetoggle = ["🍵", function () { return pj.kalpe ? t("Kalpe: ON · turn off", "Kalpe: NYALA · matikan") : t("Kalpe: OFF · turn on", "Kalpe: MATI · nyalakan"); }, function () { E.kalpeToggle(); }];
+    E.pujaEnd = function (abort) {
+      if (!pj.on) return; var done = !abort; pj.on = false; pj.timers.forEach(clearTimeout); pj.timers = []; sfx.chant(false); W.pjTake(player); W.pjPhase("end"); pj.phase = ""; sfx.bowl(); sfx.bell();
+      if (done && (pj.joined || pjHere())) { addMerit(10); step("dedication"); toast(t("The puja is complete. Sadhu! May all beings be happy 🙏", "Puja selesai. Sadhu! Semoga semua makhluk berbahagia 🙏"), 5200); } else toast(abort ? t("The puja was ended.", "Puja diakhiri.") : t("The puja is complete 🙏", "Puja selesai 🙏"), 3200);
+      if (!me.seated) c.setPose(player, "pray", 3); pjRefresh();
+    };
+    ACT.startpuja = ["🪔", function () { return pj.on ? t("End the puja", "Akhiri puja") : t("Start a puja", "Mulai puja"); }, function () { var s = nearest(); E.pujaStart(s && s.id === "bonfire" ? 0 : (W.cur === 0 ? 0 : 2)); }];
+    ACT.pujachant = ["🎶", function () { return t("Chant with everyone", "Melantun bersama"); }, function () { pj.joined = true; if (!me.seated) c.setPose(player, "chant", 14); else c.setPose(player, "chant", 14); sfx.bowl(196); sparkle(me.x, me.y + 2.2, me.z, 6, 0.4, 0.8); say(player, "Om Mani Padme Hum 🙏", 3000); addMerit(1); }];
+    ACT.kalpemantra = ["🙏", function () { return t("Recite the Kalpe mantra", "Bacakan mantra Kalpe"); }, function () { pj.joined = true; openPrayer("kalpe"); }];
+    ACT.kalpeenjoy = ["😋", function () { return t("Enjoy the Kalpe", "Nikmati Kalpe"); }, function () {
+      if (!pj.on || !player.kal) { toast(t("There is no Kalpe in your hand yet.", "Belum ada Kalpe di tangan Anda."), 2400); return; }
+      if (!pj.recited) { toast(t("Recite the Kalpe mantra first 🙏", "Bacakan mantra Kalpe dulu 🙏"), 3000); return; }
+      c.setPose(player, "eat", 5); say(player, "😋", 2600); toast(t("You enjoy the Kalpe 🍵 Sadhu!", "Anda menikmati Kalpe 🍵 Sadhu!"), 3200); addMerit(2); setTimeout(function () { W.pjTake(player); c.setPose(player, "idle", 0); pjRefresh(); }, 5200);
+    }];
+    ST.altar2.push("startpuja", "kalpetoggle"); ST.bonfire = ["surchod", "startpuja", "kalpetoggle", "info"];
 
     INFO.leader = ["The throne of the puja leader. Only Rinpoche and Khenpo Norbu lead the pujas here; the Sangha sit on both sides of the aisle, facing each other.", "Singgasana pemimpin puja. Hanya Rinpoche dan Khenpo Norbu yang memimpin puja di sini; Sangha duduk di kedua sisi lorong, saling berhadapan."]; INFO.sanghaseat = ["Seats for the Sangha: monks and nuns sit in two rows facing each other, with the congregation behind them. Tap a cushion to sit.", "Tempat duduk Sangha: para bhikkhu dan bhikkhuni duduk dua baris berhadapan, umat di belakangnya. Ketuk bantal untuk duduk."]; ST.leader = ["khyenno", "info"]; ST.sanghaseat = ["khyenno", "info"]; if (ST.altar2) ST.altar2.unshift("khyenno");
     Object.keys(W.thangkaInfo || {}).forEach(function (k) { INFO["tk_" + k] = W.thangkaInfo[k]; ST["tk_" + k] = ["info", "pray"]; });
@@ -3047,7 +3276,8 @@ window.KK_UI = {
     /* the actions for whatever is closest, in priority order: objects you can use first (nearest first), then the place's own actions.
        The same list drives the buttons on screen, Enter / E (1st = main action) and Space (2nd = secondary action). */
     function nearNpc() { var best = null, bd = 1.7, seen = [], all = (W.people || []).map(function (q) { return q.p; }).concat(W.npcs || []); all.forEach(function (p) { if (!p || !p.g || p.floor !== W.cur || p.g.visible === false || seen.indexOf(p) >= 0) return; seen.push(p); var d = Math.hypot(me.x - p.g.position.x, me.z - p.g.position.z) - 0.35; if (d < bd) { bd = d; best = p; } }); return best ? { p: best, d: bd } : null; }
-    function actionIds() {
+    function actionIds() { var ids = actionIds0(), pa = pjActs(); return pa.concat(ids.filter(function (x) { return pa.indexOf(x) < 0; })); }
+    function actionIds0() {
       if (me.ride) return ["getoff", "honk"];
       var ids = [], s = nearest();
       function addStation() { if (!s) return; var acts = (ST[s.id] || []).slice(); if (s.id === "stairs") acts = acts.filter(function (a) { return a === "up" ? W.cur < 5 : W.cur > 1; }); acts.forEach(function (a) { if (ids.indexOf(a) < 0) ids.push(a); }); }
@@ -3063,7 +3293,7 @@ window.KK_UI = {
     var chipsFor = null, lastNear = null;
     function updateNear(force) {
       var rd = me.ride, nv = nearVeh(), nr = nearRack(), np = rd ? null : nearNpc(), s = rd ? null : nearest(), sq = rd ? null : nearSeat(), sb = rd ? null : nearBed(), sg = rd ? null : nearGear(), key = (rd ? "D" + rd.i : "") + (nv ? "V" + nv.i : "") + (nr ? "K" + nr.i + (shoesOn ? 1 : 0) : "") + (np ? "N" + (W.npcs.indexOf(np.p)) : "") + (s ? s.id : "") + "|" + (sq ? sq.i : "") + (sb ? "B" + sb.i : "") + (sg ? "G" + sg.i : "") + (me.seated ? (me.seated.lying ? "L" : "S") : ""), chips = $h("hChips");
-      if (!force && key === chipsFor) return; chipsFor = key; lastNear = s;
+      key += pjKey(); if (!force && key === chipsFor) return; chipsFor = key; lastNear = s;
       var acts = actionIds(); if (!acts.length) { chips.innerHTML = ""; return; }
       chips.innerHTML = chipHtml(acts);
       if (!s) return;
@@ -3137,6 +3367,7 @@ window.KK_UI = {
         var ph = pick(["Amitofo 🙏", "Tashi Delek 🙏", "Tashi Delek, " + n + " 🙏", "Amitofo, " + n + " 🙏"]);
         talkUntil = now + 3600; pose(p, "bow", 2.8); say(p, ph, 3200); at(700, function () { if (!me.seated) c.setPose(player, "bow", 2.4); say(player, ph.indexOf("Amitofo") === 0 ? "Amitofo 🙏" : "Tashi Delek 🙏", 2800); }); sfx.bell(); addMerit(1);
       } else if (kind === "helper") {
+        helperExtra(p, nm, at);
         var gr = pick([t("Hello, " + n + "!", "Halo, " + n + "!"), t("How are you, " + n + "?", "Apa kabar, " + n + "?"), t("Nice to meet you again, " + n + "!", "Senang bertemu lagi, " + n + "!"), t("How are you?", "Apa kabar?")]);
         talkUntil = now + 3800; pose(p, "pray", 2.6); say(p, gr + " 🙏", 3400); at(800, function () { if (!me.seated) c.setPose(player, "pray", 2.2); say(player, pick([t("I'm well, thank you 🙏", "Baik, terima kasih 🙏"), t("Hello! Greetings 🙏", "Halo! Salam 🙏"), t("Nice to see you 🙏", "Senang bertemu 🙏")]), 2800); });
       } else if (Math.random() < 0.35) {
@@ -3647,6 +3878,7 @@ window.KK_UI = {
       proneB: { ax0: -3.6, ax1: -3.6, az0: 0.1, az1: -0.1, lean: 0, hx: -0.2, as: 3.6 },
       prone: { ax0: -3.1, ax1: -3.1, az0: 0.2, az1: -0.2, lean: 0, hx: -0.2, as: 3.6 },
       ride: { ax0: -1.5, ax1: -1.5, az0: 0.28, az1: -0.28, lean: 0.1, hx: 0 },
+      eat: { ax0: -0.55, ax1: -2.35, az0: 0.3, az1: -0.1, lean: 0.05, hx: 0.12 },
       carry: { ax0: -1.3, ax1: -1.3, az0: 0.32, az1: -0.32, lean: 0.03, hx: 0.04 },
       lift: { ax0: -1.0, ax1: -1.0, az0: 0.1, az1: -0.1, lean: 0, hx: 0 },
       prostrate: { ax0: -2.8, ax1: -2.8, az0: 0.12, az1: -0.12, lean: 1.5, hx: -0.55, drop: 0.2 }
@@ -3669,6 +3901,7 @@ window.KK_UI = {
       else if (w.pose === "lift") { var lu = 0.5 + 0.5 * Math.sin(t * 2.6); ax0 = ax1 = (w.l0 == null ? -1 : w.l0) + (w.l1 == null ? -0.5 : w.l1) * lu; }
       else if (w.pose === "chant") sway = Math.sin(t * 1.3 + w.p0) * 0.07;
       else if (w.pose === "wave") az1 += Math.sin(t * 9) * 0.3;
+      else if (w.pose === "eat") { ax1 += Math.sin(t * 1.7 + w.p0) * 0.22; }
       var k = 1 - Math.exp(-dt * (w.pose === "bow" ? 6 : 8));
       j.ax0 += (ax0 - j.ax0) * k; j.ax1 += (ax1 - j.ax1) * k; j.az0 += (az0 - j.az0) * k; j.az1 += (az1 - j.az1) * k; j.lean += (lean - j.lean) * k; j.hx += (hx - j.hx) * k; j.sway += (sway - j.sway) * k;
       var asT = P.as == null ? 1 : P.as; if (j.as == null) j.as = 1; j.as += (asT - j.as) * k; if (Math.abs(j.as - 1) > 0.002 || w.asOn) { w.asOn = Math.abs(j.as - 1) > 0.002; w.arms[0].scale.y = w.arms[1].scale.y = j.as; w.arms[0].children[1].scale.y = w.arms[1].children[1].scale.y = 1 / j.as; }
