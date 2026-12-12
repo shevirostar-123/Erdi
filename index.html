@@ -3559,7 +3559,17 @@ window.KK_UI = {
     }
     ACT.startpuja = ["🪔", function () { return pj.on ? t("End the puja", "Akhiri puja") : t("Start a puja", "Mulai puja"); }, function () { var s = nearest(); E.pujaStart(s && s.id === "bonfire" ? 0 : (W.cur === 0 ? 0 : 2)); }];
     ACT.pujachant = ["🎶", function () { return t("Chant with everyone", "Melantun bersama"); }, function () { pj.joined = true; if (!me.seated) c.setPose(player, "chant", 14); else c.setPose(player, "chant", 14); sfx.bowl(196); sparkle(me.x, me.y + 2.2, me.z, 6, 0.4, 0.8); say(player, "Om Mani Padme Hum 🙏", 3000); addMerit(1); }];
-    ACT.kalpemantra = ["🙏", function () { return t("Recite the Kalpe mantra", "Bacakan mantra Kalpe"); }, function () { pj.joined = true; openPrayer("kalpe"); }];
+    var kalpeRun = false;
+    function chantKalpe() {   /* no window: the mantra lines float up out of the player's head while the whole puja recites */
+      if (kalpeRun) return; kalpeRun = true; pj.joined = true; closePanel();
+      var ls = KALPE.text.split("\n").map(function (l) { return l.trim(); }).filter(Boolean), n = 0;
+      c.setPose(player, "chant", 600); sfx.bowl(196); sfx.chant(true);
+      (function next() {
+        if (n >= ls.length || (!pj.on && n > 0)) { kalpeRun = false; sfx.chant(false); if (!me.seated) c.setPose(player, "pray", 3); else c.setPose(player, "idle", 0); sfx.bowl(); finishPrayer(KALPE); return; }
+        var l = ls[n++]; floatText(l, me.x, me.y + 3.1, me.z, "#ffe9a8"); sparkle(me.x, me.y + 2.2, me.z, 3, 0.4, 0.8); setTimeout(next, 1900 + l.length * 62);
+      })();
+    }
+    ACT.kalpemantra = ["🙏", function () { return t("Recite the Kalpe mantra", "Bacakan mantra Kalpe"); }, function () { chantKalpe(); }];
     ACT.kalpeenjoy = ["😋", function () { return t("Enjoy the Kalpe", "Nikmati Kalpe"); }, function () {
       if (!pj.on || !player.kal) { toast(t("There is no Kalpe in your hand yet.", "Belum ada Kalpe di tangan Anda."), 2400); return; }
       if (!pj.recited) { toast(t("Recite the Kalpe mantra first 🙏", "Bacakan mantra Kalpe dulu 🙏"), 3000); return; }
