@@ -1952,14 +1952,17 @@ window.KK_UI = {
 
     /* ---------------- FLOOR 2 : Puja room ---------------- */
     W.f2cols = [1.6, 2.4, 3.2, 4.0, 4.8, 5.6, 6.4, 7.2];
+    /* floor-2 mats: the whole right half, and the left half from row 5 on (z <= -9.3) so the lift/stairs landing stays clear */
+    W.f2seats = []; W.f2cols.forEach(function (cx) { for (var row = 0; row < 11; row++) W.f2seats.push({ x: cx, z: -3.6 - row * 1.15 }); });
+    W.f2cols.forEach(function (cx) { for (var row = 5; row < 11; row++) W.f2seats.push({ x: -cx, z: -3.6 - row * 1.15 }); });
     makeRoom(2); lift_stairs(2);
     (function () {
       var g = sub(2, 0, 0);
       // central red-and-gold aisle, two blocks of seats for the Sangha, left and right
       texAisle.repeat.set(1, 7.4); var aisle = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 18.6), new THREE.MeshStandardMaterial({ map: texAisle, roughness: 0.9 })); aisle.rotation.x = -Math.PI / 2; aisle.position.set(0, 0.02, -11.0); g.add(aisle);
-      var cu = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.34, 0.36, 0.16, 14), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }), 100), dm = new THREE.Object3D(), ci = 0, cc3 = [0xb0282e, 0xd9a441, 0xb0282e];
-      // the seating is on the right half only, so the lift, stairs and toilet on the left stay clear
-      W.f2cols.forEach(function (cx, col) { for (var row = 0; row < 11; row++) { dm.position.set(cx, 0.09, -3.6 - row * 1.15); dm.updateMatrix(); cu.setMatrixAt(ci, dm.matrix); cu.setColorAt(ci, new THREE.Color(cc3[(col + row) % 3])); ci++; } });
+      var cu = new THREE.InstancedMesh(new THREE.BoxGeometry(0.7, 0.16, 0.95), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }), 140), dm = new THREE.Object3D(), ci = 0, cc3 = [0xb0282e, 0xd9a441, 0xb0282e];
+      // long rectangular mats; the lift/stairs landing (front-left) stays clear
+      W.f2seats.forEach(function (q, n) { dm.position.set(q.x, 0.09, q.z); dm.updateMatrix(); cu.setMatrixAt(ci, dm.matrix); cu.setColorAt(ci, new THREE.Color(cc3[n % 3])); ci++; });
       cu.count = ci; g.add(cu);
       // main altar wall
       g = sub(2, 0, -5);
@@ -1994,7 +1997,7 @@ window.KK_UI = {
         var g2 = rooms[2], mRugR = M(0x7a1424, { r: 0.95 });
         [-1, 1].forEach(function (sd) {
           bx(g2, 2.7, 0.03, 4.0, sd * 3.25, 0.03, -18.05, mRugR); bx(g2, 2.5, 0.032, 3.8, sd * 3.25, 0.032, -18.05, M(0xc9962e, { r: 0.9 })); bx(g2, 2.3, 0.034, 3.6, sd * 3.25, 0.034, -18.05, mRugR);
-          [2.6, 3.9].forEach(function (ax) { [-19.4, -18.4, -17.4, -16.4].forEach(function (z, k) { cy(g2, 0.34, 0.36, 0.16, sd * ax, 0.11, z, M([0xd9a441, 0xb0282e][k % 2], { r: 0.9 }), 14); }); });
+          [2.6, 3.9].forEach(function (ax) { [-19.4, -18.4, -17.4, -16.4].forEach(function (z, k) { bx(g2, 0.7, 0.16, 0.9, sd * ax, 0.11, z, M([0xd9a441, 0xb0282e][k % 2], { r: 0.9 })); }); });
         });
         bx(g2, 1.7, 0.3, 1.4, 0, 0.15, -19.5, M(0x8a1c28)); bx(g2, 1.5, 0.08, 1.2, 0, 0.32, -19.5, mGoldI); cy(g2, 0.42, 0.44, 0.14, 0, 0.43, -19.5, M(0xe0b020, { e: 0.25 }), 18); bx(g2, 1.0, 1.1, 0.14, 0, 0.9, -20.05, M(0x8a1c28, { e: 0.15 })); bx(g2, 1.1, 0.1, 0.18, 0, 1.5, -20.05, mGoldI); [-0.55, 0.55].forEach(function (x) { bx(g2, 0.14, 0.5, 0.9, x, 0.6, -19.4, mGoldI); });
         rc(2, -0.9, 0.9, -20.25, -18.75);
@@ -2383,7 +2386,7 @@ window.KK_UI = {
     [-20.6, -22.8].forEach(function (z) { seat(1, 6.1, 0.4, z, Math.PI / 2); });
     [-1, 1].forEach(function (sd) { [2.6, 3.9].forEach(function (ax) { [-19.4, -18.4, -17.4, -16.4].forEach(function (z) { seat(2, sd * ax, 0.17, z, sd < 0 ? Math.PI / 2 : -Math.PI / 2); }); }); });
     [-5.9, -3.4].forEach(function (tx) { [-0.85, 0.85].forEach(function (dx) { [-9.6, -11.0, -12.4, -13.8].forEach(function (z) { seat(1, tx + dx, 0.45, z, dx < 0 ? Math.PI / 2 : -Math.PI / 2); }); }); });
-    W.f2cols.forEach(function (cx) { for (var row = 0; row < 11; row++) seat(2, cx, 0.17, -3.6 - row * 1.15, Math.PI); });
+    W.f2seats.forEach(function (q) { seat(2, q.x, 0.17, q.z, Math.PI); });
     [[1.4, -3.2], [1.4, -5.6], [1.4, -8.0]].forEach(function (q) { for (var k = 0; k < 4; k++) { seat(3, q[0] - 1.65 + k * 1.1, 0.45, q[1] + 0.8, Math.PI); seat(3, q[0] - 1.65 + k * 1.1, 0.45, q[1] - 0.8, 0); } });
     for (var kk = 0; kk < 5; kk++) { seat(4, -2.8, 0.46, -17.6 - kk * 1.2, Math.PI / 2); seat(4, -0.4, 0.46, -17.6 - kk * 1.2, -Math.PI / 2); }
     [-5.5, -12.5].forEach(function (zc) { [-0.6, 0.6].forEach(function (d) { seat(4, 5.9, 0.17, zc + d, Math.PI / 2); }); });
@@ -2484,6 +2487,7 @@ window.KK_UI = {
     var RED = [0x8a2b2b, 0x7a1a28, 0xc7782a, 0x6c2a3a], SASH = [0xe0b552, 0xd9a441, 0xf0d58a];
     // floor 2: a seated Sangha, left and right
     for (var rr = 0; rr < 7; rr++) [[6.4, 7.2], [1.6, 3.2, 4.8]].forEach(function (xs, k) { xs.forEach(function (nx, cl) { if ((rr + cl + k) % 3 === 0) return; var zz = -3.6 - rr * 1.15, q = (rr + cl + k) % 3 === 1 ? npc(2, nx, zz, { robe: RED[(rr + cl + k) % 4], sash: SASH[rr % 3], sit: true, rot: Math.PI, hair: "bald", skin: (rr + k) % 4 }) : lay(2, nx, zz, { sit: true, rot: Math.PI }, rr * 10 + cl * 3 + k + 1); q.pr = "sit"; }); });
+    for (var rl = 5; rl < 10; rl++) [-2.4, -4.0, -5.6].forEach(function (nx, cl) { if ((rl + cl) % 3 === 0) return; var zl = -3.6 - rl * 1.15, ql = (rl + cl) % 3 === 1 ? npc(2, nx, zl, { robe: RED[(rl + cl) % 4], sash: SASH[rl % 3], sit: true, rot: Math.PI, hair: "bald", skin: (rl + cl) % 4 }) : lay(2, nx, zl, { sit: true, rot: Math.PI }, 800 + rl * 10 + cl); ql.pr = "sit"; });
     lay(2, 5.6, -3.6, { sit: true, rot: Math.PI }, 101, "f", { hair: "bun", outfit: "dress", top: 0x2f6e7a });
     // floor 2: puja leader and the Sangha seats beside the aisle
     (function () {
@@ -2709,7 +2713,7 @@ window.KK_UI = {
       function planF2() {
         var cr = { "Rinpoche": { x: 0, z: -19.5, rot: 0, y: 0.48 }, "Khenpo Norbu": { x: 2.6, z: -19.4, rot: -PI / 2 }, "Umze Tashi": { x: -3.9, z: -19.4, rot: PI / 2 }, "Lama Kota": { x: -2.6, z: -19.4, rot: PI / 2 }, "Lama Tashi": { x: -3.9, z: -18.4, rot: PI / 2 }, "Tjipa La": { x: 3.9, z: -19.4, rot: -PI / 2 }, "Umze Tshering": { x: 3.9, z: -16.4, rot: -PI / 2 }, "Pijen": { x: 3.9, z: -18.4, rot: -PI / 2 },
           "Erwin": { x: 5.6, z: -4.75, rot: PI }, "Kusnin": { x: 5.6, z: -5.9, rot: PI }, "Ibu Masak Anna": { x: 5.6, z: -7.05, rot: PI }, "Asan": { x: 5.6, z: -8.2, rot: PI }, "Nelly": { x: 4.0, z: -4.75, rot: PI }, "Rina": { x: 4.0, z: -5.9, rot: PI }, "Herni": { x: 4.0, z: -7.05, rot: PI }, "Jangpo": { x: -3.9, z: -17.4, rot: PI / 2 } };
-        var ex = []; for (var r = 3; r <= 8; r++) ex.push({ x: 4.0, z: -3.6 - r * 1.15, rot: PI }); for (r = 5; r <= 10; r++) ex.push({ x: 5.6, z: -3.6 - r * 1.15, rot: PI });
+        var ex = []; for (var r = 3; r <= 8; r++) ex.push({ x: 4.0, z: -3.6 - r * 1.15, rot: PI }); for (r = 5; r <= 10; r++) ex.push({ x: 5.6, z: -3.6 - r * 1.15, rot: PI }); [-1.6, -3.2, -4.8].forEach(function (lx) { for (r = 6; r <= 10; r++) ex.push({ x: lx, z: -3.6 - r * 1.15, rot: PI }); });
         return { f: 2, crew: cr, ext: ex, arrive: [{ x: -3.2, z: -8 }, { x: -3.2, z: -2.4 }, { x: 4.8, z: -2.4 }], spawn: { x: -6.0, z: -8.0 }, lane: 4.8 };
       }
       function planF0() {
@@ -2781,7 +2785,7 @@ window.KK_UI = {
           var from = p.floor;
           if (e.kind === "ext") { reparent(p, P.f); var sp0 = P.extSpawn || P.spawn; p.x = sp0.x + (Math.random() - 0.5); p.z = sp0.z; p.g.position.set(p.x, 0, p.z); }
           else if (from !== P.f) { reparent(p, P.f); p.x = P.spawn.x; p.z = P.spawn.z; p.g.position.set(p.x, 0, p.z); }
-          var r = []; if (P.f === 2 && (e.kind === "ext" || from !== 2)) { P.arrive.forEach(function (q) { r.push(q); }); if (e.kind !== "sangha" || true) r.push({ x: 4.8, z: e.pl.z }); if (e.kind === "sangha") r = [{ x: -3.2, z: -8 }, { x: -3.2, z: -12.5 }, { x: e.pl.x < 0 ? -1.0 : 1.0, z: -14.5 }]; }
+          var r = []; if (P.f === 2 && (e.kind === "ext" || from !== 2)) { P.arrive.forEach(function (q) { r.push(q); }); if (e.kind !== "sangha" && e.pl.x >= 0) r.push({ x: 4.8, z: e.pl.z }); if (e.kind === "sangha") r = [{ x: -3.2, z: -8 }, { x: -3.2, z: -12.5 }, { x: e.pl.x < 0 ? -1.0 : 1.0, z: -14.5 }]; }
           else if (P.f === 2) { if (e.kind !== "sangha") r.push({ x: 4.8, z: Math.min(-3, Math.max(-14, e.pl.z)) }); }
           r.push({ x: e.pl.x, z: e.pl.z }); e.route = r; e.ri = 0; e.st = "walk";
         }
@@ -2874,7 +2878,7 @@ window.KK_UI = {
 
     function helperTick(dt) {
       W.helpers.forEach(function (h) {
-        if (h.pj) return;
+        if (h.pj || h.bw) return;
         var s = h.stops[h.hi], cur = W.cur; resolve(s);
         if (!h.arrived && (s.sit || s.lie) && W.playerSpot && W.playerSpot.floor === h.floor && Math.hypot(W.playerSpot.x - s.x, W.playerSpot.z - s.z) < 0.9) { h.hi = (h.hi + 1) % h.stops.length; return; }   // the player is using that seat or bed
         if (!h.arrived) {
@@ -2897,6 +2901,73 @@ window.KK_UI = {
       });
     }
     W.tick.push(helperTick);
+    /* =========================================================== after the puja: angpao offerings and the Sangha's blessings */
+    (function () {
+      var mRed = M(0xc4161c, { r: 0.5 }), mRedD = M(0xa00f14, { r: 0.5 }), mGold = M(0xe8b830, { m: 0.7, r: 0.3 }), mThread = M(0xd0141c, { r: 0.8 });
+      function parentOf(f) { return f === 0 ? OUT : rooms[f]; }
+      function mkAngpao() { var g = new THREE.Group(); bx(g, 0.1, 0.17, 0.012, 0, 0, 0, mRed); bx(g, 0.1, 0.05, 0.014, 0, 0.06, 0, mRedD); cy(g, 0.022, 0.022, 0.016, 0, 0.01, 0, mGold, 12).rotation.x = Math.PI / 2; return g; }
+      var placed = [], flying = [], vv = new THREE.Vector3(), nAlt = 0;
+      /* where the envelope lands: the Karmapa altar's offering table, the nearest Sangha table, or the offering table by the bonfire */
+      W.angpaoTarget = function (kind, px, pz) {
+        var r = Math.random;
+        if (kind === "K") return { f: 2, x: (r() - 0.5) * 2.2, y: 0.9 + (nAlt++ % 4) * 0.004, z: -20.85 - r() * 0.2, ry: (r() - 0.5) * 0.6 };
+        if (W.cur === 0) return { f: 0, x: -2.3 + (r() - 0.5) * 0.7, y: 0.85 + (nAlt++ % 4) * 0.004, z: FZ + 1.3 + (r() - 0.5) * 0.4, ry: (r() - 0.5) * 1.2 };
+        var best = null, bd = 1e9; [-1, 1].forEach(function (sd) { [1.9, 3.25].forEach(function (ax) { [-19.4, -18.4, -17.4, -16.4].forEach(function (z) { var d = Math.hypot(px - sd * ax, pz - z); if (d < bd) { bd = d; best = { x: sd * ax, z: z }; } }); }); });
+        return { f: 2, x: best.x + (r() - 0.5) * 0.12, y: 0.375 + (nAlt++ % 4) * 0.004, z: best.z + 0.0 + (r() - 0.5) * 0.3, ry: (r() - 0.5) * 1.2 };
+      };
+      /* an envelope flies from the player's hand to the table */
+      W.angpaoFly = function (pl, tg, cb) {
+        var par = parentOf(tg.f), m = mkAngpao(); m.scale.setScalar(1.3); par.add(m); flying.push({ m: m, par: par, tg: tg, t: 0, dur: 0.95, cb: cb, hand: pl.arms[1].children[1] });
+      };
+      W.angpaoClear = function () { placed.forEach(function (o) { o.parent && o.parent.remove(o); }); placed = []; nAlt = 0; W.helpers.forEach(function (h) { if (h.bw) W.blessEnd(h); }); };
+      /* the Sangha member who gives the blessing */
+      W.blessPick = function (kind, px, pz) {
+        var all = W.helpers.filter(function (h) { return h.crewKind === "sangha" && !h.pj && !h.bw; }), onf = all.filter(function (h) { return h.floor === W.cur; }), pool = onf.length ? onf : all, best = null, bd = 1e9;
+        if (kind === "K") pool.forEach(function (h) { if (!best && (h.crewName === "Khenpo Norbu" || h.crewName === "Rinpoche")) best = h; });
+        if (best) return best;
+        pool.forEach(function (h) { var d = h.floor === W.cur ? Math.hypot(h.x - px, h.z - pz) : 99; if (d < bd) { bd = d; best = h; } });
+        return best;
+      };
+      W.blessGo = function (h, tx, tz, face, cb) {
+        var s = h.stops[h.hi];
+        if (h.arrived && s && (s.sit || s.lie)) { c.setSit(h, false); h.g.rotation.x = 0; h.g.position.y = 0; if (h.tag) h.tag.visible = true; }
+        if (h.floor !== W.cur) { var par = parentOf(W.cur), en = W.cur === 0 ? { x: 0, z: 2.4 } : ST_ENTRY; par.add(h.g); h.floor = W.cur; h.hit.userData.floor = W.cur; h.x = en.x; h.z = en.z; h.g.position.set(h.x, 0, h.z); }
+        c.setPose(h, "idle", 0); h.hspd = 0; h.arrived = false; if (h.tray) h.tray.visible = false;
+        h.bw = { x: tx, z: tz, face: face, cb: cb, stuck: 0, arrived: false };
+      };
+      W.blessEnd = function (h) { h.bw = null; h.arrived = false; h.stuck = 0; h.hspd = 0; c.setPose(h, "idle", 0); };
+      /* red blessing thread on a wrist or ankle of the player */
+      W.addThread = function (p, where) {
+        var limb = where.indexOf("hand") === 0 ? p.arms[where === "handL" ? 0 : 1] : p.legs[where === "footL" ? 0 : 1], isArm = where.indexOf("hand") === 0;
+        var r1 = tor(limb, isArm ? 0.12 : 0.112, 0.02, 0, isArm ? -0.43 : -0.42, 0, mThread, Math.PI / 2); r1.userData.thread = where; return r1;
+      };
+      /* something shown briefly in the hand: purified water, blessed food, pills, a blessed object */
+      W.giftTo = function (p, kind, ms, k) {
+        var hand = p.arms[1].children[1], tmp = new THREE.Group(), n = 0;
+        if (kind === "water") drink(tmp, 3, 0, 0, 0, 1.5);
+        else if (kind === "food") food(tmp, 9 + ((Math.random() * 9) | 0), 0, 0, 0, 0.8, false);
+        else if (kind === "pills") { for (n = 0; n < 5; n++) sp(tmp, 0.022, (n - 2) * 0.03, 0.0, (n % 2) * 0.02, FM(n % 2 ? 0x6a2a1a : 0x2a1a10, { r: 0.5 })); }
+        else { cy(tmp, 0.05, 0.05, 0.012, 0, 0, 0, mGold, 14); tor(tmp, 0.05, 0.008, 0, 0, 0, mRed, Math.PI / 2); sp(tmp, 0.025, 0, 0.012, 0, mRed); }
+        tmp.position.set(0, -0.05, 0.12); hand.add(tmp); setTimeout(function () { hand.remove(tmp); }, ms || 3000); return tmp;
+      };
+      W.tick.push(function (dt) {
+        for (var q = flying.length - 1; q >= 0; q--) {
+          var f = flying[q]; f.t += dt; var u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u);
+          f.hand.updateWorldMatrix(true, false); f.hand.getWorldPosition(vv); f.par.worldToLocal(vv);
+          f.m.position.set(vv.x + (f.tg.x - vv.x) * e, vv.y + (f.tg.y - vv.y) * e + Math.sin(u * Math.PI) * 0.35, vv.z + (f.tg.z - vv.z) * e); f.m.rotation.set(-Math.PI / 2 * e, f.tg.ry * e, 0.4 * (1 - e));
+          if (u >= 1) { f.m.position.set(f.tg.x, f.tg.y, f.tg.z); placed.push(f.m); flying.splice(q, 1); if (f.cb) f.cb(); }
+        }
+        W.helpers.forEach(function (h) {
+          var b = h.bw; if (!b) return;
+          if (b.arrived) { h.hspd = 0; h.rot += c.angDiff(h.rot, b.face) * (1 - Math.exp(-dt * 6)); return; }
+          if (h.floor !== W.cur) { h.x = b.x; h.z = b.z; b.arrived = true; b.cb && b.cb(); return; }
+          var dx = b.x - h.x, dz = b.z - h.z, d = Math.hypot(dx, dz);
+          if (d < 0.2 || b.stuck > 3.5) { h.x = b.x; h.z = b.z; b.arrived = true; h.hspd = 0; b.cb && b.cb(); return; }
+          h.hspd = 1.8; h.rot += c.angDiff(h.rot, Math.atan2(dx, dz)) * (1 - Math.exp(-dt * 6)); var q2 = { x: h.x + Math.sin(h.rot) * h.hspd * dt, z: h.z + Math.cos(h.rot) * h.hspd * dt }, ox = q2.x, oz = q2.z;
+          c.pushOut(q2, 0.4, W.cols[h.floor]); if (Math.hypot(q2.x - ox, q2.z - oz) > 0.02) b.stuck += dt; else b.stuck = Math.max(0, b.stuck - dt); h.x = q2.x; h.z = q2.z;
+        });
+      });
+    })();
     W.update = function (dt, t) {
       var f = W.fire, k = 1 - Math.exp(-dt * 2.5); f.level += (f.goal - f.level) * k; f.goal += (0.7 - f.goal) * (1 - Math.exp(-dt * 0.25));
       f.flames.forEach(function (q) { var fl = 1 + Math.sin(t * 9 + q.p) * 0.14 + Math.sin(t * 15 + q.p * 2) * 0.08; q.m.scale.set(f.level * 0.9 + 0.1, f.level * fl, f.level * 0.9 + 0.1); q.m.position.y = 0.8 * q.s * f.level; q.m.rotation.z = Math.sin(t * 3 + q.p) * 0.08; });
@@ -3376,7 +3447,7 @@ window.KK_UI = {
     var lastRing = 0; W.pj.onRing = function (p) { var n = Date.now(); if (n - lastRing > 7000 && p.floor === W.cur) { lastRing = n; sfx.bell(); } };
     function pjAt(ms, fn) { pj.timers.push(setTimeout(function () { if (pj.on) fn(); }, ms * E.pujaK)); }
     function pjHere() { return W.cur === (pj.venue === 0 ? 0 : 2) && !(pj.venue === 0 && E.inside); }
-    function pjKey() { return pj.on ? "P" + (pj.kalpe ? "k" : "n") + pj.phase + (pj.recited ? 1 : 0) + (player.kal ? 1 : 0) + (pjHere() ? 1 : 0) : ""; }
+    function pjKey() { return (pj.on ? "P" + (pj.kalpe ? "k" : "n") + pj.phase + (pj.recited ? 1 : 0) + (player.kal ? 1 : 0) + (pjHere() ? 1 : 0) : "") + (offerOn() ? "o" + (blessBusy ? 1 : 0) : ""); }
     function pjActs() { if (!pj.on || me.ride || !pjHere()) return []; var a = []; if (pj.phase === "chant" || pj.phase === "chant2" || pj.phase === "speech") a.push("pujachant"); if (player.kal && (pj.phase === "mantra" || pj.phase === "enjoy" || pj.phase === "serve")) { if (!pj.recited) a.push("kalpemantra"); else a.push("kalpeenjoy"); } else if (pj.phase === "mantra" && !pj.recited) a.push("kalpemantra"); if (a.length && pj.phase !== "chant2" && pj.phase !== "enjoy") a.push("kalpetoggle"); return a; }
     function pjRefresh() { chipsFor = null; updateNear(true); }
     var crewP = function (n) { var e = W.pjFind(n); return e && e.p; };
@@ -3384,7 +3455,7 @@ window.KK_UI = {
     function seatedCrew() { return (W.pj.ents || []).filter(function (e) { return e.st === "sit" && e.p.floor === W.pj.floor; }).map(function (e) { return e.p; }); }
     E.pujaStart = function (venue) {
       if (pj.on) { E.pujaEnd(true); return; }
-      if (me.ride) return; closePanel(); pj.on = true; pj.venue = venue; pj.recited = false; pj.phase = "gather"; pj.joined = pjHere(); pj.timers = [];
+      if (me.ride) return; closePanel(); offer.on = false; W.angpaoClear(); pj.on = true; pj.venue = venue; pj.recited = false; pj.phase = "gather"; pj.joined = pjHere(); pj.timers = [];
       W.pjStart(venue); sfx.bell(); sfx.cymbal && sfx.cymbal(); sfx.bowl();
       toast(venue === 0 ? t("The sur-chod puja is starting! Everyone gathers around the bonfire 🔥", "Puja sur-chod dimulai! Semua berkumpul di sekitar api unggun 🔥") : t("The puja is starting! Everyone gathers in the Puja Room 🙏", "Puja dimulai! Semua berkumpul di Ruang Puja 🙏"), 5200);
       pjRefresh();
@@ -3416,9 +3487,76 @@ window.KK_UI = {
     ACT.kalpetoggle = ["🍵", function () { return pj.kalpe ? t("Kalpe: ON · turn off", "Kalpe: NYALA · matikan") : t("Kalpe: OFF · turn on", "Kalpe: MATI · nyalakan"); }, function () { E.kalpeToggle(); }];
     E.pujaEnd = function (abort) {
       if (!pj.on) return; var done = !abort; pj.on = false; pj.timers.forEach(clearTimeout); pj.timers = []; sfx.chant(false); W.pjTake(player); W.pjPhase("end"); pj.phase = ""; sfx.bowl(); sfx.bell();
-      if (done && (pj.joined || pjHere())) { addMerit(10); step("dedication"); toast(t("The puja is complete. Sadhu! May all beings be happy 🙏", "Puja selesai. Sadhu! Semoga semua makhluk berbahagia 🙏"), 5200); } else toast(abort ? t("The puja was ended.", "Puja diakhiri.") : t("The puja is complete 🙏", "Puja selesai 🙏"), 3200);
+      if (done && (pj.joined || pjHere())) { addMerit(10); step("dedication"); toast(t("The puja is complete. Sadhu! 🙏 You may now offer an angpao 🧧", "Puja selesai. Sadhu! 🙏 Sekarang Anda boleh memberi angpao 🧧"), 6200); } else toast(abort ? t("The puja was ended.", "Puja diakhiri.") : t("The puja is complete 🙏", "Puja selesai 🙏"), 3200);
+      if (done) { offer.on = true; offer.venue = pj.venue; offer.until = Date.now() + 240000; setTimeout(pjRefresh, 240500); }
       if (!me.seated) c.setPose(player, "pray", 3); pjRefresh();
     };
+        /* ---------- after the puja: angpao (red envelope) offerings and the Sangha's blessings ---------- */
+    var offer = { on: false, until: 0, venue: 2 }, blessBusy = false;
+    function offerOn() { return offer.on && Date.now() < offer.until; }
+    var BLESSINGS = [
+      { id: "head", w: 4, en: "Head blessing with mantra", idn: "Berkah mantra di kepala" },
+      { id: "thread", w: 3, en: "Red blessing thread", idn: "Benang berkah merah" },
+      { id: "pills", w: 2, en: "Medicinal blessing pills", idn: "Pil obat berkah" },
+      { id: "object", w: 2, en: "Blessed object", idn: "Benda berkah" },
+      { id: "water", w: 2, en: "Purified blessed water", idn: "Air suci berkah" },
+      { id: "food", w: 2, en: "Blessed food (prasad)", idn: "Makanan berkah (prasad)" }
+    ];
+    var OBJECTS = [["Blessed protection amulet", "Jimat perlindungan berkah"], ["Blessed small stupa", "Stupa kecil berkah"], ["Blessed mala (rosary)", "Mala (tasbih) berkah"], ["Blessed khata scarf", "Syal khata berkah"], ["Blessed vajra pendant", "Liontin vajra berkah"]];
+    var bag = {}; try { bag = JSON.parse(sget("kk_bless", "{}")) || {}; } catch (e) { bag = {}; }
+    var threads = []; try { threads = JSON.parse(sget("kk_threads", "[]")) || []; } catch (e) { threads = []; }
+    threads.forEach(function (w) { try { W.addThread(player, w); } catch (e) {} });
+    function bagText() { var ks = Object.keys(bag); if (!ks.length) return ""; return ks.map(function (k) { return k + " ×" + bag[k]; }).join(" · "); }
+    function pickBless() { var tot = 0, r; BLESSINGS.forEach(function (b) { tot += b.w; }); r = Math.random() * tot; for (var i = 0; i < BLESSINGS.length; i++) { r -= BLESSINGS[i].w; if (r <= 0) return BLESSINGS[i]; } return BLESSINGS[0]; }
+    function offerActs() {
+      if (!offerOn() || me.ride || me.seated || blessBusy) return [];
+      var s = nearest(); if (!s) return [];
+      if (offer.venue === 2 && W.cur === 2) { if (s.id === "altar2" || s.id === "throne" || s.id === "leader") return ["angpaoK"]; if (s.id === "sanghaseat") return ["angpaoS"]; }
+      if (offer.venue === 0 && W.cur === 0 && (s.id === "bonfire" || s.id === "surchod")) return ["angpaoS"];
+      return [];
+    }
+    function angpaoCard(kind) {
+      var AMT = [10000, 50000, 100000], who = kind === "K" ? t("the Karmapa altar", "altar Karmapa") : t("the Sangha", "Sangha");
+      var w = openCard("<h3>🧧 " + t("Angpao offering", "Persembahan angpao") + "</h3><p>" + t("Put an angpao with a money offering at ", "Letakkan angpao berisi persembahan uang di ") + who + t(". In return the Sangha will bless you. (Symbolic here; for a real gift use the donation button.)", ". Sebagai balasan, Sangha akan memberkahi Anda. (Di sini simbolis; untuk sumbangan sungguhan gunakan tombol donasi.)") + '</p><div class="kk-offs">' + AMT.map(function (a) { return '<button type="button" data-a="' + a + '"><span>🧧</span>Rp ' + a.toLocaleString("id-ID") + "</button>"; }).join("") + '</div>' + (bagText() ? '<p class="kk-mean">' + esc(t("Your blessings: ", "Berkah Anda: ") + bagText()) + "</p>" : "") + '<div class="kk-btns"><button type="button" class="kk-go" data-real>💝 ' + t("Real donation (QRIS)", "Donasi sungguhan (QRIS)") + '</button><button type="button" class="kk-x">' + t("Cancel", "Batal") + "</button></div>");
+      w.querySelectorAll("[data-a]").forEach(function (b) { b.addEventListener("click", function () { closePanel(); giveAngpao(kind, +b.getAttribute("data-a")); }); });
+      w.querySelector("[data-real]").addEventListener("click", function () { closePanel(); sfx.coin(); addMerit(2); opts.onDonate && opts.onDonate(); });
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
+    }
+    ACT.angpaoK = ["🧧", function () { return t("Offer an angpao to the Karmapa altar", "Beri angpao ke altar Karmapa"); }, function () { angpaoCard("K"); }];
+    ACT.angpaoS = ["🧧", function () { return t("Offer an angpao to the Sangha", "Beri angpao ke Sangha"); }, function () { angpaoCard("S"); }];
+    function giveAngpao(kind, amt) {
+      if (blessBusy) return; blessBusy = true; pjRefresh();
+      var tg = W.angpaoTarget(kind, me.x, me.z); faceTo(tg.x, tg.z); c.setPose(player, "carry", 1.4); sfx.coin();
+      setTimeout(function () {
+        W.angpaoFly(player, tg, function () {
+          sfx.coin(); sparkle(tg.x, me.y + tg.y + 0.25, tg.z, 8, 0.25, 0.8); addMerit(Math.round(amt / 10000) + 1);
+          toast(t("Angpao offered 🧧 Sadhu! The Sangha will bless you.", "Angpao dipersembahkan 🧧 Sadhu! Sangha akan memberkahi Anda."), 3600);
+          setTimeout(function () { startBlessing(kind); }, 900);
+        });
+      }, 550);
+    }
+    function startBlessing(kind) {
+      var b = pickBless(), h = W.blessPick(kind, me.x, me.z);
+      if (!h) { toast(t("No Sangha member is free right now. May you be blessed 🙏", "Tidak ada Sangha yang bebas saat ini. Semoga Anda diberkahi 🙏")); blessBusy = false; pjRefresh(); return; }
+      var tx = me.x + Math.sin(me.rot) * 0.95, tz = me.z + Math.cos(me.rot) * 0.95; if (W.blocked && W.blocked(tx, tz)) { tx = me.x - Math.sin(me.rot) * 0.95; tz = me.z - Math.cos(me.rot) * 0.95; }
+      toast(h.crewName + t(" comes to bless you 🙏", " datang memberkahi Anda 🙏"), 3200);
+      var done = false, fin = function (label, merit) { if (done) return; done = true; addMerit(merit || 3); bag[label] = (bag[label] || 0) + 1; sset("kk_bless", JSON.stringify(bag)); W.blessEnd(h); blessBusy = false; pjRefresh(); toast("🙏 " + t("Blessing received: ", "Berkah diterima: ") + label, 5200); };
+      var wd = setTimeout(function () { if (h.bw) h.bw.stuck = 99; }, 13000);
+      W.blessGo(h, tx, tz, Math.atan2(me.x - tx, me.z - tz), function () {
+        clearTimeout(wd); faceTo(h.x, h.z); sfx.bowl(); var nm = t(b.en, b.idn);
+        if (b.id === "head") {
+          c.setPose(h, "carry", 3.6); c.setPose(player, "bow", 3.6); say(h, "Om Mani Padme Hum 🙏", 2200); setTimeout(function () { say(h, "Om Ah Hum Vajra Guru Padma Siddhi Hum 🙏", 2400); sparkle(me.x, me.y + 2.0, me.z, 10, 0.35, 0.7); sfx.bell(); }, 1300); setTimeout(function () { fin(nm, 4); }, 3700);
+        } else if (b.id === "thread") {
+          c.setPose(h, "carry", 3.0); say(h, "Om Mani Padme Hum 🙏", 2400); var free = ["handL", "handR", "footL", "footR"].filter(function (x) { return threads.indexOf(x) < 0; }), wh = free.length ? free[(Math.random() * free.length) | 0] : null;
+          setTimeout(function () { if (wh) { W.addThread(player, wh); threads.push(wh); sset("kk_threads", JSON.stringify(threads)); } sparkle(me.x, me.y + 0.9, me.z, 8, 0.3, 0.5); sfx.bell(); toast(wh ? t("The Sangha ties a red thread on your " + (wh.indexOf("hand") === 0 ? "wrist" : "ankle") + " 🔴", "Sangha mengikatkan benang merah di " + (wh.indexOf("hand") === 0 ? "pergelangan tangan" : "pergelangan kaki") + " Anda 🔴") : t("Your red threads are blessed again 🔴", "Benang merah Anda diberkahi lagi 🔴"), 3600); }, 1300); setTimeout(function () { fin(nm + (wh ? (wh.indexOf("hand") === 0 ? t(" (wrist)", " (tangan)") : t(" (ankle)", " (kaki)")) : ""), 3); }, 3100);
+        } else if (b.id === "object") {
+          var ob = OBJECTS[(Math.random() * OBJECTS.length) | 0]; c.setPose(h, "carry", 2.4); say(h, "Om Ah Hum 🙏", 2000); setTimeout(function () { W.giftTo(player, "object", 3200); c.setPose(player, "carry", 3.0); sparkle(me.x, me.y + 1.2, me.z, 8, 0.3, 0.6); sfx.bell(); }, 1000); setTimeout(function () { fin(t(ob[0], ob[1]), 4); }, 3400);
+        } else {
+          c.setPose(h, "carry", 2.2); say(h, b.id === "water" ? "Om Ah Hum 🙏" : "Om Mani Padme Hum 🙏", 2000);
+          setTimeout(function () { W.giftTo(player, b.id, 3600); c.setPose(player, "eat", 3.6); sfx.bell(); }, 1000); setTimeout(function () { fin(nm, 3); }, 4500);
+        }
+      });
+    }
     ACT.startpuja = ["🪔", function () { return pj.on ? t("End the puja", "Akhiri puja") : t("Start a puja", "Mulai puja"); }, function () { var s = nearest(); E.pujaStart(s && s.id === "bonfire" ? 0 : (W.cur === 0 ? 0 : 2)); }];
     ACT.pujachant = ["🎶", function () { return t("Chant with everyone", "Melantun bersama"); }, function () { pj.joined = true; if (!me.seated) c.setPose(player, "chant", 14); else c.setPose(player, "chant", 14); sfx.bowl(196); sparkle(me.x, me.y + 2.2, me.z, 6, 0.4, 0.8); say(player, "Om Mani Padme Hum 🙏", 3000); addMerit(1); }];
     ACT.kalpemantra = ["🙏", function () { return t("Recite the Kalpe mantra", "Bacakan mantra Kalpe"); }, function () { pj.joined = true; openPrayer("kalpe"); }];
@@ -3502,7 +3640,7 @@ window.KK_UI = {
     /* the actions for whatever is closest, in priority order: objects you can use first (nearest first), then the place's own actions.
        The same list drives the buttons on screen, Enter / E (1st = main action) and Space (2nd = secondary action). */
     function nearNpc() { var best = null, bd = 1.7, seen = [], all = (W.people || []).map(function (q) { return q.p; }).concat(W.npcs || []); all.forEach(function (p) { if (!p || !p.g || p.floor !== W.cur || p.g.visible === false || seen.indexOf(p) >= 0) return; seen.push(p); var d = Math.hypot(me.x - p.g.position.x, me.z - p.g.position.z) - 0.35; if (d < bd) { bd = d; best = p; } }); return best ? { p: best, d: bd } : null; }
-    function actionIds() { var ids = actionIds0(), pa = pjActs(); return pa.concat(ids.filter(function (x) { return pa.indexOf(x) < 0; })); }
+    function actionIds() { var ids = actionIds0(), pa = pjActs().concat(offerActs()); return pa.concat(ids.filter(function (x) { return pa.indexOf(x) < 0; })); }
     function actionIds0() {
       if (me.ride) return ["getoff", "honk"];
       var ids = [], s = nearest();
