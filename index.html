@@ -35,7 +35,7 @@ button { cursor: pointer; }
 
 /* ---------- nav ---------- */
 .nav { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 1.25rem; transition: background .3s, box-shadow .3s; }
-.nav.solid, .nav.open { background: rgba(19, 14, 20, .94); box-shadow: 0 1px 0 rgba(217, 164, 65, .35); backdrop-filter: blur(6px); }
+.nav.solid, .nav.open { background: rgba(19, 14, 20, .94); box-shadow: 0 1px 0 rgba(217, 164, 65, .35); }
 .brand { text-decoration: none; font-family: var(--display); font-size: 1.3rem; color: var(--parch); white-space: nowrap; }
 .brand-tib { color: var(--gold-2); margin-right: .25rem; }
 .nav-links { display: flex; align-items: center; gap: 1.1rem; font-size: .98rem; }
@@ -349,13 +349,14 @@ dialog.wide { max-width: min(980px, 96vw); }
 .hero.temple .hero-actions, .hero.temple .temple-hint, .hero.temple #actBtn { display: none !important; }
 .hud button, .hud .merit, .hud-map { pointer-events: auto; }
 .hud-tl { position: absolute; left: 12px; top: 4.4rem; display: flex; flex-direction: column; gap: 8px; max-width: min(320px, 70vw); }
-.hud-place { background: rgba(48, 22, 34, .82); border: 1px solid rgba(255, 220, 160, .28); border-radius: 12px; padding: 8px 14px; font-size: 1.05rem; font-weight: 600; letter-spacing: .01em; backdrop-filter: blur(4px); }
-.hud-path { display: flex; gap: 10px; align-items: center; background: rgba(48, 22, 34, .82); border: 1px solid rgba(255, 220, 160, .28); border-radius: 12px; padding: 8px 12px; backdrop-filter: blur(4px); }
+.hud-place { background: rgba(48, 22, 34, .82); border: 1px solid rgba(255, 220, 160, .28); border-radius: 12px; padding: 8px 14px; font-size: 1.05rem; font-weight: 600; letter-spacing: .01em; }
+.hud-path { pointer-events: auto; cursor: pointer; display: flex; gap: 10px; align-items: center; background: rgba(48, 22, 34, .82); border: 1px solid rgba(255, 220, 160, .28); border-radius: 12px; padding: 8px 12px; }
+.hud-path:hover, .hud-path:focus-visible { border-color: rgba(255, 220, 160, .7); background: rgba(70, 32, 48, .9); outline: none; }
 .hud-path i { font-style: normal; font-size: .82rem; font-weight: 700; min-width: 2.6rem; text-align: center; padding: 6px 0; border-radius: 50%; border: 2px solid #e0b552; color: #ffe3a0; }
 .hud-path small { display: block; font-size: .72rem; opacity: .8; }
 .hud-path span { font-size: .9rem; line-height: 1.25; }
 .hud-tr { position: absolute; right: 12px; top: 4.4rem; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 70vw; }
-.hb { background: rgba(48, 22, 34, .85); color: #fff3da; border: 1px solid rgba(255, 220, 160, .3); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .88rem; cursor: pointer; backdrop-filter: blur(4px); }
+.hb { background: rgba(48, 22, 34, .85); color: #fff3da; border: 1px solid rgba(255, 220, 160, .3); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .88rem; cursor: pointer; }
 .hb:hover, .hud-bar button:hover, .hud-chips button:hover { background: rgba(110, 44, 58, .92); }
 .hb.ic { padding: 8px 11px; }
 .hb.merit { cursor: default; color: #ffe3a0; }
@@ -365,8 +366,8 @@ dialog.wide { max-width: min(980px, 96vw); }
 .hud-toast { position: absolute; left: 50%; bottom: 150px; transform: translate(-50%, 8px); background: rgba(48, 22, 34, .9); border: 1px solid rgba(255, 220, 160, .3); border-radius: 999px; padding: 8px 18px; font-size: .95rem; opacity: 0; transition: opacity .3s, transform .3s; max-width: 90vw; text-align: center; }
 .hud-toast.on { opacity: 1; transform: translate(-50%, 0); }
 .hud-chips { position: absolute; left: 0; right: 0; bottom: 84px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 0 10px; }
-.hud-chips button { background: rgba(80, 34, 46, .88); color: #fff3da; border: 1px solid rgba(255, 220, 160, .35); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .88rem; cursor: pointer; backdrop-filter: blur(4px); }
-.hud-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; background: rgba(60, 26, 38, .9); border: 1px solid rgba(255, 220, 160, .35); border-radius: 18px; backdrop-filter: blur(4px); width: min(560px, calc(100% - 24px)); }
+.hud-chips button { background: rgba(80, 34, 46, .88); color: #fff3da; border: 1px solid rgba(255, 220, 160, .35); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .88rem; cursor: pointer; }
+.hud-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; background: rgba(60, 26, 38, .9); border: 1px solid rgba(255, 220, 160, .35); border-radius: 18px; width: min(560px, calc(100% - 24px)); }
 .hud-bar button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; background: transparent; color: #fff3da; border: 0; border-radius: 12px; padding: 7px 4px; font: inherit; cursor: pointer; }
 .hud-bar button span { font-size: 1.35rem; line-height: 1; }
 .hud-bar button em { font-style: normal; font-size: .82rem; }
@@ -460,7 +461,7 @@ body.home3d .nav:not(.solid) { background: linear-gradient(rgba(8, 6, 22, .72), 
 /* front-page zoom controls + highlighted event */
 .kk-zoom { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); display: none; flex-direction: column; gap: .45rem; z-index: 6; }
 .hero.has3d:not(.temple) .kk-zoom { display: flex; }
-.kk-zoom button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(217, 164, 65, .75); background: rgba(15, 11, 24, .62); color: #f6e7c1; font-size: 1.5rem; line-height: 1; cursor: pointer; backdrop-filter: blur(4px); }
+.kk-zoom button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(217, 164, 65, .75); background: rgba(15, 11, 24, .62); color: #f6e7c1; font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .kk-zoom button:hover, .kk-zoom button:focus-visible { background: rgba(217, 164, 65, .9); color: #2a1424; outline: none; }
 @keyframes evflash { 0%, 100% { box-shadow: 0 0 0 0 rgba(242, 184, 75, 0); } 30%, 70% { box-shadow: 0 0 0 6px rgba(242, 184, 75, .85), 0 0 34px rgba(242, 184, 75, .7); } }
 .ev.ev-flash { animation: evflash 1.4s ease-in-out 3; border-radius: 14px; }
@@ -509,6 +510,53 @@ body.home3d .nav:not(.solid) { background: linear-gradient(rgba(8, 6, 22, .72), 
 .hud.hud-m2 .hud-tl, .hud.hud-m2 .hud-tr, .hud.hud-m2 .hud-map, .hud.hud-m2 .hud-bar, .hud.hud-m2 .hud-chips { display: none; }
 .hud.hud-m2 .hud-eye { opacity: .6; }
 .hud.hud-m2 .hud-toast { bottom: 70px; }
+
+/* farewell (ojek home): doors close, thank-you, wheel of Dharma */
+#kkBye{position:absolute;inset:0;z-index:60;overflow:hidden;opacity:0;transition:opacity .5s;perspective:1400px;font-family:Georgia,serif;cursor:pointer;background:radial-gradient(ellipse at 50% 55%,rgba(20,6,10,0),rgba(20,6,10,.35))}
+#kkBye.on{opacity:1}
+#kkBye .kb-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,224,138,.0),rgba(255,224,138,0) 60%);transition:background 1.2s}
+#kkBye.shut .kb-glow{background:radial-gradient(circle at 50% 45%,rgba(255,224,138,.32),rgba(255,224,138,0) 62%)}
+#kkBye .kb-stage{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+#kkBye .kb-d{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#4a0f16,#7a1c24 45%,#5a1119);box-shadow:inset 0 0 60px rgba(0,0,0,.55);transition:transform 2s cubic-bezier(.5,0,.2,1)}
+#kkBye .kb-l{left:0;transform-origin:0 50%;transform:rotateY(-88deg)}
+#kkBye .kb-r{right:0;transform-origin:100% 50%;transform:rotateY(88deg);background:linear-gradient(270deg,#4a0f16,#7a1c24 45%,#5a1119)}
+#kkBye.close .kb-l,#kkBye.close .kb-r,#kkBye.shut .kb-l,#kkBye.shut .kb-r{transform:rotateY(0)}
+#kkBye.reopen .kb-l{transform:rotateY(-88deg)}#kkBye.reopen .kb-r{transform:rotateY(88deg)}
+#kkBye.reopen{opacity:0;transition:opacity 1.2s .3s}
+#kkBye .kb-door{position:absolute;inset:3% 3%;border:4px solid #e0b552;border-radius:6px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 3px,transparent 3px 14px)}
+#kkBye .kb-pan{position:absolute;left:12%;right:12%;top:8%;height:36%;border:3px solid #e0b552;background:radial-gradient(circle at 50% 50%,#c0262d 0,#8a1c28 70%);box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+#kkBye .kb-pan.b{top:52%;height:36%}
+#kkBye .kb-ring{position:absolute;top:60%;width:44px;height:44px;border:6px solid #f0c85a;border-radius:50%;box-shadow:0 0 12px rgba(255,214,120,.8)}
+#kkBye .kb-l .kb-ring{right:6%}#kkBye .kb-r .kb-ring{left:6%}
+#kkBye .kb-stud{position:absolute;top:6%;bottom:6%;width:10px;background:repeating-linear-gradient(180deg,#f0c85a 0 10px,transparent 10px 40px);opacity:.8}
+#kkBye .kb-l .kb-stud{right:2%}#kkBye .kb-r .kb-stud{left:2%}
+#kkBye .kb-ojek{position:absolute;bottom:16%;left:-14%;font-size:clamp(3rem,9vw,5.5rem);filter:drop-shadow(0 8px 6px rgba(0,0,0,.4));pointer-events:none;opacity:0}
+#kkBye .kb-ojek span{position:absolute;right:100%;top:55%;width:120px;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent,#ffe9a8);box-shadow:0 -16px 0 -2px rgba(255,233,168,.6),0 16px 0 -2px rgba(255,233,168,.6)}
+#kkBye.s1 .kb-ojek{animation:kbRide 2.4s ease-in forwards}
+@keyframes kbRide{0%{left:-14%;opacity:1}85%{opacity:1}100%{left:112%;opacity:0}}
+#kkBye .kb-txt{position:absolute;left:0;right:0;top:40%;transform:translateY(-50%);text-align:center;padding:0 6%;pointer-events:none}
+#kkBye .kb-txt p{margin:.3em auto;max-width:22em;opacity:0;transform:translateY(14px) scale(.96);transition:opacity .9s,transform .9s;color:#fff3c8;text-shadow:0 2px 0 #3a0c10,0 0 18px rgba(255,214,120,.95),0 0 40px rgba(255,214,120,.55);font-weight:700}
+#kkBye .kb-a{font-size:clamp(1.3rem,3.6vw,2.2rem);line-height:1.25}#kkBye .kb-b{font-size:clamp(1.1rem,3vw,1.7rem)}#kkBye .kb-c{font-size:clamp(1.05rem,2.7vw,1.5rem);color:#fff;margin-top:.8em}
+#kkBye.s1 .kb-a{opacity:1;transform:none}
+#kkBye.s1:not(.s2) .kb-a{text-shadow:0 2px 0 #1a0508,0 0 12px rgba(0,0,0,.9),0 0 24px rgba(255,214,120,.8)}
+#kkBye.s3 .kb-b,#kkBye.s4 .kb-c{opacity:1;transform:none}
+#kkBye .kb-wheel{position:absolute;left:50%;top:15%;width:clamp(70px,13vw,120px);height:clamp(70px,13vw,120px);margin-left:calc(clamp(70px,13vw,120px)/-2);transform-style:preserve-3d;opacity:0;transition:opacity 1s;animation:kbSpin 7s linear infinite;pointer-events:none;filter:drop-shadow(0 0 14px rgba(255,214,120,.9))}
+#kkBye.shut .kb-wheel{opacity:1}#kkBye .kb-wheel.fast{animation-duration:1.2s}
+@keyframes kbSpin{to{transform:rotateY(360deg)}}
+#kkBye .kb-wheel::before{content:"";position:absolute;inset:0;border:7px solid #f0c85a;border-radius:50%;box-shadow:inset 0 0 0 6px #b8862b}
+#kkBye .kb-wheel u{position:absolute;left:38%;top:38%;width:24%;height:24%;border-radius:50%;background:#f0c85a}
+#kkBye .kb-wheel b{position:absolute;left:50%;top:6%;width:6px;height:88%;margin-left:-3px;background:#f0c85a;border-radius:3px}
+#kkBye .kb-wheel b:nth-child(2){transform:rotate(45deg)}#kkBye .kb-wheel b:nth-child(3){transform:rotate(90deg)}#kkBye .kb-wheel b:nth-child(4){transform:rotate(135deg)}
+#kkBye .kb-btns{position:absolute;left:0;right:0;bottom:6%;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;opacity:0;transition:opacity 1s 1s;pointer-events:none}
+#kkBye.s4 .kb-btns{opacity:1;pointer-events:auto}
+#kkBye .kb-btns button{font:inherit;font-size:1.05rem;padding:11px 18px;border-radius:999px;border:1px solid #e8bf64;background:#2b1a22;color:#fbefd9;cursor:pointer}
+#kkBye .kb-btns button:last-child{background:#b8862b;color:#20120a;font-weight:700}
+#kkBye .kb-btns button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+#kkBye .kb-sp{position:absolute;width:9px;height:9px;border-radius:50%;box-shadow:0 0 10px #ffe08a;animation:kbSp 1.2s ease-out forwards;pointer-events:none}
+@keyframes kbSp{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+#kkBye .kb-pt{position:absolute;top:-30px;width:16px;height:22px;border-radius:50% 0 50% 0;opacity:.9;pointer-events:none;animation:kbFall var(--dur) linear forwards}
+@keyframes kbFall{to{transform:translate(var(--sw),110vh) rotate(var(--rot));opacity:.7}}
+@media (prefers-reduced-motion:reduce){#kkBye .kb-d{transition-duration:.01s}#kkBye .kb-wheel{animation:none}#kkBye .kb-pt{display:none}}
 
 </style>
 </head>
@@ -1410,19 +1458,19 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
           var cx = 0.45, cg = new THREE.Group(); cg.position.x = cx; inner.add(cg);
           bx(cg, 1.8, 0.45, len, 0, 0.62, 0, bd); bx(cg, 1.82, 0.08, len + 0.1, 0, 0.4, 0, mBlack);
           bx(cg, 1.78, 0.14, len * 0.3, 0, 0.9, len / 2 - len * 0.15, bd); bx(cg, 1.78, 0.14, len * 0.22, 0, 0.9, -len / 2 + len * 0.11, bd);
-          var ws = bx(cg, 1.6, 0.5, 0.06, 0, 1.18, 0.62, mGl); ws.rotation.x = -0.4; bx(cg, 0.08, 0.5, 0.08, -0.84, 1.15, 0.6, bd); bx(cg, 0.08, 0.5, 0.08, 0.84, 1.15, 0.6, bd);
+          var ws = bx(cg, 1.6, 0.92, 0.06, 0, 1.4, 0.64, mGl); ws.rotation.x = -0.3; bx(cg, 0.08, 0.95, 0.08, -0.84, 1.4, 0.5, bd); bx(cg, 0.08, 0.95, 0.08, 0.84, 1.4, 0.5, bd);
           bx(cg, 1.7, 0.2, 0.7, 0, 0.97, -0.1, mSe); [-0.45, 0.45].forEach(function (sx) { bx(cg, 0.7, 0.5, 0.12, sx, 1.2, -0.5, mSe); });
           /* hard roof: pillars, roof slab and thin tinted side glass, so riders stay dry in the rainy season */
           var mTg = new THREE.MeshStandardMaterial({ color: 0x9cc7dc, roughness: 0.1, transparent: true, opacity: 0.3, side: THREE.DoubleSide });
-          [-0.84, 0.84].forEach(function (px) { bx(cg, 0.08, 0.5, 0.08, px, 1.15, -0.72, bd); bx(cg, 0.05, 0.36, 1.3, px, 1.2, -0.06, mTg); });
-          bx(cg, 1.86, 0.08, 1.62, 0, 1.44, -0.05, mRf); bx(cg, 1.6, 0.4, 0.05, 0, 1.18, -0.74, mTg);
+          [-0.84, 0.84].forEach(function (px) { bx(cg, 0.08, 0.95, 0.08, px, 1.4, -0.72, bd); bx(cg, 0.05, 0.7, 1.3, px, 1.45, -0.06, mTg); });
+          bx(cg, 1.86, 0.08, 1.62, 0, 1.9, -0.05, mRf); bx(cg, 1.6, 0.8, 0.05, 0, 1.4, -0.74, mTg);
           var swh = cy(cg, 0.2, 0.2, 0.04, -0.45, 1.2, 0.35, mSe, 14); swh.rotation.x = 1.05; cy(cg, 0.025, 0.025, 0.4, -0.45, 1.08, 0.3, mSe, 6).rotation.x = 1.05;
           [-0.6, 0.6].forEach(function (x) { bx(cg, 0.3, 0.16, 0.06, x, 0.78, len / 2 + 0.02, mLa); bx(cg, 0.3, 0.14, 0.06, x, 0.78, -len / 2 - 0.02, mTa); }); bx(cg, 1.84, 0.12, 0.14, 0, 0.5, len / 2 + 0.05, mCh); bx(cg, 1.84, 0.12, 0.14, 0, 0.5, -len / 2 - 0.05, mCh);
           if (o.van) { bx(cg, 1.8, 1.5, len * 0.34, 0, 1.6, -len / 2 + len * 0.17, bd); bx(cg, 1.62, 0.5, 0.05, 0, 1.9, -len / 2 + len * 0.34 + 0.02, mGl); }
           if (o.suv) { bx(cg, 1.8, 1.05, len * 0.3, 0, 1.38, -len / 2 + len * 0.15, bd); bx(cg, 1.62, 0.4, 0.05, 0, 1.55, -len / 2 + len * 0.3 + 0.02, mGl); [-0.55, 0.55].forEach(function (rx) { bx(cg, 0.05, 0.05, len * 0.3, rx, 1.95, -len / 2 + len * 0.15, mCh); }); var sw2 = cy(cg, 0.3, 0.3, 0.14, 0, 1.0, -len / 2 - 0.12, mTy, 14); sw2.rotation.x = Math.PI / 2; }
           if (o.hatch) { bx(cg, 1.78, 0.5, len * 0.2, 0, 1.12, -len / 2 + len * 0.1, bd); bx(cg, 1.6, 0.3, 0.05, 0, 1.18, -len / 2 + len * 0.2 + 0.02, mGl); }
           if (o.pickup) { var bl = len * 0.4, bz = -len / 2 + bl / 2; bx(cg, 1.8, 0.1, bl, 0, 0.9, bz, mBlack); bx(cg, 0.08, 0.42, bl, -0.9, 1.1, bz, bd); bx(cg, 0.08, 0.42, bl, 0.9, 1.1, bz, bd); bx(cg, 1.8, 0.42, 0.08, 0, 1.1, -len / 2, bd); bx(cg, 1.8, 0.55, 0.08, 0, 1.15, bz + bl / 2, bd); (o.cargo || [0xc8a064, 0x8a5a2a]).forEach(function (cl2, ci2) { bx(cg, 0.7, 0.5, 0.6, ci2 ? 0.4 : -0.35, 1.2, bz + (ci2 ? 0.2 : -0.2), M(cl2, { r: 0.9 })); }); }
-          if (o.taxi) { bx(cg, 0.5, 0.2, 0.22, 0, 1.55, 0.28, M(0xfff2b0, { e: 0.8, ec: 0xfff2b0 })); bx(cg, 1.82, 0.1, len * 0.5, 0, 0.66, 0.0, M(0xf4f4f0)); }
+          if (o.taxi) { bx(cg, 0.5, 0.2, 0.22, 0, 2.06, 0.28, M(0xfff2b0, { e: 0.8, ec: 0xfff2b0 })); bx(cg, 1.82, 0.1, len * 0.5, 0, 0.66, 0.0, M(0xf4f4f0)); }
           if (o.stripe) bx(cg, 0.3, 0.02, len, 0, 0.86, 0, M(o.stripe, { r: 0.5 }));
           if (o.lux) { var mGx = M(0xe8b830, { m: 0.9, r: 0.2, e: 0.25, ec: 0xe8b830 }); bx(cg, 1.83, 0.035, len * 0.92, 0, 0.8, 0, mGx); bx(cg, 0.18, 0.04, 0.12, 0, 0.97, len / 2 - 0.2, mGx); sp(cg, 0.05, 0, 0.99, len / 2 - 0.22, mGx); bx(cg, 1.6, 0.05, 0.26, 0, 1.12, -len / 2 + 0.04, bd); [-0.6, 0.6].forEach(function (sx) { bx(cg, 0.05, 0.12, 0.05, sx, 1.05, -len / 2 + 0.08, mCh); }); }
           [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (q) { var w2 = wheel(cg, q[0] * 0.95, 0.36, q[1] * len * 0.32, 0.36, 0.26); wh.push(w2); });
@@ -1795,6 +1843,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     W.thangkaInfo = { refuge: ["Kagyu Refuge Tree: Vajradhara at the centre, lineage masters above, then yidams, Buddhas, the Dharma and the Sangha, and the protectors below. A support for taking refuge.", "Pohon Perlindungan Kagyu: Vajradhara di tengah, para guru silsilah di atas, lalu yidam, Buddha, Dharma dan Sangha, serta pelindung di bawah. Penopang untuk berlindung."], lineage: ["The Kagyu lineage in a line: Vajradhara, Tilopa, Naropa, Marpa, Milarepa, Gampopa and the Karmapas.", "Silsilah Kagyu dalam satu garis: Vajradhara, Tilopa, Naropa, Marpa, Milarepa, Gampopa, dan para Karmapa."] };
     Object.keys(TKD).forEach(function (k) { W.thangkaInfo[k] = [TKD[k][0] + ". " + TKD[k][2], TKD[k][1] + ". " + TKD[k][3]]; });
     var tkCache = {};
+    var tkImgs = {}; W.tkImage = function (key) { if (tkImgs[key] != null) return tkImgs[key]; var big = key === "refuge" || key === "lineage", cw = big ? 300 : 260, ch = Math.round(cw * (big ? 1.25 : 1.4)), u = ""; try { var tx = big ? tkTree(key, cw, ch) : tkDeity(key, cw, ch); u = tx.image && tx.image.toDataURL ? tx.image.toDataURL("image/jpeg", 0.8) : ""; } catch (e) {} return (tkImgs[key] = u); };
     function thangka(f, key, x, y, z, ry, w, h, sOff) {
       var g = rooms[f], grp = new THREE.Group(); grp.position.set(x, y, z); grp.rotation.y = ry; g.add(grp);
       var big = key === "refuge" || key === "lineage", cw = big ? 480 : 360, ch = Math.round(cw * h / w);
@@ -1807,10 +1856,10 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }
     function hangThangkas() {
       var L = -IX + 0.04, R = IX - 0.04, hp = Math.PI / 2;
-      [["sakyamuni", L, -14, hp, 1.9, 2.6], ["medicine", L, -18.6, hp, 1.9, 2.6], ["amitabha", L, -22.6, hp, 1.3, 2.3], ["vajrapani", L, -10.8, hp, 1.4, 2.2],
+      [["sakyamuni", L, -14, hp, 1.9, 2.6], ["medicine", L, -18.6, hp, 1.9, 2.6], ["amitabha", L, -21.2, hp, 1.3, 2.3], ["vajrapani", L, -10.8, hp, 1.4, 2.2],
        ["greentara", R, -3.1, -hp, 1.9, 2.6], ["whitetara", R, -8.75, -hp, 1.9, 2.6], ["mahakala", R, -14, -hp, 1.9, 2.6], ["chenrezig", R, -19, -hp, 1.9, 2.6], ["guru", R, -23.4, -hp, 1.3, 2.3]].forEach(function (a) { thangka(2, a[0], a[1], 2.55, a[2], a[3], a[4], a[5]); });
       [["manjushri", -3.45], ["maitreya", 0]].forEach(function (a) { thangka(2, a[0], a[1], 2.5, -0.04, Math.PI, 1.4, 2.2); });
-      thangka(2, "refuge", -6.1, 2.6, -IZ + 0.1, 0, 2.3, 3.4); thangka(2, "lineage", 6.1, 2.6, -IZ + 0.1, 0, 2.3, 3.4);
+      thangka(2, "refuge", 7.2, 2.6, -0.04, Math.PI, 2.3, 3.4); thangka(2, "lineage", 6.1, 2.6, -IZ + 0.1, 0, 2.3, 3.4);
     }
 
     /* ---------- food & drink: lively dishes, drinks, steam and little name cards ---------- */
@@ -1952,7 +2001,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       [-1, 1].forEach(function (s) { sp(g, 0.3, s * 2.6, 0.45, -16.9, mGoldI, 1, 1.2, 1); cy(g, 0.12, 0.2, 0.9, s * 2.6, 0.45, -16.9, mGoldI, 10); });
       // offering table + candle rows
       bx(g, 5.2, 0.12, 0.9, 0, 0.82, -16.1, mWoodD); bx(g, 5.0, 0.8, 0.8, 0, 0.4, -16.1, M(0xb82636, { e: 0.2 })); bx(g, 5.3, 0.06, 0.95, 0, 0.88, -16.1, mGoldI);
-      for (var i = 0; i < 9; i++) { var cd = candle(g, -2.4 + i * 0.6, 0.91, -16.3, 1, 1.15); W.lamps.push({ g: cd.g, flame: cd.flame, glow: cd.glow, lit: false, seed: cd.seed, flash: 0, label: null, wx: -2.4 + i * 0.6 + OFF.x, wz: -16.3 + OFF.z }); cd.flame.scale.setScalar(0.5); }
+      for (var i = 0; i < 9; i++) { var cd = candle(g, -2.4 + i * 0.6, 0.91, -16.3, 1, 1.15); (function (ii) { var lh = hit(g, 1, "zhambala", 0.5, 0.9, 0.5, -2.4 + ii * 0.6, 1.2, -16.3); lh.userData.lamp = ii; })(i); W.lamps.push({ g: cd.g, flame: cd.flame, glow: cd.glow, lit: false, seed: cd.seed, flash: 0, label: null, wx: -2.4 + i * 0.6 + OFF.x, wz: -16.3 + OFF.z }); cd.flame.scale.setScalar(0.5); }
       for (i = 0; i < 9; i++) { var cd2 = candle(g, -2.4 + i * 0.6, 0.91, -15.85, 2, 0.8); candlesDecor.push(cd2); cd2.flame.scale.setScalar(0.9); }
       [-2.0, 2.0].forEach(function (x) { var vs = cy(g, 0.12, 0.08, 0.5, x, 1.15, -16.1, mGoldI, 10); for (var k = 0; k < 6; k++) { var a = k / 6 * 6.283; var fl = sp(g, 0.1, x + Math.cos(a) * 0.15, 1.5 + (k % 2) * 0.1, -16.1 + Math.sin(a) * 0.15, M(k % 2 ? 0xf4a6bf : 0xfff0c8, { e: 0.3 })); } });
       lightAt(g, 0, 3.0, -17.2, 30, 11).color.set(0xffc068);
@@ -2021,9 +2070,11 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       g = sub(2, 0, -5);
       var wall = pl(g, 2 * IX, 4.7, 0, 2.4, -19.98, decal(new THREE.MeshStandardMaterial({ map: cvTex(512, 256, function (q, w, h) { q.fillStyle = "#7c1a2a"; q.fillRect(0, 0, w, h); for (var i = 0; i < 12; i++) { q.fillStyle = i % 2 ? "rgba(255,210,120,.12)" : "rgba(0,0,0,.12)"; q.fillRect(i * 43, 0, 22, h); } q.fillStyle = "#e0b552"; q.fillRect(0, 0, w, 14); q.fillRect(0, h - 14, w, 14); }), roughness: 0.9 })));
       // left: three deities (Amitabha red, Chenrezig white, Vajrapani blue) on a stepped altar
-      bx(g, 3.5, 0.3, 1.6, -3.1, 0.15, -19.0, M(0x8a1c28)); bx(g, 3.3, 0.14, 1.4, -3.1, 0.37, -19.0, mGoldI);
-      [[-4.15, 0xc1272d, "amitabha"], [-3.1, 0xf4f6ff, "chenrezig"], [-2.05, 0x2a4aa8, "vajrapani"]].forEach(function (q, i) { var s = bigBuddha(g, q[0], 0.44, -19.0, 0.98, dyedGold(q[1]), 0); glow(g, 2.2, q[0], 1.4, -19.3, 0.25); W.statueNames[q[2]] = 1; });
-      [-4.15, -3.1, -2.05].forEach(function (x) { candle(g, x, 0.44, -18.1, 1, 0.9); });
+      bx(g, 6.5, 0.6, 1.9, -5.2, 0.3, -19.0, M(0x8a1c28)); bx(g, 6.3, 0.14, 1.7, -5.2, 0.67, -19.0, mGoldI);
+      /* the three main deities: large, in polished gold metal */
+      var mDeity = new THREE.MeshStandardMaterial({ color: 0xffc95a, metalness: 1.0, roughness: 0.22, emissive: 0x9a6410, emissiveIntensity: 0.5, envMap: c.envTex || null, envMapIntensity: 1.6 });
+      [[-7.25, 0xff6a5a, "amitabha"], [-5.2, 0xf4f6ff, "chenrezig"], [-3.15, 0x6a8aff, "vajrapani"]].forEach(function (q, i) { var s = bigBuddha(g, q[0], 0.74, -19.0, 2.05, mDeity, 0); glow(g, 3.6, q[0], 2.2, -18.7, 0.3); W.statueNames[q[2]] = 1; });
+      [-7.25, -5.2, -3.15].forEach(function (x) { candle(g, x - 1.0, 0.74, -18.3, 1, 0.9); candle(g, x + 1.0, 0.74, -18.3, 1, 0.9); });
       // middle: the Karmapa altar. A framed picture (photo placed by the admin), a raised teaching seat, offerings
       var texPlace = cvTex(256, 340, function (q, w, h) { q.fillStyle = "#2a1424"; q.fillRect(0, 0, w, h); q.fillStyle = "#e0b552"; q.font = "bold 22px Georgia"; q.textAlign = "center"; q.fillText("FOTO GYALWA KARMAPA", 128, 150); q.font = "16px Georgia"; q.fillText("(unggah lewat admin", 128, 184); q.fillText("→ Photo placer)", 128, 206); q.beginPath(); q.arc(128, 90, 34, 0, 6.3); q.strokeStyle = "#e0b552"; q.lineWidth = 3; q.stroke(); });
       var pic = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.12), new THREE.MeshBasicMaterial({ map: texPlace })); pic.position.set(0, 2.55, -19.9); g.add(pic); W.karmapaPic = pic;
@@ -2041,7 +2092,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       rows.forEach(function (rw) { rw[1].forEach(function (a, i) { var wr = a[4]; miniStatue(g, 2.0 + i * 0.62, rw[0], -19.3, { body: a[1], skin: a[2], s: 1.15, crown: !!a[3], flame: !!a[4], halo: a[4] ? 0xff5a1a : 0xffd45a, metal: !a[4] }); W.statueNames[a[0]] = 1; }); });
       W.shelf2 = rows.map(function (r) { return r[1].map(function (a) { return a[0]; }); });
       st(2, "altar2", 0, -14.1, 2.8, 0, -19.5); hit(g, 2, "altar2", 3.4, 4, 2.6, 0, 2.0, -18.9);
-      st(2, "deities", -3.1, -16.4, 2.2, -3.1, -19.4); hit(g, 2, "deities", 3.5, 2.6, 1.2, -3.1, 1.5, -19.0);
+      st(2, "deities", -5.2, -16.4, 3.0, -5.2, -19.4); hit(g, 2, "deities", 6.4, 3.6, 1.4, -5.2, 2.0, -19.0);
       st(2, "shelf2", 3.2, -16.6, 2.3, 3.2, -19.4); hit(g, 2, "shelf2", 3.2, 3.2, 1.2, 3.1, 1.6, -19.3);
       st(2, "throne", 0, -15.3, 1.0, 0, -18.7);
       rc(2, -IX, IX, -20.6, -18.3); rc(2, -1.75, 1.75, -17.0, -15.7);
@@ -2378,7 +2429,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       g = sub(5, 0, -5);
       [[7.5, -5.0], [7.55, -5.7], [7.45, -6.4]].forEach(function (q, k) { sp(g, 0.3, q[0], 0.3, q[1], M([0xd9462a, 0x2a7aa8, 0x3f9a4a][k], { r: 0.6 })); });
       cy(g, 0.04, 0.04, 2.4, -1.0, 1.2, -19.5, M(0x8a8a92, { m: 0.8 }), 8); cy(g, 0.04, 0.04, 2.4, 1.0, 1.2, -19.5, M(0x8a8a92, { m: 0.8 }), 8); bx(g, 2.0, 0.07, 0.07, 0, 2.4, -19.5, M(0x8a8a92, { m: 0.8 })); bx(g, 2.0, 0.07, 0.07, 0, 1.5, -19.5, M(0x8a8a92, { m: 0.8 }));
-      var tx = cvTex(512, 96, function (q, w, h) { q.fillStyle = "#1e3a2a"; q.fillRect(0, 0, w, h); q.fillStyle = "#f4e6c0"; q.font = "bold 44px Georgia"; q.textAlign = "center"; q.fillText("Ruang Olahraga Sangha", 256, 62); }); pl(g, 3.6, 0.7, 0, 3.7, -19.96, new THREE.MeshBasicMaterial({ map: tx }));
+      var tx = cvTex(512, 96, function (q, w, h) { q.fillStyle = "#1e3a2a"; q.fillRect(0, 0, w, h); q.fillStyle = "#f4e6c0"; q.font = "bold 44px Georgia"; q.textAlign = "center"; q.fillText("Ruang Olahraga Sangha", 256, 62); }); pl(g, 2.3, 0.45, 2.75, 3.75, -19.96, new THREE.MeshBasicMaterial({ map: tx }));
       st(5, "gym", -1.4, -10.8, 3.2, -1.4, -13.8); hit(g, 5, "gym", 12, 1.2, 8, 0, 0.7, -11.8);
       /* ---- usable gym equipment (absolute floor-5 coordinates) ---- */
       noOff(); g = rooms[5];
@@ -2512,13 +2563,13 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       noOff(); var L = -IX + 0.04, R = IX - 0.04, hp = Math.PI / 2, B = -IZ + 0.1;
       function tk(f, key, wall, pos, w, h, y) { var x = wall === "L" ? L : wall === "R" ? R : pos, z = wall === "B" ? B : wall === "F" ? -0.04 : pos, ry = wall === "L" ? hp : wall === "R" ? -hp : wall === "F" ? Math.PI : 0; thangka(f, key, x, y || 2.55, z, ry, w, h, 1.15); }
       // floor 1
-      tk(1, "medicine", "L", -14, 1.9, 2.6); tk(1, "whitetara", "L", -19.0, 1.9, 2.6); tk(1, "amitabha", "L", -22.8, 1.3, 2.3); tk(1, "greentara", "R", -19, 1.9, 2.6); tk(1, "chenrezig", "R", -23.65, 1.3, 2.3); tk(1, "maitreya", "F", -3.0, 1.4, 2.2); tk(1, "vajrapani", "F", 3.0, 1.4, 2.2);
+      tk(1, "medicine", "L", -14, 1.9, 2.6); tk(1, "whitetara", "L", -19.0, 1.9, 2.6); tk(1, "amitabha", "L", -22.8, 1.3, 2.3); tk(1, "greentara", "R", -19, 1.9, 2.6); tk(1, "chenrezig", "B", 3.0, 1.3, 2.3); tk(1, "maitreya", "F", -3.0, 1.4, 2.2); tk(1, "vajrapani", "F", 3.0, 1.4, 2.2);
       // floor 3
-      tk(3, "sakyamuni", "L", -14.7, 1.4, 2.2); tk(3, "mahakala", "L", -17.9, 1.9, 2.6); tk(3, "guru", "L", -21.0, 1.3, 2.3); tk(3, "greentara", "L", -23.7, 1.3, 2.3); tk(3, "whitetara", "B", 5.6, 1.5, 2.3);
+      tk(3, "sakyamuni", "B", -3.0, 1.4, 2.2); tk(3, "mahakala", "L", -17.9, 1.9, 2.6); tk(3, "guru", "L", -21.0, 1.3, 2.3); tk(3, "greentara", "L", -23.7, 1.3, 2.3); tk(3, "whitetara", "B", 5.6, 1.5, 2.3);
       // floor 4
       tk(4, "manjushri", "L", -14, 1.9, 2.6); tk(4, "chenrezig", "L", -18.2, 1.9, 2.6); tk(4, "amitabha", "L", -22.2, 1.3, 2.3); tk(4, "refuge", "B", -6.4, 2.0, 3.0, 2.7);
       // floor 5 (taller walls)
-      tk(5, "sakyamuni", "L", -14, 1.9, 2.8, 4.3); tk(5, "medicine", "L", -6.3, 1.9, 2.8, 4.3); tk(5, "vajrapani", "R", -9, 1.9, 2.8, 4.3); tk(5, "mahakala", "R", -14, 1.9, 2.8, 4.3); tk(5, "guru", "R", -19, 1.9, 2.8, 4.3); tk(5, "lineage", "B", 1.9, 2.0, 3.0, 4.0); tk(5, "refuge", "B", -3.0, 1.9, 3.0, 4.0);
+      tk(5, "sakyamuni", "L", -14, 1.9, 2.8, 4.3); tk(5, "medicine", "L", -6.3, 1.9, 2.8, 4.3); tk(5, "vajrapani", "R", -9, 1.9, 2.8, 4.3); tk(5, "mahakala", "R", -14, 1.9, 2.8, 4.3); tk(5, "guru", "R", -19, 1.9, 2.8, 4.3); tk(5, "lineage", "B", 0.0, 2.0, 3.0, 4.0); tk(5, "refuge", "B", -3.2, 1.9, 3.0, 4.0);
     }
     hangMoreThangkas();
     // floor 4 utility corner (making namkha) and the small warehouse on floor 5
@@ -3501,7 +3552,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       hit(sh, 0, id, 3.4, 2.8, 1.6, 0, 1.4, 0);
       return sh;
     }
-    if (window.KK_MODE !== "tergar") { ojekStop(12.0, FL + 2.0, "tg_stop", "OJEK ONLINE", "Tergar Meditation Center"); st(0, "tg_stop", 12.0, FL + 3.8, 2.4, 12.0, FL + 2.0); }
+    if (window.KK_MODE !== "tergar") { ojekStop(12.0, FL + 2.0, "tg_stop", "OJEK ONLINE", "Ride home · Pulang"); st(0, "tg_stop", 12.0, FL + 3.8, 2.4, 12.0, FL + 2.0); }
     /* =========================================================== TERGAR MEDITATION CENTER JAKARTA (about 260 m east of ERDI along the road) */
     if (window.KK_MODE === "tergar") (function () {
       var TX = 260, SZ0 = -25.7, SZ1 = FL + 0.3; W.TX = TX;
@@ -3854,7 +3905,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
     /* ---------- HUD ---------- */
     var hud = document.createElement("div"); hud.className = "hud";
-    hud.innerHTML = '<div class="hud-tl"><div class="hud-place" id="hPlace"></div><div class="hud-path"><i id="hPathN"></i><div><small id="hPathT"></small><span id="hPathNext"></span></div></div></div>' +
+    hud.innerHTML = '<div class="hud-tl"><div class="hud-place" id="hPlace"></div><div class="hud-path" role="button" tabindex="0" id="hPathBox"><i id="hPathN"></i><div><small id="hPathT"></small><span id="hPathNext"></span></div></div></div>' +
       '<div class="hud-tr"><button type="button" class="hb" id="hBack"></button><button type="button" class="hb ic" id="hSnd"></button><button type="button" class="hb ic" id="hDay"></button><button type="button" class="hb ic" id="hRain"></button><button type="button" class="hb" id="hLift"></button><button type="button" class="hb" id="hName"></button><button type="button" class="hb" id="hLook"></button><button type="button" class="hb" id="hChat"></button><span class="hb merit" id="hMerit"></span></div>' +
       '<div class="hud-toast" id="hToast" role="status" aria-live="polite"></div><div class="hud-chips" id="hChips"></div><div class="hud-bar" id="hBar"></div><button type="button" class="hb ic hud-eye" id="hHide"></button>';
     host.appendChild(hud);
@@ -3865,6 +3916,61 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function toast(msg, ms) { var el = $h("hToast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove("on"); }, ms || 3600); }
     function renderMerit() { $h("hMerit").textContent = t("Merit", "Pahala") + " · " + merit; }
     function renderPath() { var n = 0, next = null; STEPS.forEach(function (s) { if (done[s[0]]) n++; else if (!next) next = s; }); $h("hPathN").textContent = n + "/" + STEPS.length; $h("hPathT").textContent = t("Today's path", "Jalan hari ini"); $h("hPathNext").textContent = next ? t("Next: ", "Berikutnya: ") + t(next[1], next[2]) : t("Path complete. May all beings be happy.", "Perjalanan selesai. Semoga semua makhluk berbahagia."); }
+    /* ---------- tap "Today's path" -> walk to the next step ---------- */
+    var pathTok = 0;
+    /* walk around furniture: grid search on the current floor, then straight legs between the corners */
+    function walkVia(s, fn) {
+      var cols = W.cols[W.cur] || [], rad = 0.5, st = 0.5;
+      function free(px, pz) { if (W.blocked(px, pz)) return false; for (var i = 0; i < cols.length; i++) { var q = cols[i]; if (q.t === "c") { if (Math.hypot(px - q.x, pz - q.z) < q.r + rad) return false; } else { var qx = Math.max(q.x0, Math.min(px, q.x1)), qz = Math.max(q.z0, Math.min(pz, q.z1)); if (Math.hypot(px - qx, pz - qz) < rad) return false; } } return true; }
+      function leg(ax, az, bx, bz) { var d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / 0.25); for (var i = 1; i < n; i++) { if (!free(ax + (bx - ax) * i / n, az + (bz - az) * i / n)) return false; } return true; }
+      var x0 = Math.min(me.x, s.x) - 14, x1 = Math.max(me.x, s.x) + 14, z0 = Math.min(me.z, s.z) - 14, z1 = Math.max(me.z, s.z) + 14;
+      var key = function (ix, iz) { return ix + "," + iz; }, W_ = Math.ceil((x1 - x0) / st), H_ = Math.ceil((z1 - z0) / st);
+      var sx = Math.round((me.x - x0) / st), sz = Math.round((me.z - z0) / st), prev = {}, q = [[sx, sz]], qi = 0, goal = null, best = null, bd = 1e9;
+      prev[key(sx, sz)] = null;
+      while (qi < q.length) {
+        var c0 = q[qi++], cx = x0 + c0[0] * st, cz = z0 + c0[1] * st, dd = Math.hypot(cx - s.x, cz - s.z);
+        if (dd < bd) { bd = dd; best = c0; } if (dd < 1.0) { goal = c0; break; }
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nx = c0[0] + d[0], nz = c0[1] + d[1]; if (nx < 0 || nz < 0 || nx > W_ || nz > H_ || key(nx, nz) in prev) return; if (!free(x0 + nx * st, z0 + nz * st)) return; prev[key(nx, nz)] = c0; q.push([nx, nz]); });
+      }
+      goal = goal || best; var pts = [];
+      for (var c1 = goal; c1; c1 = prev[key(c1[0], c1[1])]) pts.unshift({ x: x0 + c1[0] * st, z: z0 + c1[1] * st });
+      var out = [], cur = { x: me.x, z: me.z }, i = 0;
+      while (i < pts.length - 1) { var j = pts.length - 1; while (j > i + 1 && !leg(cur.x, cur.z, pts[j].x, pts[j].z)) j--; out.push(pts[j]); cur = pts[j]; i = j; }
+      (function nextLeg() { if (!out.length) { goTo(s, fn); return; } var p = out.shift(); c.goNear(p.x, p.z, nextLeg, 0.4); })();
+    }
+    function pathTarget() {
+      var nx = null; STEPS.forEach(function (q) { if (!nx && !done[q[0]]) nx = q[0]; }); if (!nx) return null;
+      if (nx === "surchod") return { f: 0, id: "bonfire", k: nx, hint: ["Tap the bonfire and choose the sur-chod offering.", "Ketuk api unggun dan pilih persembahan sur-chod."] };
+      if (nx === "enter") return { f: 1, id: "door_in", k: nx, enter: true };
+      if (nx === "zhambala") return { f: 1, id: "zhambala", k: nx, hint: ["Tap \"Chant\" to chant the Zhambala mantra.", "Ketuk \"Lantunkan\" untuk mantra Zhambala."] };
+      if (nx === "book") return { f: 1, id: "book", k: nx, hint: ["Look at the books on the shelves.", "Lihat buku-buku di rak."] };
+      if (nx === "refuge" || nx === "four" || nx === "dedication") return { f: 2, id: "altar2", k: nx, hint: ["Tap \"Prayers\" and choose the prayer.", "Ketuk \"Doa\" lalu pilih doanya."] };
+      if (nx === "ngondro") { var n = 1; while (n < 4 && ngDone["n" + n]) n++; return { f: 4, id: "ngondro" + n, k: nx, hint: ["Do the Ngondro practice here.", "Lakukan latihan Ngondro di sini."] }; }
+      if (nx === "roof") return { f: 5, id: "sak", k: nx, hint: ["Pray in front of Sakyamuni.", "Berdoalah di depan Sakyamuni."] };
+      if (nx === "nama") return { f: 1, id: "zhambala", k: nx, hint: ["Tap Namaskara below to prostrate.", "Ketuk Namaskara di bawah untuk sujud."] };
+      return null;
+    }
+    E.goPath = function (tok) {
+      if (tok == null) tok = ++pathTok; if (tok !== pathTok) return;
+      if (me.ride) { toast(t("Get off the vehicle first.", "Turun dari kendaraan dulu."), 2600); return; }
+      if (W.cur > 5 || atTergar()) { toast(t("The path is at ERDI Karma Kagyu Center.", "Jalan ini ada di ERDI Karma Kagyu Center."), 3000); return; }
+      var tg = pathTarget(); if (!tg) { toast(t("Path complete. May all beings be happy.", "Perjalanan selesai. Semoga semua makhluk bahagia."), 3000); return; }
+      if (E.busy) { setTimeout(function () { E.goPath(tok); }, 400); return; }
+      closePanel();
+      if (W.cur !== tg.f) {
+        var from = W.cur, tries = 0;
+        if (from === 0) E.enter(); else if (tg.f === 0) E.goFloor(0, "out"); else E.goFloor(tg.f, "lift");
+        if (tg.enter && from === 0) { toast(t("Walking to the door…", "Berjalan ke pintu…"), 2000); }
+        (function wait() { if (tok !== pathTok) return; if (W.cur !== from && !E.busy) { E.goPath(tok); return; } if (++tries > 40) return; setTimeout(wait, 400); })();
+        return;
+      }
+      if (tg.enter) { return; }
+      var s = W.stations.filter(function (q) { return q.id === tg.id && q.floor === W.cur; })[0]; if (!s) return;
+      toast(t("Walking there…", "Berjalan ke sana…"), 1800);
+      walkVia(s, function () { chipsFor = null; updateNear(); if (tg.hint) toast(t(tg.hint[0], tg.hint[1]), 4200); });
+    };
+    hud.querySelector(".hud-path").addEventListener("click", function () { E.goPath(); });
+    hud.querySelector(".hud-path").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); E.goPath(); } });
     var FN = [["Forecourt · ERDI Karma Kagyu Center", "Halaman depan · ERDI Karma Kagyu Center"], ["Floor 1 · Zhambala altar, bookshop, dining", "Lantai 1 · Altar Zhambala, toko buku, makan"], ["Floor 2 · Puja Room", "Lantai 2 · Ruang Puja"], ["Floor 3 · Sangha dining, rest & meetings", "Lantai 3 · Makan Sangha, istirahat & rapat"], ["Floor 4 · Private pujas & Ngondro", "Lantai 4 · Puja pribadi & Ngondro"], ["Floor 5 · Exercise room & Sakyamuni altar", "Lantai 5 · Olahraga & altar Sakyamuni"]];
     function renderTop() {
       $h("hBack").textContent = "← " + t("Overview", "Ringkasan"); $h("hLift").textContent = "🛗 " + t("Lift", "Lift");
@@ -3905,6 +4011,26 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var smokeT = 0;
     var floaters = [];
     function floatText(text, x, y, z, col) { var cn = document.createElement("canvas"); cn.width = 640; cn.height = 96; var g = cn.getContext("2d"); var fs = 40; g.font = "600 " + fs + "px Georgia, serif"; while (g.measureText(text).width > 600 && fs > 16) { fs -= 2; g.font = "600 " + fs + "px Georgia, serif"; } g.textAlign = "center"; g.fillStyle = col || "#ffe9b0"; g.shadowColor = "rgba(255,170,60,.9)"; g.shadowBlur = 14; g.fillText(text, 320, 60); var tx = new THREE.CanvasTexture(cn); tx.colorSpace = THREE.SRGBColorSpace; var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false })); s.scale.set(5.2, 0.78, 1); s.position.set(x, y, z); scene.add(s); floaters.push({ s: s, life: 3.4 }); }
+    /* mantra text: bold, outlined and on a dark pill so it never melts into the scene; with a clean light that radiates out of the head */
+    var ringTex = (function () { var cn = document.createElement("canvas"); cn.width = cn.height = 128; var g = cn.getContext("2d"), gr = g.createRadialGradient(64, 64, 34, 64, 64, 62); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.55, "rgba(255,255,255,.95)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); var tx = new THREE.CanvasTexture(cn); tx.colorSpace = THREE.SRGBColorSpace; return tx; })();
+    function mantraText(text, x, y, z, col) {
+      var cn = document.createElement("canvas"); cn.width = 900; cn.height = 140; var g = cn.getContext("2d"), fs = 52, fam = "Georgia, 'Times New Roman', serif"; g.font = "700 " + fs + "px " + fam;
+      while (g.measureText(text).width > 800 && fs > 20) { fs -= 2; g.font = "700 " + fs + "px " + fam; }
+      var tw = Math.min(860, g.measureText(text).width + 70), x0 = 450 - tw / 2;
+      g.shadowColor = "rgba(255,250,220,.95)"; g.shadowBlur = 26; g.fillStyle = "rgba(38,12,22,.82)"; g.beginPath(); if (g.roundRect) g.roundRect(x0, 22, tw, 96, 48); else g.rect(x0, 22, tw, 96); g.fill();
+      g.shadowBlur = 0; g.lineWidth = 4; g.strokeStyle = "rgba(255,226,140,.95)"; g.stroke();
+      g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 9; g.strokeStyle = "rgba(60,16,10,.9)"; g.strokeText(text, 450, 72);
+      g.shadowColor = "rgba(255,255,255,.9)"; g.shadowBlur = 10; g.fillStyle = col || "#fff6cc"; g.fillText(text, 450, 72);
+      var tx = new THREE.CanvasTexture(cn); tx.colorSpace = THREE.SRGBColorSpace; var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, depthTest: false, fog: false })); sp.renderOrder = 999; sp.scale.set(4.2, 0.65, 1); sp.position.set(x, y, z); scene.add(sp); floaters.push({ s: sp, life: 4.2, max: 4.2, vy: 0.3, fade: 1.2 });
+    }
+    function purify(x, y, z, strong) {
+      var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texWarm, color: 0xe8fbff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.8 })); halo.scale.set(1.5, 1.5, 1); halo.position.set(x, y + 2.0, z); scene.add(halo); floaters.push({ s: halo, life: 2.2, max: 2.2, vy: 0.25, grow: 2.2, fade: 2.2, a: 0.75 });
+      for (var k = 0; k < (strong ? 2 : 1); k++) {
+        var rg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: ringTex, color: k ? 0xffe9a8 : 0xd8f6ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, opacity: 0.7 })); rg.rotation.x = -Math.PI / 2; rg.position.set(x, y + 0.08 + k * 0.01, z); rg.scale.set(1, 1, 1); scene.add(rg); floaters.push({ s: rg, life: 2.8 + k * 0.5, max: 2.8 + k * 0.5, vy: 0, grow: 3.2 + k * 1.2, fade: 2.8, a: 0.7, mesh: true });
+      }
+      sparkle(x, y + 2.4, z, strong ? 10 : 5, 0.9, 1.8, 0xe8fbff); sparkle(x, y + 2.0, z, 4, 0.6, 1.4, 0xffe9a8);
+    }
+    E.mantraText = mantraText; E.purify = purify;
     E.sparkle = sparkle; E.floatText = floatText;
 
     /* ---------- name above the head ---------- */
@@ -3932,19 +4058,24 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function prayerItems() { var p = opts.getContent && opts.getContent("prayers"); var d = window.KK_DEFAULTS && window.KK_DEFAULTS.prayers; var it = ((p && p.items && p.items.length ? p : d) || { items: [] }).items; return it.some(function (x) { return x.id === "kalpe"; }) ? it : it.concat([KALPE]); }
     function tr(v) { return v == null ? "" : typeof v === "string" ? v : (v[window.KK && KK.lang] || v.en || v.id || ""); }
     var prayTimer = 0, prayRunning = false;
-    function stopPrayer() { clearTimeout(prayTimer); prayRunning = false; sfx.chant(false); var rb = document.querySelector("[data-run]"); if (rb) rb.textContent = "▶ " + t("Recite together", "Ucapkan bersama"); var hl = document.querySelectorAll(".kk-lines p.hl"); for (var q = 0; q < hl.length; q++) hl[q].classList.remove("hl"); }
+    function stopPrayer() { clearTimeout(prayTimer); prayRunning = false; sfx.chant(false); var rb = document.querySelector("[data-run]"); if (rb) rb.textContent = "🎵 " + t("Chant aloud", "Lafalkan"); var hl = document.querySelectorAll(".kk-lines p.hl"); for (var q = 0; q < hl.length; q++) hl[q].classList.remove("hl"); }
     function openPrayer(id) {
       var items = prayerItems(); if (!items.length) return; var cur = items.filter(function (p) { return p.id === id; })[0] || items[0];
       function draw() {
         var lines = String(cur.text || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
-        var w = openCard('<div class="kk-tabs">' + items.map(function (p) { return '<button type="button" data-id="' + esc(p.id) + '" class="' + (p === cur ? "on" : "") + '">' + esc(tr(p.title)) + "</button>"; }).join("") + '</div><h3>' + esc(tr(cur.title)) + '</h3><div class="kk-lines">' + lines.map(function (l, k) { return '<p data-i="' + k + '">' + esc(l) + "</p>"; }).join("") + '</div><p class="kk-mean">' + esc(tr(cur.meaning)) + '</p><div class="kk-btns"><button type="button" class="kk-go" data-run>▶ ' + t("Recite together", "Ucapkan bersama") + '</button><button type="button" data-nama>🧎 Namaskara</button><button type="button" class="kk-x">' + t("Close", "Tutup") + '</button></div><small class="kk-note">' + t("Wording can differ between centers. Admins can edit these texts in Admin → Prayers.", "Teks bisa berbeda antar pusat. Admin dapat mengubahnya di Admin → Doa.") + "</small>", "kk-prayer");
+        var w = openCard('<div class="kk-tabs">' + items.map(function (p) { return '<button type="button" data-id="' + esc(p.id) + '" class="' + (p === cur ? "on" : "") + '">' + esc(tr(p.title)) + "</button>"; }).join("") + '</div><h3>' + esc(tr(cur.title)) + '</h3><div class="kk-lines">' + lines.map(function (l, k) { return '<p data-i="' + k + '">' + esc(l) + "</p>"; }).join("") + '</div><p class="kk-mean">' + esc(tr(cur.meaning)) + '</p><div class="kk-btns"><button type="button" class="kk-go" data-run>▶ ' + t("Chant aloud", "Lafalkan") + '</button><button type="button" data-nama>🧎 Namaskara</button><button type="button" class="kk-x">' + t("Close", "Tutup") + '</button></div><small class="kk-note">' + t("Wording can differ between centers. Admins can edit these texts in Admin → Prayers.", "Teks bisa berbeda antar pusat. Admin dapat mengubahnya di Admin → Doa.") + "</small>", "kk-prayer");
         w.querySelectorAll(".kk-tabs button").forEach(function (b) { b.addEventListener("click", function () { stopPrayer(); cur = items.filter(function (p) { return p.id === b.getAttribute("data-id"); })[0]; draw(); }); });
         w.querySelector(".kk-x").addEventListener("click", closePanel);
         w.querySelector("[data-nama]").addEventListener("click", function () { closePanel(); E.do("nama"); });
-        var run = w.querySelector("[data-run]"); run.addEventListener("click", function () { if (prayRunning) { stopPrayer(); run.textContent = "▶ " + t("Recite together", "Ucapkan bersama"); c.setPose(player, "idle"); return; } recite(w, lines, cur, run); });
+        var run = w.querySelector("[data-run]"); run.addEventListener("click", function () { chantPrayer(cur, lines); });
         panel.refresh = draw;
       }
       draw();
+    }
+    function chantPrayer(item, lines) {
+      closePanel(); var s0 = nearest(); if (s0 && s0.fx != null) faceTo(s0.fx, s0.fz); var reps = Math.max(1, +item.repeat || 1);
+      toast(t("Chanting aloud: the words rise from your head. Move to stop.", "Melafalkan dengan suara: kata-kata naik dari kepala Anda. Bergerak untuk berhenti."), 4200);
+      chantFloat(lines, reps, function (l) { return 2000 + l.length * 55; }, "#fff6cc", function () { finishPrayer(item); sparkle(me.x, me.y + 2.6, me.z, 16, 0.8, 1.6, 0xe8fbff); }, t("Round", "Putaran"));
     }
     function recite(w, lines, item, run) {
       prayRunning = true; run.textContent = "■ " + t("Stop", "Berhenti"); c.setPose(player, "chant", 600); sfx.bowl(196); sfx.chant(true);
@@ -3952,14 +4083,14 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var ps = w.querySelectorAll(".kk-lines p"), n = 0, mc = reps > 1 ? 0 : 0;
       (function next() {
         ps.forEach(function (p) { p.classList.remove("hl"); });
-        if (!prayRunning) return; if (n >= seq.length) { prayRunning = false; sfx.chant(false); c.setPose(player, "pray", 3); sfx.bowl(); run.textContent = "▶ " + t("Recite together", "Ucapkan bersama"); finishPrayer(item); return; }
+        if (!prayRunning) return; if (n >= seq.length) { prayRunning = false; sfx.chant(false); c.setPose(player, "pray", 3); sfx.bowl(); run.textContent = "🎵 " + t("Chant aloud", "Lafalkan"); finishPrayer(item); return; }
         var k = seq[n++], p = ps[k]; if (item.id === "vajrasattva" || reps > 1) floatText(lines[k], me.x, me.y + 3.1, me.z, "#ffe9a8"); p.classList.add("hl"); if (p.scrollIntoView) { try { p.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} } sparkle(me.x, me.y + 2.2, me.z, 2, 0.4, 0.8); if (reps > 1) toast(t("Mantra ", "Mantra ") + Math.ceil(n / lines.length) + " / " + reps, 1400);
         prayTimer = setTimeout(next, reps > 1 ? 2400 : 1900 + lines[k].length * 62);
       })();
     }
     function finishPrayer(item) {
       if (item.id === "kalpe") { addMerit(3); if (pj.on) { pj.recited = true; pj.joined = true; toast(t("Now you may enjoy the Kalpe 🍵", "Sekarang Anda boleh menikmati Kalpe 🍵"), 3600); pjRefresh(); } else toast(t("May all beings be nourished. ", "Semoga semua makhluk tercukupi. ") + "🙏"); return; }
-      addMerit(item.id === "zhambala" ? 4 : 3);
+      if (sacredOk()) addMerit(item.id === "zhambala" ? 4 : 3); else toast(t("No merit here. Chant in front of a statue, a thangka, or in a puja.", "Tidak ada pahala di sini. Lafalkan di depan arca, thangka, atau saat puja."), 4800);
       if (item.id === "refuge") step("refuge"); else if (item.id === "immeasurables") step("four"); else if (item.id === "dedication") { step("dedication"); floatText(t("Dedicated by ", "Didedikasikan oleh ") + (myName || t("you", "Anda")), me.x, me.y + 3.4, me.z); sparkle(me.x, me.y + 2, me.z, 18, 1.2, 1.8); W.beamBoost = 1; } else if (item.id === "zhambala") { step("zhambala"); sparkle(me.x, me.y + 1.8, me.z, 16, 1.2, 1.6, 0xffe08a); } else if (item.id === "vajrasattva") { markNg(2); sparkle(me.x, me.y + 3, me.z, 18, 0.7, -1.2, 0xe8f4ff); } else if (item.id === "mandala") markNg(3); else if (item.id === "guruyoga") markNg(4);
       toast(t("May all beings be happy. ", "Semoga semua makhluk berbahagia. ") + "🙏");
     }
@@ -4069,24 +4200,27 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       })();
     }
     var chantT = 0, actAnchor = null, panelAnchor = null, panelKeep = false;
+    /* merit comes from practice done in a sacred place: before a statue, a thangka, in a puja, or in the Ngondro */
+    function sacredOk() { if (pj && pj.on) return true; var s = nearest(); return !!(s && /^(tk_|ngondro[1-4]$|rem[1-4]$|priv[12]$|zhambala$|altar2$|deities$|shelf2$|sak$|bonfire$|tg_altar$|tg_guru$)/.test(s.id)); }
+    function meritHere(n) { if (sacredOk()) { addMerit(n); return true; } toast(t("No merit here. Bow, pray and chant in front of a statue, a thangka, or in a puja.", "Tidak ada pahala di sini. Bersujud, berdoa dan melafal di depan arca, thangka, atau saat puja."), 4800); return false; }
     function anchorHere() { actAnchor = { x: me.x, z: me.z, f: W.cur }; }
-    function guruYoga() { anchorHere(); c.setPose(player, "chant", 14); sfx.chant(true); chantT = 12; floatText("Guru Yoga", me.x, me.y + 3.3, me.z); }
+    function guruYoga() { anchorHere(); c.setPose(player, "chant", 14); sfx.chant(true); chantT = 12; mantraText("Guru Yoga", me.x, me.y + 2.5, me.z, "#fff6cc"); purify(me.x, me.y, me.z, true); }
     var zTok = 0;
     function zChant() {
       var s = nearest(); faceTo(0, -24); E.cancel(); anchorHere(); var tok = ++zTok, n = 0, N = 21; c.setPose(player, "chant", 70); sfx.bowl(196); sfx.chant(true);
       toast(t("Chanting the Zhambala mantra, 21 times. Move to stop.", "Melantunkan mantra Zhambala 21 kali. Bergerak untuk berhenti."), 4200);
       (function one() {
         if (tok !== zTok) return; if (n >= N) { sfx.chant(false); c.setPose(player, "pray", 3); sfx.bell(); step("zhambala"); addMerit(5); sparkle(me.x, me.y + 2.2, me.z, 24, 1.2, 1.8, 0xffe08a); toast(t("Om Zhambala Zalen Draye Svaha · 21 ✓ May all beings be free from poverty.", "Om Zhambala Zalen Draye Svaha · 21 ✓ Semoga semua makhluk bebas dari kemiskinan.") , 5200); return; }
-        n++; floatText("Om Zhambala Zalen Draye Svaha", me.x, me.y + 3.1, me.z, "#ffe9a8"); sparkle(me.x, me.y + 2.2, me.z, 3, 0.6, 1.0, 0xffe08a); if (n % 3 === 0) toast(n + " / " + N, 1500); if (n % 7 === 0) sfx.wish();
+        n++; mantraText("Om Zhambala Zalen Draye Svaha", me.x, me.y + 2.5, me.z, "#fff6cc"); purify(me.x, me.y, me.z, n % 7 === 1); if (n % 3 === 0) toast(n + " / " + N, 1500); if (n % 7 === 0) sfx.wish();
         setTimeout(one, 2300);
       })();
     }
     function chantFloat(lines, rounds, gap, col, done, label) {
-      E.cancel(); anchorHere(); var tok = ++zTok, k = 0, total = lines.length * rounds; c.setPose(player, "chant", total * gap / 1000 + 8); sfx.bowl(196); sfx.chant(true);
+      E.cancel(); anchorHere(); var tok = ++zTok, k = 0, total = lines.length * rounds; c.setPose(player, "chant", total * (typeof gap === "function" ? 4000 : gap) / 1000 + 8); sfx.bowl(196); sfx.chant(true);
       (function one() {
         if (tok !== zTok) return; if (k >= total) { sfx.chant(false); c.setPose(player, "pray", 3); sfx.bell(); done && done(); return; }
         var line = lines[k % lines.length]; k++; var rd = Math.ceil(k / lines.length); if ((k - 1) % lines.length === 0 && (lines.length > 1 || rd % 3 === 0)) toast(label + " " + rd + " / " + rounds, 1600);
-        floatText(line, me.x, me.y + 3.1, me.z, col); sparkle(me.x, me.y + 2.2, me.z, 3, 0.6, 1.0, 0xffe08a); setTimeout(one, gap);
+        mantraText(line, me.x, me.y + 2.5, me.z, "#fff6cc"); purify(me.x, me.y, me.z, (k - 1) % lines.length === 0); setTimeout(one, typeof gap === "function" ? gap(line) : gap);
       })();
     }
     function chantVajra() {
@@ -4109,12 +4243,13 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function chantKhyenno() {
       var s = nearest(); if (W.cur === 2) faceTo(0, -25); else if (s && s.fx != null) faceTo(s.fx, s.fz);
       toast(t("Chanting Karmapa Khyenno, 21 times. Move to stop.", "Melafalkan Karmapa Khyenno 21 kali. Bergerak untuk berhenti."), 4200);
-      chantFloat(["Karmapa Khyenno"], 21, 2200, "#ffe9a8", function () { if (W.cur === 4) markNg(4); else addMerit(5); sparkle(me.x, me.y + 2.4, me.z, 22, 1.0, 1.8, 0xffe08a); toast(t("Karmapa Khyenno · 21 ✓", "Karmapa Khyenno · 21 ✓"), 4200); }, t("Karmapa Khyenno", "Karmapa Khyenno"));
+      chantFloat(["Karmapa Khyenno"], 21, 2200, "#ffe9a8", function () { if (W.cur === 4) markNg(4); else meritHere(5); sparkle(me.x, me.y + 2.4, me.z, 22, 1.0, 1.8, 0xffe08a); toast(t("Karmapa Khyenno · 21 ✓", "Karmapa Khyenno · 21 ✓"), 4200); }, t("Karmapa Khyenno", "Karmapa Khyenno"));
     }
     function openAspire() {
-      var slot = -1, bd = 1e9; W.lamps.forEach(function (lp, k) { if (!lp.lit) { var d = Math.abs(lp.wx - me.x); if (d < bd) { bd = d; slot = k; } } }); if (slot < 0) slot = Math.floor(Math.random() * W.lamps.length);
+      var slot = -1, bd = 1e9; W.lamps.forEach(function (lp, k) { if (!lp.lit) { var d = Math.abs(lp.wx - me.x); if (d < bd) { bd = d; slot = k; } } }); var full = slot < 0; if (full) slot = Math.floor(Math.random() * W.lamps.length);
       var w = openCard("<h3>🪔 " + t("Light a candle with your aspiration", "Nyalakan lilin dengan aspirasi Anda") + '</h3><p>' + t("Write a name and a wish or dedication. It stays on the candle at the Zhambala altar.", "Tulis nama dan harapan atau dedikasi. Ini akan tertulis pada lilin di altar Zhambala.") + '</p><form><input type="text" maxlength="40" class="kk-n" placeholder="' + t("Name (or leave blank)", "Nama (boleh kosong)") + '" value="' + esc(myName) + '" aria-label="' + t("Name", "Nama") + '"><input type="text" maxlength="120" class="kk-wish" placeholder="' + t("Your aspiration, e.g. May all beings be happy", "Aspirasi Anda, mis. Semoga semua makhluk berbahagia") + '" aria-label="' + t("Aspiration", "Aspirasi") + '"><div class="kk-btns"><button type="submit" class="kk-go">🪔 ' + t("Light the candle", "Nyalakan lilin") + '</button><button type="button" class="kk-x">' + t("Cancel", "Batal") + "</button></div></form>", "kk-name");
       var wi = w.querySelector(".kk-wish"); setTimeout(function () { wi.focus(); }, 60);
+      if (full) { var nt = document.createElement("p"); nt.innerHTML = "<b>" + esc(t("All the candles are lit. A new one will replace the oldest wish. You may clear them first.", "Semua lilin sudah menyala. Lilin baru akan menggantikan harapan lama. Anda boleh membersihkannya dulu.")) + "</b>"; w.querySelector("form").insertBefore(nt, w.querySelector("form").firstChild); var cb = document.createElement("button"); cb.type = "button"; cb.textContent = t("Clear all candles", "Bersihkan semua lilin"); cb.addEventListener("click", function () { clearLamps(); closePanel(); E.do("aspire"); }); w.querySelector(".kk-btns").appendChild(cb); }
       w.querySelector(".kk-x").addEventListener("click", closePanel);
       w.querySelector("form").addEventListener("submit", function (ev) {
         ev.preventDefault(); var nm = w.querySelector(".kk-n").value.trim(), ws = wi.value.trim(); closePanel(); c.setPose(player, "pray", 3.2); sfx.bowl(); addMerit(2);
@@ -4142,10 +4277,10 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       ng4t: ["📜", function () { return t("Mantra text", "Teks mantra"); }, function () { openPrayer("guruyoga"); }],
       lie: ["🛏", function () { return t("Lie down & sleep", "Berbaring & tidur"); }, function () { var b = nearBed(); if (b) E.lie(b.i); }],
       getup: ["🧍", function () { return t("Get up", "Bangun"); }, function () { E.stand(); }],
-      nama: ["🧎", function () { return "Namaskara"; }, function () { var s = nearest(); if (s && s.id === "zhambala") faceTo(0, -24); else if (s && s.fx != null) faceTo(s.fx, s.fz); else if (W.cur === 0 && Math.hypot(me.x - W.fire.x, me.z - W.fire.z) < 8) faceTo(0, -2); prostrations(3, function () { addMerit(3); step("nama"); sparkle(me.x, me.y + 1.8, me.z, 10, 0.6, 1.2); }); }],
-      pray: ["🙏", function () { return t("Pray", "Berdoa"); }, function () { var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz); c.setPose(player, "pray", 3.4); sfx.bowl(); addMerit(1); toast(t("May all beings be happy.", "Semoga semua makhluk berbahagia.")); sparkle(me.x, me.y + 1.8, me.z, 10, 0.5); if (s && s.id === "sak") { W.beamBoost = 1; sparkle(me.x, me.y + 2, me.z - 2, 16, 1.2, 2.4); } }],
-      bow: ["🙇", function () { return t("Bow", "Sujud"); }, function () { var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz); c.setPose(player, "bow", 2.6); setTimeout(sfx.thud, 700); addMerit(1); toast(t("You bow with respect.", "Anda bersujud dengan hormat.")); }],
-      mantra: ["🎵", function () { return "Mantra"; }, function () { var s = nearest(); if (s && s.id === "zhambala") { zChant(); return; } if (s && /^ngondro[1234]$/.test(s.id)) { ngChant(+s.id.slice(-1)); return; } if (W.cur === 2) { chantKhyenno(); return; } if (chantT > 0) { chantT = 0; sfx.chant(false); c.setPose(player, "idle"); return; } chantT = 24; c.setPose(player, "chant", 24); sfx.chant(true); sfx.bowl(196); addMerit(2); floatText("Om Mani Padme Hum", me.x, me.y + 3.4, me.z); }],
+      nama: ["🧎", function () { return "Namaskara"; }, function () { var s = nearest(); if (s && s.id === "zhambala") faceTo(0, -24); else if (s && s.fx != null) faceTo(s.fx, s.fz); else if (W.cur === 0 && Math.hypot(me.x - W.fire.x, me.z - W.fire.z) < 8) faceTo(0, -2); prostrations(3, function () { meritHere(3); step("nama"); sparkle(me.x, me.y + 1.8, me.z, 10, 0.6, 1.2); }); }],
+      pray: ["🙏", function () { return t("Pray", "Berdoa"); }, function () { var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz); c.setPose(player, "pray", 3.4); sfx.bowl(); if (meritHere(1)) toast(t("May all beings be happy.", "Semoga semua makhluk berbahagia.")); sparkle(me.x, me.y + 1.8, me.z, 10, 0.5); if (s && s.id === "sak") { W.beamBoost = 1; sparkle(me.x, me.y + 2, me.z - 2, 16, 1.2, 2.4); } }],
+      bow: ["🙇", function () { return t("Bow", "Sujud"); }, function () { var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz); c.setPose(player, "bow", 2.6); setTimeout(sfx.thud, 700); if (meritHere(1)) toast(t("You bow with respect.", "Anda bersujud dengan hormat.")); }],
+      mantra: ["🎵", function () { return "Mantra"; }, function () { var s = nearest(); if (s && s.id === "zhambala") { zChant(); return; } if (s && /^ngondro[1234]$/.test(s.id)) { ngChant(+s.id.slice(-1)); return; } if (W.cur === 2) { chantKhyenno(); return; } if (chantT > 0) { chantT = 0; sfx.chant(false); c.setPose(player, "idle"); return; } chantT = 24; c.setPose(player, "chant", 24); sfx.chant(true); sfx.bowl(196); meritHere(2); mantraText("Om Mani Padme Hum", me.x, me.y + 2.5, me.z, "#fff6cc"); purify(me.x, me.y, me.z, true); }],
       prayers: ["📜", function () { return t("Prayers", "Doa"); }, function () { openPrayer(W.cur === 2 ? "refuge" : null); }],
       pr_refuge: ["📜", function () { return t("Refuge Prayer", "Doa Perlindungan"); }, function () { openPrayer("refuge"); }],
       pr_four: ["💗", function () { return t("4 Immeasurables", "4 Tak Terukur"); }, function () { openPrayer("immeasurables"); }],
@@ -4396,7 +4531,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     INFO.sink = ["Washing place for plates, pots and cups. Wash what you used, or just your hands.", "Tempat mencuci piring, panci dan cangkir. Cuci yang Anda pakai, atau cuci tangan saja."];
     INFO.dishes = ["Drawers with clean plates, bowls, drinking cups, utensils and small cookware. Take what you need and put it back when you are finished.", "Laci berisi piring, mangkuk, cangkir minum, alat makan dan panci kecil yang bersih. Ambil yang Anda perlukan dan kembalikan setelah selesai."];
     /* ---------- merit exchange at the golden Zhambala ---------- */
-    var exBusy = false, exLast = "", goods = {}, wealth = parseInt(sget("kk_wealth", "0"), 10) || 0, repay = null, nextScold = Date.now() + 70000, scoldForce = 0, enterAt = Date.now();
+    var exBusy = false, exLast = "", goods = {}, wealth = parseInt(sget("kk_wealth", "0"), 10) || 0, repay = null, nextScold = Date.now() + 180000, scoldForce = 0, enterAt = Date.now();
     try { goods = JSON.parse(sget("kk_goods", "{}")) || {}; } catch (e) { goods = {}; } try { repay = JSON.parse(sget("kk_repay", "null")); } catch (e) { repay = null; }
     var WORLDLY = [
       { id: "shirt", cost: 10, rp: "± Rp 300 rb", ic: "👕", en: "New shirts", idn: "Baju baru" },
@@ -4481,7 +4616,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       setTimeout(function () { addMerit(r.amt); sfx.bowl(); sfx.bell(); floatText("+ " + r.amt + " " + t("merit", "pahala"), X, Y + 2.8, Z, "#ffe9a8"); sparkle(X, Y + 1.8, Z, 30, 1.0, 2.0, 0xffe08a); toast(t("🌟 The beings repay your kindness! Your merit grows by ", "🌟 Para makhluk membalas kebaikan Anda! Pahala Anda bertambah ") + r.amt + "."+ t(" Sadhu!", " Sadhu!"), 6500); }, 2600);
     }
     /* Rinpoche or Khenpo Norbu notice low merit, walk up to the player and remind them to practise */
-    var SCOLD = [["Your merit is getting low. Please do puja, chant, offer and help others, so that you are not reborn in a lower realm.", "Pahala Anda mulai rendah. Silakan puja, melantun, berdana dan menolong sesama, agar Anda tidak terlahir di alam rendah."], ["Do not spend all your merit on worldly wishes. Come to the puja and dedicate your practice to all beings.", "Jangan habiskan semua pahala untuk keinginan duniawi. Ikutlah puja dan dedikasikan latihan Anda untuk semua makhluk."], ["A mind turned to good deeds protects you. Light a candle, chant the Zhambala mantra and join the next puja.", "Pikiran yang tertuju pada kebajikan melindungi Anda. Nyalakan lilin, lantunkan mantra Zhambala dan ikuti puja berikutnya."]];
+    var SCOLD = [["Your merit is below 50. Please do puja, chant, make offerings and help others, so that you are not reborn in a lower realm.", "Pahala Anda di bawah 50. Silakan puja, melantun, berdana dan menolong sesama, agar Anda tidak terlahir di alam rendah."], ["Do not spend all your merit on worldly wishes. Come to the puja and dedicate your practice to all beings.", "Jangan habiskan semua pahala untuk keinginan duniawi. Ikutlah puja dan dedikasikan latihan Anda untuk semua makhluk."], ["A mind turned to good deeds protects you. Light a candle, chant the Zhambala mantra and join the next puja.", "Pikiran yang tertuju pada kebajikan melindungi Anda. Nyalakan lilin, lantunkan mantra Zhambala dan ikuti puja berikutnya."]];
+    var WAYS = [["How to raise it: chant the Zhambala mantra (+5), do a Ngondro on floor 4, and make a namaskara at the altar.", "Cara menambah: lantunkan mantra Zhambala (+5), lakukan Ngondro di lantai 4, dan bersujud di altar."], ["How to raise it: join a puja, recite the Refuge prayer and the Dedication, and light a candle for someone (+2).", "Cara menambah: ikuti puja, bacakan Doa Perlindungan dan Dedikasi, dan nyalakan lilin untuk seseorang (+2)."], ["How to raise it: make an offering at the donation box (+2), greet the sangha and ask for a Dharma talk, and help others.", "Cara menambah: berdana di kotak donasi (+2), sapa sangha dan mintalah ceramah Dharma, serta bantu sesama."]];
     function scoldPlayer() {
       var h = W.blessPick("K", me.x, me.z); if (!h) return false; blessBusy = true; pjRefresh();
       var tx = me.x + Math.sin(me.rot) * 1.0, tz = me.z + Math.cos(me.rot) * 1.0; if (W.blocked && W.blocked(tx, tz)) { tx = me.x - Math.sin(me.rot) * 1.0; tz = me.z - Math.cos(me.rot) * 1.0; }
@@ -4489,8 +4625,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var wd = setTimeout(function () { if (h.bw) h.bw.stuck = 99; }, 14000), txt = SCOLD[(Math.random() * SCOLD.length) | 0];
       W.blessGo(h, tx, tz, Math.atan2(me.x - tx, me.z - tz), function () {
         clearTimeout(wd); faceTo(h.x, h.z); sfx.bowl(); c.setPose(h, "carry", 5); say(h, "🙏 " + t(txt[0], txt[1]), 7000); c.setPose(player, "bow", 3);
-        setTimeout(function () { say(h, t("Your merit: ", "Pahala Anda: ") + merit + " 🙏", 2600); sparkle(me.x, me.y + 2.0, me.z, 8, 0.4, 0.8); }, 7400);
-        setTimeout(function () { W.blessEnd(h); blessBusy = false; pjRefresh(); nextScold = Date.now() + 240000 + Math.random() * 120000; }, 10500);
+        setTimeout(function () { var wy = WAYS[(Math.random() * WAYS.length) | 0]; say(h, t("Your merit: ", "Pahala Anda: ") + merit + " 🙏 " + t(wy[0], wy[1]), 7500); sparkle(me.x, me.y + 2.0, me.z, 8, 0.4, 0.8); }, 7400);
+        setTimeout(function () { W.blessEnd(h); blessBusy = false; pjRefresh(); nextScold = Date.now() + 180000; }, 15500);
       });
       return true;
     }
@@ -4499,7 +4635,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       sfx.rain((W.rainK || 0) * (W.cur === 0 ? 1 : 0.4)); if (umbCol != null) W.umbSet(player, umbCol, W.rainK > 0.15 && W.cur === 0);
       if (repay && now >= repay.at && !exBusy && !blessBusy) fireRepay();
       if (merit >= 50 || exBusy || blessBusy || me.ride || me.seated || pj.on || panelOpenNow() || now - enterAt < 20000) return;
-      if ((scoldForce && now >= scoldForce) || now >= nextScold) { var forced = scoldForce && now >= scoldForce; scoldForce = 0; if (!forced && Math.random() > 0.75) { nextScold = now + 60000; return; } if (!scoldPlayer()) nextScold = now + 60000; }
+      if ((scoldForce && now >= scoldForce) || now >= nextScold) { var forced = scoldForce && now >= scoldForce; scoldForce = 0; if (!scoldPlayer()) nextScold = now + 30000; }
     }
     function panelOpenNow() { return !!document.querySelector(".kk-panel"); }
     (function () { inv.filter(function (it) { return it.id === "car" || it.id === "luxcar"; }).slice(0, 3).forEach(function (it) { if (W.giftCar) W.giftCar(it.id, true, it.v); }); wearApply(); })();
@@ -4535,7 +4671,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     ST.altar2.push("startpuja", "kalpetoggle"); ST.bonfire = ["surchod", "startpuja", "kalpetoggle", "info"];
 
     INFO.leader = ["The throne of the puja leader. Only Rinpoche and Khenpo Norbu lead the pujas here; the Sangha sit on both sides of the aisle, facing each other.", "Singgasana pemimpin puja. Hanya Rinpoche dan Khenpo Norbu yang memimpin puja di sini; Sangha duduk di kedua sisi lorong, saling berhadapan."]; INFO.sanghaseat = ["Seats for the Sangha: monks and nuns sit in two rows facing each other, with the congregation behind them. Tap a cushion to sit.", "Tempat duduk Sangha: para bhikkhu dan bhikkhuni duduk dua baris berhadapan, umat di belakangnya. Ketuk bantal untuk duduk."]; ST.leader = ["khyenno", "info"]; ST.sanghaseat = ["khyenno", "info"]; if (ST.altar2) ST.altar2.unshift("khyenno");
-    Object.keys(W.thangkaInfo || {}).forEach(function (k) { INFO["tk_" + k] = W.thangkaInfo[k]; ST["tk_" + k] = ["info", "pray"]; });
+    Object.keys(W.thangkaInfo || {}).forEach(function (k) { INFO["tk_" + k] = W.thangkaInfo[k]; ST["tk_" + k] = ["tkopen", "info", "pray"]; });
     INFO.namkha = ["Utility corner: the Sangha make namkha here, the woven thread-diamonds used in protection and healing rituals, and prepare other puja items.", "Sudut serbaguna: Sangha membuat namkha di sini, yaitu anyaman benang berbentuk belah ketupat untuk ritual perlindungan dan penyembuhan, serta menyiapkan perlengkapan puja lainnya."]; ST.namkha = ["info"];
     INFO.warehouse = ["Small warehouse: spare cushions, mats, cartons of supplies and equipment for events are stored here.", "Gudang kecil: bantal cadangan, tikar, kardus perlengkapan dan peralatan acara disimpan di sini."]; ST.warehouse = ["info"];
     /* ---------- character editor ---------- */
@@ -4675,12 +4811,68 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (!force) { if (s.id === "ngondro1") toast("Ngondro 1 · " + t("Refuge & Bodhicitta", "Perlindungan & Bodhicitta")); }
       if (s.id === "book" && !force) step("enter");
     }
-    E.tap = function (id) { if (me.ride) return; var s = W.stations.filter(function (q) { return q.id === id && q.floor === W.cur; })[0]; if (!s) return; goTo(s, function () { chipsFor = null; updateNear(); }); };
+    E.tap = function (id) { if (me.ride) return; var s = W.stations.filter(function (q) { return q.id === id && q.floor === W.cur; })[0]; if (!s) return; goTo(s, function () { chipsFor = null; updateNear(); if (/^tk_/.test(id) && window.KK_TEACH) openThangka(id.slice(3)); }); };
+    function runAct(a) { var d = ACT[a]; if (!d) return; if (panel && a !== "prayers") { if (a === "pray" || a === "bow" || a === "nama") closePanel(); } d[2](); }
+    /* every practice opens with a short introduction: what it is, why we do it, the benefits. It can be skipped, or switched off for good. */
+    var INTRO_MAP = { surchod: "surchod", startpuja: "puja", pujachant: "puja", ng1: "ng1", ng1c: "ng1", ng2: "ng2", ng3: "ng3", ng4: "ng4", khyenno: "khyenno", nama: "nama", zchant: "zhambala", aspire: "candle", mudra: "mudra", kalpemantra: "kalpe", p_teach: "teachings", pr_refuge: "refuge", pr_refuge1: "refuge", pr_four: "immeasurables", pr_ded: "dedication", namkha: "namkha" }, introSeen = {};
+    function LL(a) { return a ? t(a[0], a[1]) : ""; }
+    function introOff(k) { return sget("kk_intro_off_" + k, "") === "1"; }
+    function showIntro(k, go) {
+      var d = window.KK_TEACH && KK_TEACH.INTRO[k]; if (!d) { go(); return; }
+      var w = openCard("<h3>" + d[0] + " " + esc(LL(d[1])) + '</h3><div class="kk-lines"><p><b>' + t("What it is", "Apa itu") + "</b><br>" + esc(LL(d[2])) + "</p><p><b>" + t("Why we do it", "Mengapa dilakukan") + "</b><br>" + esc(LL(d[3])) + "</p><p><b>" + t("Benefits", "Manfaat") + "</b><br>" + esc(LL(d[4])) + '</p></div><div class="kk-btns"><button type="button" class="kk-go" data-i="go">▶ ' + t("Start", "Mulai") + '</button><button type="button" data-i="skip">' + t("Skip", "Lewati") + '</button><button type="button" data-i="off">' + t("Don't show again", "Jangan tampilkan lagi") + "</button></div>", "kk-intro");
+      introSeen[k] = Date.now();
+      function end(off) { if (off) { sset("kk_intro_off_" + k, "1"); toast(t("Understood. You can still read it under Info.", "Baik. Anda tetap dapat membacanya lewat Info."), 3000); } closePanel(); go(); }
+      w.querySelector('[data-i="go"]').addEventListener("click", function () { end(false); });
+      w.querySelector('[data-i="skip"]').addEventListener("click", function () { end(false); });
+      w.querySelector('[data-i="off"]').addEventListener("click", function () { end(true); });
+    }
     E.do = function (a) {
-      ac(); var d = ACT[a]; if (!d) return;
-      if (panel && a !== "prayers") { if (a === "pray" || a === "bow" || a === "nama") closePanel(); }
-      d[2]();
+      ac(); var d = ACT[a]; if (!d) return; var k = INTRO_MAP[a];
+      if (k && (a === "startpuja" || a === "pujachant") && pj.on) k = null;
+      if (k && window.KK_TEACH && !introOff(k) && !(introSeen[k] && Date.now() - introSeen[k] < 600000)) { showIntro(k, function () { runAct(a); }); return; }
+      runAct(a);
     };
+    /* ---------- dharma talks, thangka details, candle notes ---------- */
+    var dtLast = -1;
+    function dharmaTalk(who, low) {
+      var D = KK_TEACH.DT, k; do { k = (Math.random() * D.length) | 0; } while (k === dtLast && D.length > 1); dtLast = k; var d = D[k], thanked = false;
+      var w = openCard("<h3>📿 " + t("A Dharma talk", "Ceramah Dharma") + (who ? " · " + esc(who) : "") + '</h3><p class="kk-mean">' + esc(d[0]) + '</p><div class="kk-lines"><p>' + esc(t(d[1], d[2])) + "</p></div>" + (low ? "<p><b>" + esc(t("Your merit is low. Take a small step today: a candle, a mantra, a bow, a kind word.", "Pahala Anda masih rendah. Ambil satu langkah kecil hari ini: lilin, mantra, sujud, atau kata ramah.")) + "</b></p>" : "") + '<div class="kk-btns"><button type="button" class="kk-go" data-d="thx">🙏 ' + t("Thank you", "Terima kasih") + '</button><button type="button" data-d="more">' + t("Another teaching", "Ajaran lain") + '</button><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>");
+      w.querySelector('[data-d="thx"]').addEventListener("click", function () { if (!thanked) { thanked = true; addMerit(2); sfx.bell(); sparkle(me.x, me.y + 2.2, me.z, 10, 0.6, 1.2); toast(t("Merit +2 for listening 🙏", "Pahala +2 karena mendengarkan 🙏"), 2600); } closePanel(); });
+      w.querySelector('[data-d="more"]').addEventListener("click", function () { dharmaTalk(who, low); });
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
+    }
+    E.dharmaTalk = dharmaTalk;
+    function tkTitle(key) { var i = W.thangkaInfo && W.thangkaInfo[key]; return i ? t(i[0], i[1]).split(". ")[0] : key; }
+    function openThangka(key) {
+      var d = window.KK_TEACH && KK_TEACH.TK[key]; if (!d) { toast(infoOf("tk_" + key), 6000); return; }
+      var img = W.tkImage ? W.tkImage(key) : "";
+      var w = openCard("<h3>🖼 " + esc(tkTitle(key)) + "</h3>" + (img ? '<img alt="" src="' + img + '" style="float:right;width:34%;max-width:150px;margin:0 0 8px 12px;border-radius:6px;border:2px solid #c9a35a">' : "") + '<div class="kk-lines"><p><b>' + t("Background", "Latar belakang") + "</b><br>" + esc(LL(d[0])) + "</p><p><b>" + t("History", "Sejarah") + "</b><br>" + esc(LL(d[1])) + "</p><p><b>" + t("Details of the painting", "Rincian lukisan") + "</b><br>" + esc(LL(d[2])) + '</p></div><div class="kk-btns"><button type="button" class="kk-go" data-t="pray">🙏 ' + t("Pray", "Berdoa") + '</button><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>");
+      w.querySelector('[data-t="pray"]').addEventListener("click", function () { closePanel(); E.do("pray"); });
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
+    }
+    ACT.tkopen = ["🖼", function () { return t("Read about this thangka", "Baca tentang thangka ini"); }, function () { var s = nearest(); if (s && /^tk_/.test(s.id)) openThangka(s.id.slice(3)); }];
+    E.tapThangka = openThangka;
+    function lampsLoad() { try { return JSON.parse(localStorage.getItem("kk_lamps") || "[]"); } catch (e) { return []; } }
+    function lampsSave(l) { try { localStorage.setItem("kk_lamps", JSON.stringify(l)); } catch (e) {} if (W.setLamps) W.setLamps(l); try { if (window.KK3D && KK3D.setLamps) KK3D.setLamps(l); } catch (e) {} }
+    function clearLamps(slots) { var keep = slots ? lampsLoad().filter(function (l) { return slots.indexOf(l.slot) < 0; }) : []; lampsSave(keep); toast(t("The candle(s) have been put out and cleared. 🙏", "Lilin telah dipadamkan dan dibersihkan. 🙏"), 3200); }
+    function tapLamp(i) {
+      var l = lampsLoad().filter(function (x) { return x.slot === i; })[0];
+      if (!l) { var w0 = openCard("<h3>🪔 " + t("Candle", "Lilin") + " " + (i + 1) + '</h3><p class="kk-mean">' + esc(t("This candle is not lit. Light it with your aspiration.", "Lilin ini belum menyala. Nyalakan dengan aspirasi Anda.")) + '</p><div class="kk-btns"><button type="button" class="kk-go" data-c="l">🪔 ' + t("Light a candle", "Nyalakan lilin") + '</button><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>"); w0.querySelector('[data-c="l"]').addEventListener("click", function () { closePanel(); E.do("aspire"); }); w0.querySelector(".kk-x").addEventListener("click", closePanel); return; }
+      var w = openCard("<h3>🪔 " + t("Candle", "Lilin") + " " + (i + 1) + '</h3><div class="kk-lines"><p><b>' + t("For", "Untuk") + "</b><br>" + esc(l.name || t("(no name)", "(tanpa nama)")) + "</p><p><b>" + t("Wish / dedication", "Harapan / dedikasi") + "</b><br>" + esc(l.wish || t("May all beings be happy.", "Semoga semua makhluk berbahagia.")) + '</p></div><div class="kk-btns"><button type="button" data-c="one">' + t("Put out this candle", "Padamkan lilin ini") + '</button><button type="button" data-c="all">' + t("Clear all candles", "Bersihkan semua lilin") + '</button><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>");
+      w.querySelector('[data-c="one"]').addEventListener("click", function () { clearLamps([i]); closePanel(); });
+      w.querySelector('[data-c="all"]').addEventListener("click", function () { clearLamps(); closePanel(); });
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
+    }
+    E.tapLamp = tapLamp;
+    function candleList() {
+      var ls = lampsLoad().sort(function (a, b) { return a.slot - b.slot; });
+      var w = openCard("<h3>🪔 " + t("Candles on the altar", "Lilin di altar") + " (" + ls.length + "/" + W.lamps.length + ')</h3><div class="kk-lines">' + (ls.length ? ls.map(function (l) { return "<p><b>" + (l.slot + 1) + ". " + esc(l.name || t("(no name)", "(tanpa nama)")) + "</b><br>" + esc(l.wish || t("May all beings be happy.", "Semoga semua makhluk berbahagia.")) + "</p>"; }).join("") : "<p>" + esc(t("No candle is lit yet.", "Belum ada lilin yang menyala.")) + "</p>") + '</div><p class="kk-note">' + t("Tip: tap a candle on the altar to read it.", "Tips: ketuk lilin di altar untuk membacanya.") + '</p><div class="kk-btns">' + (ls.length ? '<button type="button" data-c="all">' + t("Clear all candles", "Bersihkan semua lilin") + "</button>" : "") + '<button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>");
+      var b = w.querySelector('[data-c="all"]'); if (b) b.addEventListener("click", function () { clearLamps(); closePanel(); });
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
+    }
+    ACT.candles = ["🕯", function () { return t("Read / clear the candles", "Baca / bersihkan lilin"); }, function () { candleList(); }];
+    ST.zhambala = ["zchant", "exchange", "aspire", "candles", "zmantra", "nama", "pray"];
+    /* info texts again, for the intro cards: reachable from the Info button of each practice */
     /* ---------- vehicles (ride them around the forecourt and street) and the shoe racks ---------- */
     var shoesOn = true, shoeCol = null, shoeSlot = null;
     function vehGap(v) { var f = [Math.sin(v.rot), Math.cos(v.rot)], q = [Math.cos(v.rot), -Math.sin(v.rot)], best = 1e9; v.hull.forEach(function (h) { var x = v.x + q[0] * h[0] + f[0] * h[1], z = v.z + q[1] * h[0] + f[1] * h[1], d = Math.hypot(me.x - x, me.z - z) - h[2]; if (d < best) best = d; }); return best; }
@@ -4740,6 +4932,11 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (kind === "sangha") {
         var ph = pick(["Amitofo 🙏", "Tashi Delek 🙏", "Tashi Delek, " + n + " 🙏", "Amitofo, " + n + " 🙏"]);
         talkUntil = now + 3600; pose(p, "bow", 2.8); say(p, ph, 3200); at(700, function () { if (!me.seated) c.setPose(player, "bow", 2.4); say(player, ph.indexOf("Amitofo") === 0 ? "Amitofo 🙏" : "Tashi Delek 🙏", 2800); }); sfx.bell(); addMerit(1);
+        if (window.KK_TEACH && !panelOpenNow()) at(2600, function () {
+          if (panelOpenNow() || E.busy) return; var low = merit < 50;
+          if (low) { var ng = KK_TEACH.NUDGE[(Math.random() * KK_TEACH.NUDGE.length) | 0]; say(p, "🙏 " + t(ng[0], ng[1]), 6500); }
+          if (low || Math.random() < 0.5) at(low ? 2200 : 600, function () { if (!panelOpenNow() && !E.busy) dharmaTalk(nm || (p && p.name) || "", low); });
+        });
       } else if (kind === "helper") {
         helperExtra(p, nm, at);
         var gr = pick([t("Hello, " + n + "!", "Halo, " + n + "!"), t("How are you, " + n + "?", "Apa kabar, " + n + "?"), t("Nice to meet you again, " + n + "!", "Senang bertemu lagi, " + n + "!"), t("How are you?", "Apa kabar?")]);
@@ -4919,7 +5116,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         if (n === 5) { W.beamBoost = 1; }
       });
     };
-    E.enter = function () { var s = W.stations.filter(function (q) { return q.id === "door_out"; })[0]; if (Math.hypot(me.x - s.x, me.z - s.z) > 3.2) { goTo(s, function () { E.goFloor(1, "door"); }); return; } E.goFloor(1, "door"); };
+    E.enter = function () { var s = W.stations.filter(function (q) { return q.id === "door_out"; })[0]; if (Math.hypot(me.x - s.x, me.z - s.z) > 3.2) { walkVia(s, function () { E.goFloor(1, "door"); }); return; } E.goFloor(1, "door"); };
     E.leave = function (instant) { if (!W.cur) return; if (instant) { W.setFloor(0); E.inside = false; unseat(); me.x = 0; me.z = W.FL - 3; me.y = 0; me.rot = Math.PI; player.g.position.set(me.x, 0, me.z); c.goals.temple.dist = c.narrow ? 11 : 9; c.goals.temple.pitch = 0.3; c.applyTod(state.tod); c.snapRig(); renderTop(); return; } E.goFloor(0, "out"); };
     E.getState = function () { var g = c.goals.temple; return { f: W.cur, x: me.x, z: me.z, rot: me.rot, yaw: c.getYaw(), dist: g.dist, pitch: g.pitch, seat: me.seated && !me.seated.lying ? me.seated.i : -1, sh: shoesOn ? null : (shoeSlot && shoeSlot.rack ? [shoeSlot.rack.i, 1] : [0, 1]) }; };
     E.restore = function (st) {
@@ -4964,7 +5161,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (panel && panelAnchor && !panelKeep && (panelAnchor.f !== W.cur || Math.hypot(me.x - panelAnchor.x, me.z - panelAnchor.z) > 2.4)) { closePanel(); } rideUpdate(dt);
       var k;
       for (k = 0; k < spk.length; k++) { var p = spk[k]; if (p.life > 0) { p.life -= dt; p.s.position.addScaledVector(p.v, dt); p.s.material.opacity = clamp(p.life, 0, 1); if (p.life <= 0) p.s.visible = false; } }
-      for (k = floaters.length - 1; k >= 0; k--) { var f = floaters[k]; f.life -= dt; f.s.position.y += dt * 0.8; f.s.material.opacity = clamp(f.life / 1.4, 0, 1); if (f.life <= 0) { scene.remove(f.s); f.s.material.map.dispose(); f.s.material.dispose(); floaters.splice(k, 1); } }
+      for (k = floaters.length - 1; k >= 0; k--) { var f = floaters[k]; f.life -= dt; f.s.position.y += dt * (f.vy != null ? f.vy : 0.8); if (f.grow) { var sc2 = f.s.scale.x + f.grow * dt; f.s.scale.set(sc2, f.mesh ? sc2 : sc2, 1); } f.s.material.opacity = clamp(f.life / (f.fade || 1.4), 0, 1) * (f.a || 1); if (f.life <= 0) { scene.remove(f.s); if (f.s.geometry && f.mesh) f.s.geometry.dispose(); if (f.s.material.map && f.s.material.map !== texWarm && f.s.material.map !== ringTex) f.s.material.map.dispose(); f.s.material.dispose(); floaters.splice(k, 1); } }
       if (chantT > 0) { chantT -= dt; if (Math.random() < dt * 0.6) floatText("Om Mani Padme Hum", me.x + rnd(-0.6, 0.6), me.y + 3.2, me.z); sparkle(me.x, me.y + 2.2, me.z, 1, 0.5, 0.8); if (chantT <= 0) sfx.chant(false); }
       if (proneAct && proneGoal === 1 && pr > 0.55 && player.pose === "pray") c.setPose(player, "prone", 0);
       if (proneAct) { pr += (proneGoal - pr) * (1 - Math.exp(-dt * proneK)); player.g.rotation.x = pr * Math.PI / 2; me.sitY = pr * 0.3; E.pr = pr; if (nameSp) nameSp.position.set(0, 2.55 - pr * 1.25, pr * 2.2); if (pr > 0.03) proneSeen = true; if (proneSeen && proneGoal === 0 && pr < 0.012) { pr = 0; proneAct = false; player.g.rotation.x = 0; me.sitY = 0; if (nameSp) nameSp.position.set(0, 2.55, 0); } }
@@ -4988,7 +5185,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     INFO.tg_door = ["The main building (2 floors): lobby, meditation hall and classroom downstairs; Guru Yoga room and library upstairs.", "Gedung utama (2 lantai): lobi, aula meditasi dan ruang kelas di bawah; ruang Guru Yoga dan perpustakaan di atas."];
     INFO.tg_door2 = ["The Sangha building (2 floors): dining hall and office downstairs, rest rooms upstairs.", "Gedung Sangha (2 lantai): ruang makan dan kantor di bawah, kamar istirahat di atas."];
     INFO.tg_pav = ["The pondokan: a large open wooden pavilion on the lawn for group sitting and guided meditation.", "Pondokan: pendopo kayu terbuka di halaman luas untuk duduk bersama dan meditasi terpandu."];
-    INFO.tg_stop = ["Online ojek stop. Ride to Tergar Meditation Center, a few hundred metres down the road. It opens as its own page.", "Halte ojek online. Naik ke Tergar Meditation Center, beberapa ratus meter menyusuri jalan. Terbuka sebagai halaman tersendiri."];
+    INFO.tg_stop = ["Online ojek stop. When your visit is over, take the ojek home. Thank you for visiting!", "Halte ojek online. Setelah kunjungan selesai, naik ojek pulang. Terima kasih sudah berkunjung!"];
     INFO.tg_stop2 = ["Online ojek stop. Ride back to ERDI Karma Kagyu Center, a few hundred metres down the road.", "Halte ojek online. Naik kembali ke ERDI Karma Kagyu Center, beberapa ratus meter menyusuri jalan."];
     INFO.tg_walk = ["Brick path on the lawn: a good place for slow walking meditation.", "Jalan batu bata di halaman: tempat yang baik untuk meditasi berjalan pelan."];
     INFO.tg_garden = ["The big lawn beside the pondokan, with trees and flower beds.", "Halaman luas di samping pondokan, dengan pepohonan dan bunga."];
@@ -5046,13 +5243,39 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     ACT.tgup = ["🪜", function () { return t("Go upstairs", "Naik tangga"); }, function () { if (W.cur === 6) E.goTergar(7, "s7"); else E.goTergar(9, "s9"); }];
     ACT.tgdown = ["🪜", function () { return t("Go downstairs", "Turun tangga"); }, function () { if (W.cur === 7) E.goTergar(6, "s6"); else E.goTergar(8, "s8"); }];
     var TGMODE = window.KK_MODE === "tergar";
+    /* farewell when leaving by ojek: thank-you, the doors swing shut, a wheel of Dharma turns; tap anywhere for petals */
+    function farewell() {
+      var dm = !!document.getElementById("kkBye"); if (dm) return; E.busy = true; closePanel();
+      var el = document.createElement("div"); el.id = "kkBye"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", t("Farewell", "Perpisahan"));
+      var door = '<div class="kb-door"><i class="kb-pan"></i><i class="kb-pan b"></i><i class="kb-ring"></i><i class="kb-stud"></i></div>';
+      el.innerHTML = '<div class="kb-glow"></div><div class="kb-stage"><div class="kb-d kb-l">' + door + '</div><div class="kb-d kb-r">' + door + '</div></div><div class="kb-ojek">🛵<span></span></div><div class="kb-wheel" aria-hidden="true"><b></b><b></b><b></b><b></b><u></u></div>' +
+        '<div class="kb-txt"><p class="kb-a"></p><p class="kb-b"></p><p class="kb-c"></p></div><div class="kb-btns"><button type="button" data-b="bell">🔔 ' + t("Ring the bell", "Bunyikan lonceng") + '</button><button type="button" data-b="open">🚪 ' + t("Open the door again", "Buka pintu lagi") + "</button></div>";
+      host.appendChild(el); sfx.whoosh && sfx.whoosh();
+      var T1 = t("Thank you for visiting ERDI Karma Kagyu Center Jakarta", "Terima kasih telah berkunjung ke ERDI Karma Kagyu Center Jakarta"), T2 = t("and please come again…", "dan silakan datang kembali…"), T3 = t("May all sentient beings be happy and free of sufferings 🙏", "Semoga semua makhluk berbahagia dan bebas dari penderitaan 🙏");
+      var timers = [], gone = false; function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
+      function burst(x, y, n) { for (var k = 0; k < n; k++) { var d = document.createElement("span"); d.className = "kb-sp"; var a = Math.random() * 6.283, r = 50 + Math.random() * 110; d.style.cssText = "left:" + x + "px;top:" + y + "px;--dx:" + Math.cos(a) * r + "px;--dy:" + Math.sin(a) * r + "px;background:" + (k % 3 ? "#ffe08a" : "#fff6dc"); el.appendChild(d); setTimeout(function (q) { q.remove(); }, 1300, d); } }
+      function petals(n) { for (var k = 0; k < n; k++) { var d = document.createElement("span"); d.className = "kb-pt"; d.style.cssText = "left:" + (Math.random() * 100) + "%;--dur:" + (4 + Math.random() * 3) + "s;--sw:" + (Math.random() * 90 - 45) + "px;--rot:" + (Math.random() * 540 - 270) + "deg;background:" + (k % 2 ? "#f6a9c4" : "#ffd98a") + ";animation-delay:" + (Math.random() * 0.8) + "s"; el.appendChild(d); setTimeout(function (q) { q.remove(); }, 8000, d); } }
+      at(150, function () { el.classList.add("on"); });
+      at(500, function () { el.querySelector(".kb-a").textContent = T1; el.classList.add("s1"); sfx.wish && sfx.wish(); petals(10); });
+      at(2300, function () { el.classList.add("close"); });
+      at(4300, function () { sfx.thud(); setTimeout(sfx.thud, 220); sfx.bell(); el.classList.add("shut"); petals(16); var r = el.getBoundingClientRect(); burst(r.width / 2, r.height / 2, 24); });
+      at(4900, function () { el.querySelector(".kb-a").textContent = T1; el.classList.add("s2"); });
+      at(6300, function () { el.querySelector(".kb-b").textContent = T2; el.classList.add("s3"); sfx.wish && sfx.wish(); });
+      at(8000, function () { el.querySelector(".kb-c").textContent = T3; el.classList.add("s4"); petals(14); sfx.bowl && sfx.bowl(196); });
+      el.addEventListener("click", function (ev) { if (ev.target.closest("button")) return; var r = el.getBoundingClientRect(); burst(ev.clientX - r.left, ev.clientY - r.top, 16); petals(3); sfx.wish && sfx.wish(); var wh = el.querySelector(".kb-wheel"); wh.classList.remove("fast"); void wh.offsetWidth; wh.classList.add("fast"); });
+      el.querySelector('[data-b="bell"]').addEventListener("click", function () { sfx.bell(); var r = el.getBoundingClientRect(); burst(r.width / 2, r.height * 0.42, 20); });
+      function reopen() { if (gone) return; gone = true; timers.forEach(clearTimeout); document.removeEventListener("keydown", kd); el.classList.remove("shut", "close"); el.classList.add("reopen"); sfx.thud(); setTimeout(function () { el.remove(); E.busy = false; toast(t("Welcome back. 🙏", "Selamat datang kembali. 🙏"), 3000); }, 1500); }
+      function kd(ev) { if (ev.key === "Escape") reopen(); } document.addEventListener("keydown", kd);
+      el.querySelector('[data-b="open"]').addEventListener("click", reopen);
+    }
     function ojekTrip() {
+      if (!TGMODE) { farewell(); return; }
       var toTergar = !TGMODE, url = toTergar ? window.KK_TERGAR_URL : window.KK_ERDI_URL, where = toTergar ? "Tergar Meditation Center" : "ERDI Karma Kagyu Center";
       var w = openCard("<h3>🛵 " + t("Ojek online", "Ojek online") + "</h3><p class=\"kk-mean\">" + esc(t("Ride to " + where + "? It is a short trip down the road; the place opens as its own page.", "Naik ke " + where + "? Perjalanannya singkat menyusuri jalan; tempat itu terbuka sebagai halaman tersendiri.")) + '</p><button type="button" class="kk-go" data-go>' + t("Go now", "Berangkat") + '</button> <button type="button" class="kk-x">' + t("Stay here", "Tetap di sini") + "</button>");
       w.querySelector(".kk-x").addEventListener("click", closePanel);
       w.querySelector("[data-go]").addEventListener("click", function () { closePanel(); toast(t("Ojek online: on the way to " + where + "…", "Ojek online: menuju " + where + "…"), 2200); sfx.whoosh && sfx.whoosh(); E.busy = true; var fd = document.createElement("div"); fd.style.cssText = "position:fixed;inset:0;background:#000;opacity:0;transition:opacity .9s;z-index:99999"; document.body.appendChild(fd); requestAnimationFrame(function () { fd.style.opacity = "1"; }); setTimeout(function () { window.location.href = url; }, 1100); });
     }
-    ACT.tgride = ["🛵", function () { return TGMODE ? t("Ojek online to ERDI", "Ojek online ke ERDI") : t("Ojek online to Tergar", "Ojek online ke Tergar"); }, function () { ojekTrip(); }];
+    ACT.tgride = ["🛵", function () { return TGMODE ? t("Ojek online to ERDI", "Ojek online ke ERDI") : t("Ride the ojek home", "Naik ojek pulang"); }, function () { ojekTrip(); }];
     ACT.tgdesk = ["ℹ️", function () { return t("Ask for information", "Minta informasi"); }, function () { deskCard(); }];
     ACT.tgprog = ["🪷", function () { return t("Meditation programmes", "Program meditasi"); }, function () { progCard(); }];
     ACT.tgslide = ["📽️", function () { return t("What is on the screen?", "Apa di layar?"); }, function () { var sl = W.tgSlides[W.tgSlideNow()]; toast(sl[0] + " · " + t(sl[1], sl[2]), 5200); }];
@@ -5150,7 +5373,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var narrow = window.innerWidth < 700;
     var coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
     var renderer = new THREE.WebGLRenderer({ antialias: !narrow, alpha: false, powerPreference: "high-performance" });
-    var maxPR = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 1.75), curPR = maxPR, frameEma = 16;
+    var maxPR = Math.min(window.devicePixelRatio || 1, narrow ? 1.25 : 1.5), curPR = maxPR, frameEma = 16;
     renderer.setPixelRatio(curPR);
     renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
     var canvas = renderer.domElement;
@@ -5472,7 +5695,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function onTap(ev) {
       if (E.busy) return; if (adHit(ev)) { E.adClick(); return; }
       if (state.mode !== "temple") return;
-      var h = pickAt(ev); if (h && h.seat != null) { E.tapSeat(h.seat); return; } if (h && h.bed != null) { E.tapBed(h.bed); return; } if (h && h.gear != null) { E.tapGear(h.gear); return; } if (h && h.npc != null) { E.tapNpc(h.npc); return; } if (h && h.anon != null) { E.tapAnon(h.anon); return; } if (h && h.veh != null) { E.tapVeh(h.veh); return; } if (h && h.rack != null) { E.tapRack(h.rack); return; } if (h && h.st) { E.tap(h.st); return; }
+      var h = pickAt(ev); if (h && h.seat != null) { E.tapSeat(h.seat); return; } if (h && h.bed != null) { E.tapBed(h.bed); return; } if (h && h.gear != null) { E.tapGear(h.gear); return; } if (h && h.lamp != null) { E.tapLamp(h.lamp); return; } if (h && h.npc != null) { E.tapNpc(h.npc); return; } if (h && h.anon != null) { E.tapAnon(h.anon); return; } if (h && h.veh != null) { E.tapVeh(h.veh); return; } if (h && h.rack != null) { E.tapRack(h.rack); return; } if (h && h.st) { E.tap(h.st); return; }
       var g = groundAt(ev);
       if (g && !blocked(g.x, g.z)) { me.target = { x: g.x, z: g.z }; me.after = null; marker.position.set(g.x, g.y + 0.08, g.z); markerMat.opacity = 1; }
     }
@@ -5602,6 +5825,28 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }
     applyTod(state.tod);
 
+    /* ---------- light pool ----------
+       The scene holds ~40 point lights, but only the ones of the visible floor count. When that number changed (floor change)
+       three.js recompiled every shader, which showed up as a freeze, and every pixel paid for 12+ lights. A fixed pool of
+       lights now borrows the position/colour of the strongest nearby lights, so the shader never changes and costs less. */
+    var LPN = 8, lpSrc = [], lpPool = [], lpTmp = new THREE.Vector3(), lpNext = 0, lpCand = [];
+    for (var lpi = 0; lpi < LPN; lpi++) { var plg = new THREE.PointLight(0xffe0b0, 0, 20, 1.5); plg.userData.kkPool = 1; scene.add(plg); lpPool.push(plg); }
+    function lpCollect() { scene.traverse(function (o) { if (o.isPointLight && !o.userData.kkPool && !o.userData.kkSrc) { o.userData.kkSrc = 1; o.visible = false; lpSrc.push(o); } }); }
+    function lpUpdate() {
+      if (state.t >= lpNext) { lpNext = state.t + 3; lpCollect(); }
+      var cp = camera.position; lpCand.length = 0;
+      for (var i = 0; i < lpSrc.length; i++) {
+        var l = lpSrc[i]; if (l.intensity <= 0.01) continue; var vis = true, p = l.parent; while (p) { if (!p.visible) { vis = false; break; } p = p.parent; } if (!vis) continue;
+        l.getWorldPosition(lpTmp); var dx = lpTmp.x - cp.x, dy = lpTmp.y - cp.y, dz = lpTmp.z - cp.z, rr = (l.distance || 20), u = l.userData;
+        u.kx = lpTmp.x; u.ky = lpTmp.y; u.kz = lpTmp.z; u.ks = l.intensity / (1 + (dx * dx + dy * dy + dz * dz) / (rr * rr * 0.35 + 1)); lpCand.push(l);
+      }
+      lpCand.sort(function (a, b) { return b.userData.ks - a.userData.ks; });
+      for (var k = 0; k < LPN; k++) { var pl = lpPool[k], sl = lpCand[k]; if (sl) { pl.position.set(sl.userData.kx, sl.userData.ky, sl.userData.kz); pl.color.copy(sl.color); pl.intensity = sl.intensity; pl.distance = sl.distance; pl.decay = sl.decay; } else pl.intensity = 0; }
+    }
+    lpCollect(); lpUpdate();
+    /* compile every shader once, with all floors shown, while the intro still covers the screen (no freeze later) */
+    setTimeout(function () { try { var keep = W.cur; for (var fl = 0; fl <= 9; fl++) { W.setFloor(fl); renderer.compile(scene, camera); } W.setFloor(keep); } catch (e) { try { W.setFloor(0); } catch (e2) {} } }, 600);
+
     /* ---------- main loop ---------- */
     function snapRig() {
       var g = state.mode === "temple" ? goals.temple : goals.hero;
@@ -5616,7 +5861,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (!state.visible || document.hidden) { state.last = now; return; }
       var raw = Math.min(0.1, (now - state.last) / 1000); state.last = now; dtS += (raw - dtS) * 0.25; var dt = Math.min(0.05, dtS);
       frameEma += (raw * 1000 - frameEma) * 0.06; state.pt = (state.pt || 0) + raw;
-      if (state.pt > 0.8) { state.pt = 0; var np = curPR; if (frameEma > 34 && curPR > 0.85) np = Math.max(0.85, curPR * 0.9); else if (frameEma < 15.5 && curPR < maxPR) np = Math.min(maxPR, curPR * 1.12); if (Math.abs(np - curPR) > 0.01) { curPR = np; renderer.setPixelRatio(curPR); resize(); } }
+      if (state.pt > 0.8) { state.pt = 0; var np = curPR; if (frameEma > 24 && curPR > 0.5) np = Math.max(0.5, curPR * 0.85); else if (frameEma < 14.5 && curPR < maxPR) np = Math.min(maxPR, curPR * 1.12); if (Math.abs(np - curPR) > 0.01) { curPR = np; renderer.setPixelRatio(curPR); resize(); } }
       state.t += dt; var t = state.t;
       state.idle += dt;
       if (Math.abs(state.tod - state.todGoal) > 0.001 || W.rainDirty) { W.rainDirty = false; state.tod += clamp(state.todGoal - state.tod, -dt * 0.45, dt * 0.45); applyTod(state.tod); }
@@ -5640,6 +5885,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       clouds.forEach(function (c) { c.g.position.x += c.sp * dt; if (c.g.position.x > 450) c.g.position.x = -450; });
       if (markerMat.opacity > 0) { markerMat.opacity = Math.max(0, markerMat.opacity - dt * 0.9); marker.scale.setScalar(1 + (1 - markerMat.opacity) * 0.8); }
       E.update(dt, t, sp);
+      lpUpdate();
       renderer.render(scene, camera);
     }
     state.last = performance.now(); state.raf = requestAnimationFrame(frame);
@@ -5668,6 +5914,156 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       }
     };
   }
+})();
+
+</script>
+<script>
+/* Teaching content for the 3D Center: activity introductions, thangka details and dharma talks.
+   Every entry is [English, Indonesian]. Written in our own words, as a general introduction;
+   please check the details with the Center's teachers. */
+(function () {
+  /* what / why / benefits for each activity: INTRO[key] = [icon, title, what, why, benefits] */
+  var INTRO = {
+    puja: ["🪔", ["Puja (devotional ceremony)", "Puja (upacara persembahan)"],
+      ["A puja is a shared ceremony of chanting, prayer, music and offerings. The sangha sits together and the master leads the recitation.", "Puja adalah upacara bersama berisi pelafalan, doa, musik dan persembahan. Sangha duduk bersama dan guru memimpin pelafalan."],
+      ["We gather to honour the Buddha, Dharma and Sangha, and to practise together. Practising in a group gives energy and keeps us steady.", "Kita berkumpul untuk menghormati Buddha, Dharma dan Sangha, dan berlatih bersama. Berlatih berkelompok memberi semangat dan menjaga kita tetap teguh."],
+      ["Gathers merit and wisdom, softens the mind, purifies harmful habits, and ends with a dedication so the good effect reaches all beings.", "Mengumpulkan pahala dan kebijaksanaan, melembutkan batin, memurnikan kebiasaan buruk, dan ditutup dengan dedikasi agar manfaatnya sampai kepada semua makhluk."]],
+    surchod: ["🔥", ["Sur-chod (smoke offering)", "Sur-chod (persembahan asap)"],
+      ["Sur means burnt offering. Barley flour and other pure substances are burnt, and the fragrant smoke is offered with prayers and mantra.", "Sur berarti persembahan bakaran. Tepung jelai dan bahan murni lain dibakar, dan asap harumnya dipersembahkan dengan doa dan mantra."],
+      ["It is an act of compassion for beings who cannot enjoy ordinary food, such as spirits and hungry ghosts, and a way to share what we have with everyone.", "Ini tindakan welas asih bagi makhluk yang tidak dapat menikmati makanan biasa, seperti roh dan hantu lapar, dan cara berbagi apa yang kita miliki dengan semua."],
+      ["Grows generosity and compassion, helps calm obstacles and harmful influences, and brings peace to the place and the people who practise.", "Menumbuhkan kedermawanan dan welas asih, membantu menenangkan halangan dan pengaruh buruk, serta membawa kedamaian bagi tempat dan para pelaku."]],
+    ng1: ["📿", ["Ngondro 1: Refuge and Bodhicitta", "Ngondro 1: Perlindungan dan Bodhicitta"],
+      ["Ngondro means the preliminary practices. The first one is taking refuge in the Buddha, Dharma and Sangha, and awakening the wish to reach enlightenment for all beings, usually with prostrations.", "Ngondro berarti latihan pendahuluan. Yang pertama adalah berlindung pada Buddha, Dharma dan Sangha, dan membangkitkan tekad mencapai pencerahan demi semua makhluk, biasanya dengan sujud."],
+      ["Every path needs a direction and a motivation. Refuge turns the mind toward what can truly help, and bodhicitta makes the practice for everyone, not only for ourselves.", "Setiap jalan butuh arah dan motivasi. Perlindungan mengarahkan batin pada hal yang benar-benar menolong, dan bodhicitta membuat latihan demi semua, bukan hanya diri sendiri."],
+      ["Gives a firm foundation, reduces pride through bowing, and gathers a great deal of merit. Traditionally it is done 100,000 times.", "Memberi landasan kokoh, mengurangi kesombongan lewat sujud, dan mengumpulkan banyak pahala. Secara tradisi dilakukan 100.000 kali."]],
+    ng2: ["📿", ["Ngondro 2: Vajrasattva purification", "Ngondro 2: Pemurnian Vajrasattva"],
+      ["You imagine the white Buddha Vajrasattva above your head, pouring down cleansing nectar while you recite his 100-syllable mantra.", "Anda membayangkan Buddha putih Vajrasattva di atas kepala, menuangkan nektar pembersih sementara Anda melafalkan mantra 100 suku katanya."],
+      ["We all carry regrets and harmful habits. This practice meets them with the four powers: regret, relying on the Buddha, the remedy of the mantra, and the resolve not to repeat.", "Kita semua membawa penyesalan dan kebiasaan buruk. Latihan ini menghadapinya dengan empat kekuatan: penyesalan, bersandar pada Buddha, penawar berupa mantra, dan tekad tidak mengulang."],
+      ["Lightens the mind, clears obstacles to practice and brings a clean fresh start. Traditionally 100,000 recitations.", "Meringankan batin, membersihkan halangan latihan dan memberi awal yang bersih. Secara tradisi 100.000 kali pelafalan."]],
+    ng3: ["📿", ["Ngondro 3: Mandala offering", "Ngondro 3: Persembahan mandala"],
+      ["You offer the whole universe, imagined as a mountain with four continents and all that is precious, using the mandala plate and a short verse.", "Anda mempersembahkan seluruh alam semesta, dibayangkan sebagai gunung dengan empat benua dan semua yang berharga, memakai piring mandala dan bait singkat."],
+      ["Giving without holding back goes against stinginess and clinging. Offering what we cannot lose, our imagined world, is a way to practise generosity fully.", "Memberi tanpa menahan melawan kekikiran dan kemelekatan. Mempersembahkan sesuatu yang tak bisa hilang, dunia dalam bayangan, adalah cara berlatih kedermawanan sepenuhnya."],
+      ["Builds a vast store of merit and wisdom and loosens attachment. Traditionally 100,000 offerings.", "Membangun simpanan pahala dan kebijaksanaan yang luas serta mengendurkan kemelekatan. Secara tradisi 100.000 persembahan."]],
+    ng4: ["📿", ["Ngondro 4: Guru Yoga", "Ngondro 4: Guru Yoga"],
+      ["You picture your teacher as one with the Buddha and the lineage, pray with devotion, and rest in their blessing. In the Kagyu we often recite Karmapa Khyenno.", "Anda membayangkan guru sebagai satu dengan Buddha dan silsilah, berdoa dengan bakti, dan beristirahat dalam berkahnya. Di Kagyu kita sering melafalkan Karmapa Khyenno."],
+      ["The Kagyu path is passed from heart to heart. Devotion opens us to the lineage so that its realisation can be received, not only read about.", "Jalan Kagyu diturunkan dari hati ke hati. Bakti membuka kita pada silsilah agar realisasinya dapat diterima, bukan sekadar dibaca."],
+      ["Brings blessings, steady faith and inspiration, and prepares the mind for Mahamudra. Traditionally 100,000 recitations.", "Membawa berkah, keyakinan teguh dan inspirasi, serta menyiapkan batin untuk Mahamudra. Secara tradisi 100.000 pelafalan."]],
+    khyenno: ["🎵", ["Karmapa Khyenno", "Karmapa Khyenno"],
+      ["A short prayer that calls on the Karmapa to be mindful of us with wisdom and compassion. It is the heart prayer of the Karma Kagyu.", "Doa singkat yang memanggil Karmapa agar mengingat kita dengan kebijaksanaan dan welas asih. Inilah doa hati Karma Kagyu."],
+      ["It is the simplest form of guru yoga. A few words can bring us back to devotion at any moment of the day.", "Ini bentuk guru yoga yang paling sederhana. Beberapa kata dapat membawa kita kembali pada bakti kapan saja."],
+      ["Quiets the mind, strengthens faith and links us with the lineage.", "Menenangkan batin, memperkuat keyakinan dan menghubungkan kita dengan silsilah."]],
+    nama: ["🧎", ["Namaskara (prostration)", "Namaskara (sujud)"],
+      ["Bringing hands together, touching forehead, throat and heart, then lowering the body to the floor in respect to the Three Jewels.", "Mempertemukan kedua tangan, menyentuh dahi, tenggorokan dan dada, lalu merebahkan tubuh ke lantai sebagai hormat kepada Tiga Permata."],
+      ["Body, speech and mind all take part. Bowing humbles pride, which is the main wall between us and the teachings.", "Tubuh, ucapan dan batin semuanya ikut. Sujud menundukkan kesombongan, tembok utama antara kita dan ajaran."],
+      ["Reduces pride, builds merit and respect, keeps the body active, and sets the mind for practice.", "Mengurangi kesombongan, membangun pahala dan rasa hormat, menggerakkan tubuh, dan menyiapkan batin untuk berlatih."]],
+    zhambala: ["🎵", ["Zhambala mantra", "Mantra Zhambala"],
+      ["Om Zhambala Zalen Draye Svaha is the mantra of Zhambala, the Buddhist wealth deity, said to remove poverty and want. It is recited many times, for example 21.", "Om Zhambala Zalen Draye Svaha adalah mantra Zhambala, dewa kekayaan dalam Buddhisme, yang dipercaya menyingkirkan kemiskinan dan kekurangan. Dilafalkan berulang, misalnya 21 kali."],
+      ["Wealth here is a support so that we and others can live, practise and give. Zhambala also teaches that generosity is the cause of wealth.", "Kekayaan di sini adalah penopang agar kita dan orang lain dapat hidup, berlatih dan memberi. Zhambala juga mengajarkan bahwa kedermawanan adalah sebab kekayaan."],
+      ["Lessens worry about means, grows generosity, and the dedication shares the good result with all beings.", "Mengurangi kekhawatiran akan kebutuhan, menumbuhkan kedermawanan, dan dedikasi membagikan hasil baik kepada semua makhluk."]],
+    candle: ["🪔", ["Light a candle", "Menyalakan lilin"],
+      ["A lit candle is an offering of light. You write your name and a wish or dedication, and the candle burns for it on the altar.", "Lilin menyala adalah persembahan cahaya. Anda menulis nama dan harapan atau dedikasi, dan lilin menyala untuknya di altar."],
+      ["Light stands for wisdom that clears the darkness of ignorance. A wish said aloud, with a good motivation, gives our intention direction.", "Cahaya melambangkan kebijaksanaan yang mengusir gelapnya ketidaktahuan. Harapan yang diucapkan dengan motivasi baik memberi arah pada niat kita."],
+      ["Gathers merit, strengthens a kind intention and shares a good wish with others. Tap a candle later to see who it is for.", "Mengumpulkan pahala, memperkuat niat baik dan membagikan harapan baik kepada orang lain. Ketuk lilin untuk melihat untuk siapa lilin itu."]],
+    mudra: ["🙏", ["Offering mudras", "Mudra persembahan"],
+      ["Eight hand gestures that present offerings: water for the mouth and feet, flowers, incense, light, perfume, food and music.", "Delapan gerakan tangan yang mempersembahkan: air untuk mulut dan kaki, bunga, dupa, cahaya, wewangian, makanan dan musik."],
+      ["Gestures let the body join the prayer. We offer more than we could ever place on an altar, by imagination and gesture.", "Gerakan membuat tubuh ikut berdoa. Kita mempersembahkan lebih dari yang bisa diletakkan di altar, lewat bayangan dan gerak."],
+      ["Builds merit, focus and respect, and it brings the offering prayer to life.", "Membangun pahala, fokus dan rasa hormat, serta menghidupkan doa persembahan."]],
+    kalpe: ["🍵", ["Kalpe (blessed food and drink)", "Kalpe (makanan dan minuman berkah)"],
+      ["In the middle of a puja the helpers serve food and drink. Before enjoying it we recite the Kalpe mantra so it is blessed.", "Di tengah puja para pembantu menyajikan makanan dan minuman. Sebelum menikmatinya kita melafalkan mantra Kalpe agar menjadi berkah."],
+      ["Eating can be a practice too. We offer the food first, then receive it with gratitude and share its goodness with all.", "Makan pun bisa menjadi latihan. Kita mempersembahkan dahulu, lalu menerimanya dengan syukur dan membagi kebaikannya dengan semua."],
+      ["Gratitude, mindfulness while eating, a feeling of togetherness, and a nourishing end to the practice.", "Rasa syukur, kesadaran saat makan, rasa kebersamaan, dan penutup latihan yang menyehatkan."]],
+    refuge: ["📜", ["Refuge prayer", "Doa Perlindungan"],
+      ["The prayer in which we go for refuge to the Buddha as teacher, the Dharma as the path and the Sangha as companions.", "Doa saat kita berlindung kepada Buddha sebagai guru, Dharma sebagai jalan dan Sangha sebagai sahabat."],
+      ["Refuge is what makes a person a Buddhist and what points every practice in the right direction.", "Perlindungan menjadikan seseorang Buddhis dan mengarahkan setiap latihan ke arah yang benar."],
+      ["Gives confidence, safety of mind and a clear direction.", "Memberi keyakinan, rasa aman batin dan arah yang jelas."]],
+    immeasurables: ["💗", ["The four immeasurables", "Empat tak terukur"],
+      ["Love, compassion, joy and equanimity wished for all beings without limit.", "Cinta kasih, welas asih, sukacita dan keseimbangan batin yang diharapkan bagi semua makhluk tanpa batas."],
+      ["These four are the heart of bodhicitta and an antidote to anger, cruelty, envy and bias.", "Keempatnya adalah jantung bodhicitta dan penawar kemarahan, kekejaman, iri hati dan pilih kasih."],
+      ["Softens the mind, improves our relationships and keeps the practice free from selfishness.", "Melembutkan batin, memperbaiki hubungan kita dan menjaga latihan bebas dari keakuan."]],
+    dedication: ["🌸", ["Aspiration and dedication", "Aspirasi dan dedikasi"],
+      ["At the close of any practice we give the merit away: may it benefit all beings and bring them to awakening.", "Di akhir setiap latihan kita menyerahkan pahala: semoga bermanfaat bagi semua makhluk dan membawa mereka pada pencerahan."],
+      ["Giving the merit away protects it from being spoiled by pride or anger, and makes it grow as large as our wish.", "Menyerahkan pahala melindunginya dari rusak oleh kesombongan atau amarah, dan membuatnya tumbuh sebesar harapan kita."],
+      ["Keeps the practice selfless and seals the good done for all.", "Menjaga latihan tanpa pamrih dan menyegel kebaikan yang dilakukan bagi semua."]],
+    teachings: ["📖", ["Teachings (Dharma talks)", "Ajaran (ceramah Dharma)"],
+      ["Listening to the Dharma, reflecting on it and then meditating on it. These three steps turn words into understanding.", "Mendengarkan Dharma, merenungkannya lalu bermeditasi. Tiga langkah ini mengubah kata menjadi pemahaman."],
+      ["Teachings show how the mind works and what to do about suffering. Without them we only guess.", "Ajaran menunjukkan cara kerja batin dan apa yang harus dilakukan terhadap penderitaan. Tanpanya kita hanya menebak."],
+      ["Clears confusion, strengthens motivation and gives you tools for daily life.", "Menghapus kebingungan, memperkuat motivasi dan memberi alat untuk kehidupan sehari-hari."]],
+    namkha: ["🧵", ["Namkha (thread-cross)", "Namkha (silang benang)"],
+      ["A namkha is a woven frame of coloured threads for the five elements, made as a ritual support for protection and harmony.", "Namkha adalah bingkai anyaman benang warna untuk lima unsur, dibuat sebagai sarana ritual untuk perlindungan dan keharmonisan."],
+      ["Making it slowly, with a good wish in mind, is a practice of attention and care for the elements within and around us.", "Membuatnya perlahan dengan harapan baik adalah latihan perhatian dan kepedulian pada unsur di dalam dan di sekitar kita."],
+      ["Calms the mind, trains patience and brings a wish for harmony.", "Menenangkan batin, melatih kesabaran dan membawa harapan keharmonisan."]]
+  };
+
+  /* thangka details: TK[key] = [who/background, history, detail] */
+  var TK = {
+    sakyamuni: [["Shakyamuni Buddha, the historical Buddha, was born as the prince Siddhartha Gautama in Lumbini, in today's Nepal, around the 5th century BCE.", "Buddha Shakyamuni, Buddha sejarah, lahir sebagai pangeran Siddhartha Gautama di Lumbini, di Nepal sekarang, sekitar abad ke-5 SM."],
+      ["He left the palace, reached awakening under the bodhi tree at Bodh Gaya, first taught the Four Noble Truths at Sarnath and passed away at Kushinagar. His teachings are the root of every Buddhist school.", "Ia meninggalkan istana, mencapai pencerahan di bawah pohon bodhi di Bodh Gaya, pertama kali mengajarkan Empat Kebenaran Mulia di Sarnath dan wafat di Kushinagar. Ajarannya adalah akar semua aliran Buddhis."],
+      ["He wears monastic robes and has the crown bump of wisdom. One hand touches the earth as witness of his awakening, and the other holds the begging bowl, showing a life of simplicity.", "Ia mengenakan jubah biarawan dan memiliki tonjolan mahkota kebijaksanaan. Satu tangan menyentuh bumi sebagai saksi pencerahannya, dan tangan lain memegang mangkuk dana, lambang hidup sederhana."]],
+    medicine: [["Medicine Buddha (Sangye Menla) is the Buddha of healing, shown deep blue like lapis lazuli.", "Buddha Pengobatan (Sangye Menla) adalah Buddha penyembuhan, berwarna biru tua seperti lapis lazuli."],
+      ["His twelve vows are told in the Medicine Buddha Sutra: to heal illness of body and mind and to meet the needs of beings. He has been honoured in Tibet and Asia for centuries, and is closely tied to Tibetan medicine.", "Dua belas ikrarnya diceritakan dalam Sutra Buddha Pengobatan: menyembuhkan sakit tubuh dan batin serta memenuhi kebutuhan makhluk. Ia dihormati di Tibet dan Asia selama berabad-abad, dan erat dengan pengobatan Tibet."],
+      ["In his right hand he offers the myrobalan fruit, a healing herb, and in his left lap he holds a bowl of nectar. The practice is often done for the sick and for those facing death.", "Di tangan kanan ia menawarkan buah myrobalan, tanaman obat, dan di pangkuan kiri memegang mangkuk nektar. Latihannya sering dilakukan bagi yang sakit dan yang menghadapi kematian."]],
+    amitabha: [["Amitabha means Infinite Light. He is the red Buddha of the lotus family, who presides over the Pure Land of Great Bliss, Sukhavati (Dewachen).", "Amitabha berarti Cahaya Tak Terbatas. Ia Buddha merah keluarga teratai, penguasa Tanah Suci Kebahagiaan Agung, Sukhavati (Dewachen)."],
+      ["According to the Sukhavati sutras he made great vows as a bodhisattva so that beings who call on him with faith can be reborn in his Pure Land. Devotion to him spread across India, Tibet, China and Japan.", "Menurut sutra Sukhavati ia membuat ikrar agung saat masih bodhisattva agar makhluk yang memanggilnya dengan iman dapat lahir di Tanah Sucinya. Bakti kepadanya menyebar ke India, Tibet, Tiongkok dan Jepang."],
+      ["He sits in meditation holding a bowl. The red colour stands for discerning wisdom and love. In Tibetan practice he is linked with phowa, the transference of consciousness at death.", "Ia duduk bermeditasi memegang mangkuk. Warna merah melambangkan kebijaksanaan pembeda dan cinta. Dalam praktik Tibet ia dikaitkan dengan phowa, pemindahan kesadaran saat kematian."]],
+    greentara: [["Green Tara is the swift liberator, the compassion of all Buddhas in action. She is called Mother of the Buddhas.", "Tara Hijau adalah pembebas yang cepat, welas asih semua Buddha dalam tindakan. Ia disebut Ibu para Buddha."],
+      ["Tradition tells that she was born from a tear of Chenrezig as he wept for the suffering of beings. Atisha brought strong devotion to her in Tibet in the 11th century, and her Homage to the Twenty-One Taras is still widely chanted.", "Tradisi menyebutkan ia lahir dari air mata Chenrezig ketika menangisi penderitaan makhluk. Atisha membawa bakti kuat kepadanya di Tibet pada abad ke-11, dan Penghormatan kepada Dua Puluh Satu Tara masih banyak dilafalkan."],
+      ["She sits with her right foot extended, ready to rise and help. Her right hand gives, her left holds a blue lotus. She is called on to remove fear and quickly bring help.", "Ia duduk dengan kaki kanan terjulur, siap bangkit menolong. Tangan kanan memberi, tangan kiri memegang teratai biru. Ia dipanggil untuk menghilangkan rasa takut dan cepat membawa pertolongan."]],
+    whitetara: [["White Tara is the Tara of long life, healing and serene compassion.", "Tara Putih adalah Tara umur panjang, penyembuhan dan welas asih yang tenang."],
+      ["She is the same Tara in a peaceful, white aspect. Tradition regards the two foreign queens of King Songtsen Gampo as emanations of the Green and White Tara. She is a common practice for those wishing long life for themselves or a teacher.", "Ia Tara yang sama dalam wujud damai berwarna putih. Tradisi memandang dua permaisuri asing Raja Songtsen Gampo sebagai emanasi Tara Hijau dan Tara Putih. Ia praktik umum bagi yang memohon umur panjang bagi diri atau guru."],
+      ["She has seven eyes: the usual three on the face and one on each palm and sole. They show a compassion that sees every being. She is seated in full lotus with her right hand giving.", "Ia bermata tujuh: tiga di wajah serta satu di tiap telapak tangan dan kaki. Menggambarkan welas asih yang melihat setiap makhluk. Ia duduk teratai penuh dengan tangan kanan memberi."]],
+    chenrezig: [["Chenrezig (Avalokiteshvara) is the Bodhisattva of compassion, shown in white with four arms.", "Chenrezig (Avalokiteshvara) adalah Bodhisattva welas asih, berwarna putih dengan empat tangan."],
+      ["Tibetans see him as the protector of Tibet, and regard the Dalai Lamas and Karmapas as manifestations of his compassion. His six-syllable mantra Om Mani Padme Hum is the most widely recited mantra in Tibet.", "Orang Tibet memandangnya sebagai pelindung Tibet, dan menganggap Dalai Lama dan Karmapa sebagai manifestasi welas asihnya. Mantra enam suku katanya Om Mani Padme Hum adalah mantra yang paling banyak dilafalkan di Tibet."],
+      ["Two hands are joined at the heart around a wish-fulfilling jewel, the other two hold a crystal mala and a white lotus: his wish to free every being.", "Dua tangan bertemu di dada menggenggam permata pengabul harapan, dua lainnya memegang tasbih kristal dan teratai putih: tekadnya membebaskan setiap makhluk."]],
+    manjushri: [["Manjushri is the Bodhisattva of wisdom, golden-orange and youthful.", "Manjushri adalah Bodhisattva kebijaksanaan, berwarna emas-oranye dan berwajah muda."],
+      ["He appears in many Mahayana sutras as the voice of insight. Pilgrims honour him at Wutai Shan in China, and Tibetan students pray to him before study and debate.", "Ia hadir dalam banyak sutra Mahayana sebagai suara pandangan terang. Peziarah menghormatinya di Wutai Shan, Tiongkok, dan pelajar Tibet berdoa kepadanya sebelum belajar dan berdebat."],
+      ["His flaming sword cuts through ignorance, and the book on a lotus is the Perfection of Wisdom. His mantra is Om Ah Ra Pa Tsa Na Dhi.", "Pedang apinya memotong kebodohan, dan kitab di atas teratai adalah Prajnaparamita. Mantranya Om Ah Ra Pa Tsa Na Dhi."]],
+    maitreya: [["Maitreya, the Loving One, is the next Buddha, who now waits in the Tushita heaven.", "Maitreya, Sang Penuh Cinta Kasih, adalah Buddha berikutnya, yang kini menanti di surga Tushita."],
+      ["Tradition holds that he will appear when the Dharma has been forgotten. Teachings handed down under his name, such as the Uttaratantra on Buddha nature, are important in Kagyu study.", "Tradisi menyebutkan ia akan muncul ketika Dharma telah dilupakan. Ajaran yang diturunkan atas namanya, seperti Uttaratantra tentang hakikat Buddha, penting dalam studi Kagyu."],
+      ["Unlike most Buddhas he sits in the Western way, ready to stand, with hands in the gesture of turning the Wheel of Dharma. He wears a crown and rich ornaments as a future king of Dharma.", "Berbeda dari kebanyakan Buddha ia duduk gaya Barat, siap berdiri, dengan tangan dalam sikap memutar Roda Dharma. Ia bermahkota dan berhias megah sebagai raja Dharma masa depan."]],
+    vajrapani: [["Vajrapani is the Bodhisattva of power, blue and wrathful, holding the vajra.", "Vajrapani adalah Bodhisattva kekuatan, berwarna biru dan murka, memegang vajra."],
+      ["Early texts and Gandharan art already show him as a guardian at the Buddha's side. Together with Manjushri and Chenrezig he forms the three protectors: wisdom, compassion and power.", "Naskah awal dan seni Gandhara sudah menggambarkannya sebagai penjaga di sisi Buddha. Bersama Manjushri dan Chenrezig ia membentuk tiga pelindung: kebijaksanaan, welas asih dan kekuatan."],
+      ["His fierce appearance and flames show the force that breaks fear and obstacles. The wrath is the energy of compassion, not hatred.", "Wujud garang dan nyala apinya menunjukkan daya yang memecah rasa takut dan halangan. Kemurkaannya adalah energi welas asih, bukan kebencian."]],
+    mahakala: [["Mahakala, the Great Black One, is a wrathful protector of the Dharma. In the Karma Kagyu the Black Cloak form (Bernagchen) is regarded as the main protector of the lineage and the Karmapas.", "Mahakala, Sang Hitam Agung, adalah pelindung Dharma yang murka. Di Karma Kagyu wujud Jubah Hitam (Bernagchen) dianggap pelindung utama silsilah dan para Karmapa."],
+      ["Protector practices were taken into Tibet with the Dharma from India, and each school has its own. They are done to remove obstacles to practice and to guard the teachings.", "Praktik pelindung dibawa ke Tibet bersama Dharma dari India, dan setiap aliran memiliki sendiri. Dilakukan untuk menyingkirkan halangan latihan dan menjaga ajaran."],
+      ["His dark colour, flames and weapons are symbols for the force that destroys ignorance and protects practitioners. Behind the fierce face is compassion.", "Warna gelap, api dan senjatanya adalah lambang daya yang menghancurkan ketidaktahuan dan melindungi praktisi. Di balik wajah garang ada welas asih."]],
+    guru: [["Guru Rinpoche (Padmasambhava), the Lotus-Born, brought the Buddhist teachings to Tibet in the 8th century.", "Guru Rinpoche (Padmasambhava), Sang Lahir dari Teratai, membawa ajaran Buddha ke Tibet pada abad ke-8."],
+      ["Invited by King Trisong Detsen, he helped found Samye, Tibet's first monastery, and is said to have subdued the forces that blocked the Dharma. He hid teachings as treasures (terma) for later masters to discover.", "Diundang Raja Trisong Detsen, ia membantu mendirikan Samye, biara pertama Tibet, dan dikisahkan menaklukkan kekuatan yang menghalangi Dharma. Ia menyembunyikan ajaran sebagai harta (terma) untuk ditemukan guru kemudian."],
+      ["He wears a hat, holds a vajra and a skull cup, and carries the trident staff. All the Tibetan schools hold him in high respect. His mantra is Om Ah Hum Vajra Guru Padma Siddhi Hum.", "Ia memakai topi, memegang vajra dan cawan tengkorak, serta membawa tongkat trisula. Semua aliran Tibet menghormatinya. Mantranya Om Ah Hum Vajra Guru Padma Siddhi Hum."]],
+    refuge: [["The Kagyu Refuge Tree shows the whole field of refuge as a tree: Vajradhara at the centre, lineage masters above, then yidams, Buddhas, Dharma and Sangha, and protectors below.", "Pohon Perlindungan Kagyu menampilkan seluruh ladang perlindungan sebagai pohon: Vajradhara di tengah, guru silsilah di atas, lalu yidam, Buddha, Dharma dan Sangha, serta pelindung di bawah."],
+      ["Such trees are used in the Ngondro. Facing the tree we take refuge and bow, so that the whole lineage is before us in mind.", "Pohon seperti ini dipakai dalam Ngondro. Menghadap pohon kita berlindung dan bersujud, sehingga seluruh silsilah hadir di depan batin."],
+      ["It is read from the centre outward. Each level shows a kind of refuge: the guru, the meditation deities, the Buddhas, the Dharma, the Sangha and the protectors.", "Dibaca dari tengah ke luar. Setiap tingkat menunjukkan jenis perlindungan: guru, dewa meditasi, para Buddha, Dharma, Sangha dan pelindung."]],
+    lineage: [["The Kagyu Lineage tree shows the line of masters from Vajradhara to Tilopa, Naropa, Marpa, Milarepa, Gampopa and the first Karmapa.", "Pohon Silsilah Kagyu menampilkan garis guru dari Vajradhara ke Tilopa, Naropa, Marpa, Milarepa, Gampopa dan Karmapa pertama."],
+      ["Tilopa (988–1069) taught Naropa, who taught Marpa the translator (1012–1097). Marpa taught Milarepa (1052–1135), whose student Gampopa (1079–1153) founded the monastic Kagyu. Dusum Khyenpa (1110–1193), Gampopa's student, became the first Karmapa.", "Tilopa (988–1069) mengajar Naropa, yang mengajar Marpa sang penerjemah (1012–1097). Marpa mengajar Milarepa (1052–1135), yang muridnya Gampopa (1079–1153) mendirikan Kagyu monastik. Dusum Khyenpa (1110–1193), murid Gampopa, menjadi Karmapa pertama."],
+      ["The word Kagyu means the oral lineage: the realisation of Mahamudra passed from teacher to student, unbroken to the present.", "Kata Kagyu berarti silsilah lisan: realisasi Mahamudra yang diteruskan dari guru ke murid tanpa terputus hingga sekarang."]]
+  };
+
+  /* dharma talks. [source, EN, ID] */
+  var DT = [
+    ["Gampopa, the Four Dharmas", "Gampopa taught that our practice rests on four points: turn the mind to the Dharma, let the Dharma become the path, let the path clear away confusion, and let confusion dawn as wisdom. The 17th Karmapa has taught them as a summary of the Buddha's teachings.", "Gampopa mengajarkan bahwa latihan kita bertumpu pada empat hal: arahkan batin pada Dharma, biarkan Dharma menjadi jalan, biarkan jalan menghapus kebingungan, dan biarkan kebingungan terbit sebagai kebijaksanaan. Karmapa ke-17 mengajarkannya sebagai ringkasan ajaran Buddha."],
+    ["Tilopa's six words of advice", "Tilopa advised us, for the meditation, to not dwell on the past, not plan the future, not analyse the present, not examine, not try to control, and simply rest. Leave the mind as it is, like clear water that settles when you stop stirring it.", "Tilopa menasihati kita untuk bermeditasi: jangan terpaku pada masa lalu, jangan merancang masa depan, jangan menganalisis saat ini, jangan menyelidiki, jangan mengendalikan, dan beristirahatlah. Biarkan batin apa adanya, seperti air jernih yang mengendap bila tidak diaduk."],
+    ["Karmapa's advice on faults", "A practice that Karmapa recommends is to look for our own faults and for the good qualities of others, rather than the other way around. It is the reverse of what we do by habit, and it slowly dissolves pride and criticism.", "Salah satu latihan yang dianjurkan Karmapa adalah mencari kekurangan diri sendiri dan kebaikan orang lain, bukan sebaliknya. Ini kebalikan kebiasaan kita, dan perlahan melarutkan kesombongan dan sikap mengkritik."],
+    ["Talking to our own mind", "Karmapa suggests that we talk to our own mind and give it advice, the way we would counsel a friend. A kind inner voice, repeated every day, slowly changes how we react.", "Karmapa menyarankan agar kita berbicara kepada batin sendiri dan memberinya nasihat, seperti menasihati seorang sahabat. Suara batin yang ramah, diulang tiap hari, perlahan mengubah cara kita bereaksi."],
+    ["Practice as a way of life", "The Kagyu masters stress that practice is not only for the cushion. Meditation is a way of life: it is used while walking, working, speaking and meeting others. Even a short, sincere moment of awareness counts.", "Para guru Kagyu menekankan bahwa latihan bukan hanya di bantal meditasi. Meditasi adalah cara hidup: dipakai saat berjalan, bekerja, bicara dan bertemu orang. Satu saat kesadaran yang singkat dan tulus pun berarti."],
+    ["Short sessions, many times", "A classic advice: meditate for short periods and many times, so that the mind stays fresh and the practice does not turn into a struggle. Stop while it is still clear, then do it again.", "Nasihat klasik: bermeditasi dalam waktu singkat tetapi sering, supaya batin tetap segar dan latihan tidak menjadi perjuangan. Berhenti selagi masih jernih, lalu ulangi."],
+    ["Dedicating the merit", "Thrangu Rinpoche and other teachers remind us to end every practice by dedicating the merit to all beings. A good deed that is dedicated is protected from being used up by pride or anger, and it grows.", "Thrangu Rinpoche dan guru lain mengingatkan agar menutup setiap latihan dengan mendedikasikan pahala bagi semua makhluk. Kebaikan yang didedikasikan terlindungi dari habis oleh kesombongan atau amarah, dan akan bertumbuh."],
+    ["Impermanence", "Milarepa lived in caves and practised without delay, since life is uncertain and death is sure. Remembering impermanence does not need to be sad: it shows what truly matters and lifts the mind from small worries.", "Milarepa tinggal di gua dan berlatih tanpa menunda, karena hidup tidak pasti dan kematian pasti. Mengingat ketidakkekalan tak harus menyedihkan: ia menunjukkan hal yang sungguh penting dan mengangkat batin dari kekhawatiran kecil."],
+    ["Merit is made, not owned", "Merit is like a seed. It grows when we water it every day with small good actions: a kind word, a candle, a bow, a helping hand. It shrinks when we neglect it, so do not wait for a big occasion.", "Pahala seperti benih. Ia tumbuh bila kita menyiraminya tiap hari dengan perbuatan baik kecil: kata ramah, sebatang lilin, satu sujud, uluran tangan. Ia menyusut bila diabaikan, jadi jangan menunggu kesempatan besar."],
+    ["The Four Immeasurables", "Wish all beings happiness, freedom from suffering, joy in their good fortune, and a mind free of bias. Practising these four wishes for a minute a day changes how we meet people, even those who irritate us.", "Harapkan semua makhluk bahagia, bebas dari penderitaan, bersukacita atas keberuntungan mereka, dan batin yang bebas dari pilih kasih. Berlatih keempat harapan ini semenit sehari mengubah cara kita bertemu orang, bahkan yang mengganggu kita."],
+    ["Mingyur Rinpoche on everyday meditation", "Mingyur Rinpoche encourages us to meditate in small moments, like waiting in a line or drinking tea, by noticing the breath, the body or sound. Short pauses, repeated, build a steady mind.", "Mingyur Rinpoche mendorong kita bermeditasi di saat-saat kecil, seperti menunggu antrean atau minum teh, dengan memperhatikan napas, tubuh atau suara. Jeda singkat yang diulang membangun batin yang mantap."],
+    ["Gampopa on gentle progress", "Gampopa wove the Kadampa teaching of gradual training together with the Mahamudra instructions of Milarepa. The lesson: do not skip the basics of kindness and ethics, they are the ground for deeper meditation.", "Gampopa menyatukan ajaran bertahap Kadampa dengan petunjuk Mahamudra dari Milarepa. Pelajarannya: jangan lewati dasar kebaikan dan etika, itu landasan meditasi yang lebih dalam."]
+  ];
+
+  /* encouragement from the sangha when merit is low [EN, ID] */
+  var NUDGE = [
+    ["Bowing, praying and chanting earn merit only before a statue, a thangka or in a puja. Do them there, with a sincere mind.", "Sujud, berdoa dan melafal menghasilkan pahala hanya di depan arca, thangka atau saat puja. Lakukan di sana dengan batin tulus."],
+    ["Your merit is still low. Try a prostration, a mantra, or lighting a candle for someone: small acts add up.", "Pahala Anda masih rendah. Cobalah sujud, melafalkan mantra, atau menyalakan lilin untuk seseorang: perbuatan kecil menumpuk."],
+    ["Come and chant with us at the altar on floor 2. Practising together is easy and joyful.", "Mari melantun bersama kami di altar lantai 2. Berlatih bersama itu mudah dan menyenangkan."],
+    ["Try the four Ngondro on floor 4. They build a great deal of merit, step by step.", "Cobalah empat Ngondro di lantai 4. Banyak pahala terkumpul, selangkah demi selangkah."],
+    ["Offering to the Three Jewels, even a small donation, is a lovely way to grow merit.", "Berdana kepada Tiga Permata, sekecil apa pun, adalah cara indah menambah pahala."],
+    ["Helping someone is also practice. Greet the sangha, share, and speak kindly.", "Menolong orang juga latihan. Sapalah sangha, berbagi, dan bertutur kata baik."]
+  ];
+
+  window.KK_TEACH = { INTRO: INTRO, TK: TK, DT: DT, NUDGE: NUDGE };
 })();
 
 </script>
@@ -5742,11 +6138,14 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 #kkIntro .ki-led{display:inline-block;margin:.5rem 0 0;padding:.45rem 1.2rem;border-radius:99px;border:1px solid #f6cf7a;background:rgba(92,36,52,.7);font-family:var(--display,serif);font-size:clamp(1.15rem,3.6vw,1.7rem);color:#fff6d8;box-shadow:0 0 30px rgba(242,184,75,.35)}\
 #kkIntro .ki-list{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:1rem 0 0;padding:0;font-size:1.05rem}\
 #kkIntro .ki-list li{opacity:0;animation:kiWord .6s ease forwards}\
-#kkIntro .ki-door{position:relative;width:min(70vw,300px);height:min(48vh,400px);margin:.4rem auto 0;perspective:1100px}\
-#kkIntro .ki-door .lite{position:absolute;inset:0;border-radius:150px 150px 0 0;background:radial-gradient(circle at 50% 70%,#fff8dc,#ffd36e 38%,#d9a441 70%);box-shadow:0 0 90px 20px rgba(242,184,75,.55);display:flex;align-items:center;justify-content:center;color:#5a3410;font-size:1rem;font-style:italic;transition:transform 1.6s cubic-bezier(.5,0,.2,1)}\
+#kkIntro .ki-door{position:relative;width:min(82vw,calc(min(54vh,560px)*.8));height:min(54vh,560px);margin:.4rem auto 0;perspective:1100px;transform-origin:50% 74%;transition:transform 2.4s cubic-bezier(.55,0,.85,.4);z-index:7;cursor:pointer}\
+#kkIntro .ki-door .lite:before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,rgba(255,248,220,.0) 0 8deg,rgba(255,248,220,.55) 8deg 12deg);opacity:0;transition:opacity 1s .3s;animation:kiRays 14s linear infinite;pointer-events:none;mask-image:radial-gradient(circle,#000 8%,transparent 62%);-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 62%)}\
+#kkIntro .ki-door.open .lite:before{opacity:1}\
+@keyframes kiRays{to{transform:rotate(360deg)}}\
+#kkIntro .ki-door .lite{position:absolute;inset:0;border-radius:230px 230px 0 0;overflow:hidden;background:radial-gradient(circle at 50% 70%,#fff8dc,#ffd36e 38%,#d9a441 70%);box-shadow:0 0 90px 20px rgba(242,184,75,.55);display:flex;align-items:center;justify-content:center;color:#5a3410;font-size:1rem;font-style:italic;transition:transform 1.6s cubic-bezier(.5,0,.2,1)}\
 #kkIntro .ki-door .lf,#kkIntro .ki-door .rt{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#6b1a26,#4a0f1b 55%,#6b1a26);border:3px solid #d9a441;transition:transform 1.5s cubic-bezier(.6,0,.2,1);box-shadow:inset 0 0 40px rgba(0,0,0,.5);overflow:hidden}\
-#kkIntro .ki-door .lf{left:0;border-radius:150px 0 0 0;transform-origin:0 50%}\
-#kkIntro .ki-door .rt{right:0;border-radius:0 150px 0 0;transform-origin:100% 50%}\
+#kkIntro .ki-door .lf{left:0;border-radius:230px 0 0 0;transform-origin:0 50%}\
+#kkIntro .ki-door .rt{right:0;border-radius:0 230px 0 0;transform-origin:100% 50%}\
 #kkIntro .ki-door .lf:after,#kkIntro .ki-door .rt:after{content:"";position:absolute;top:34%;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#b8862b);box-shadow:0 0 10px rgba(242,184,75,.8)}\
 #kkIntro .ki-door .lf:after{right:12px}\
 #kkIntro .ki-door .rt:after{left:12px}\
@@ -5756,7 +6155,10 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 #kkIntro .ki-door.open .lf{transform:rotateY(-112deg)}\
 #kkIntro .ki-door.open .rt{transform:rotateY(112deg)}\
 #kkIntro .ki-door.open .lite{transform:scale(1.35)}\
-#kkIntro.zoom .ki-stage{transform:scale(2.6);opacity:0;transition:transform 1.7s cubic-bezier(.6,0,.9,.4) .5s,opacity 1.1s ease 1.1s}\
+#kkIntro.dolly .ki-stage,#kkIntro.dolly .ki-s{overflow:visible}\
+#kkIntro.dolly .ki-s>*:not(.ki-door){opacity:0!important;transition:opacity .5s}\
+#kkIntro.dolly .ki-door{transform:scale(16)}\
+#kkIntro.dolly .ki-nav,#kkIntro.dolly .ki-skip,#kkIntro.dolly .ki-lang{opacity:0;pointer-events:none;transition:opacity .4s}\
 #kkIntro.flash:after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff8dc,#ffd36e 50%,transparent 80%);opacity:0;animation:kiFlash 2s ease-in forwards;pointer-events:none}\
 #kkIntro .ki-wait{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:6;background:rgba(11,7,19,.55);font-family:var(--display,serif);font-size:1.5rem;color:var(--gold-2,#f2b84b);animation:kiBreath 1.6s ease-in-out infinite}\
 #kkIntro.wait .ki-wait{display:flex}\
@@ -5925,19 +6327,20 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     doneFlag = true;
     attached.then(function (ok) {
       if (ok && enterFn) { try { enterFn(); } catch (e) {} }
-      var wait = fast ? 150 : Math.max(0, 2500 - (performance.now() - opening));
+      var wait = fast ? 150 : Math.max(0, 3300 - (performance.now() - opening));
       setTimeout(close, wait);
     }, function () { close(); });
   }
   function openDoor() {
     if (opening) return; opening = performance.now(); var d = root.querySelector(".ki-door"), b = root.querySelector("[data-open]");
     if (d) d.classList.add("open"); if (b) { b.disabled = true; b.textContent = T("Entering…", "Masuk…"); }
-    burstAt(d, 80); setTimeout(function () { if (root) root.classList.add("flash", "zoom"); }, 750);
-    setTimeout(function () { if (root && !doneFlag) root.classList.add("wait"); }, 2600);
+    burstAt(d, 80); setTimeout(function () { if (root) root.classList.add("dolly"); }, 1000); setTimeout(function () { if (root) root.classList.add("flash"); }, 2000);
+    setTimeout(function () { if (root && !doneFlag) root.classList.add("wait"); }, 3400);
     guard(); wantEnter = true; tryEnter();
   }
   function guard() { setTimeout(function () { if (root && !attached) close(); }, 15000); }
-  function skip() { guard(); if (opening || wantEnter) return; fast = true; wantEnter = true; root.classList.add("wait"); tryEnter(); }
+  /* skipping the story brings you straight to the door, which then opens by itself */
+  function skip() { guard(); if (opening || wantEnter) return; var last = SCENES.length - 1; if (idx === last) { openDoor(); return; } busy = false; go(last, 1); setTimeout(function () { if (root && !opening) openDoor(); }, 900); }
   function close() {
     root.classList.add("gone"); setTimeout(function () { stop(); }, 950);
   }
