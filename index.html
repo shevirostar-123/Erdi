@@ -4112,6 +4112,14 @@ window.KK_UI = {
     if (!inv.length) Object.keys(goods).forEach(function (id) { var a = W.VARS && W.VARS[id]; if (!a) return; for (var q = 0; q < Math.min(3, goods[id] || 0); q++) inv.push({ u: "m" + id + q, id: id, v: a[q % a.length].k }); });
     function saveInv() { sset("kk_inv", JSON.stringify(inv)); sset("kk_eq", JSON.stringify(eq)); }
     function varOf(it) { var a = (W.VARS && W.VARS[it.id]) || []; return a.filter(function (x) { return x.k === it.v; })[0] || a[0]; }
+    /* put-on animation: the character shows off the item with a matching pose, a twinkle and a short note */
+    var WPOSE = { shirt: ["showoff", "Looking sharp!", "Tampil keren!"], earrings: ["touchear", "Earrings on!", "Anting terpasang!"], necklace: ["mala", "Necklace on!", "Kalung terpasang!"], watch: ["showwatch", "Checking the time...", "Melihat jam..."], bag: ["showbag", "Bag on the arm!", "Tas di lengan!"], phone: ["usephone", "Checking the phone...", "Melihat ponsel..."] };
+    function wearAnim(sl) {
+      var w = WPOSE[sl]; if (!w || me.ride || W.cur === undefined) return;
+      try { player.pose = w[0]; player.poseT = 0; player.poseDur = 2.8; } catch (e) {}
+      var n = 0, iv = setInterval(function () { sparkle(me.x, me.y + (sl === "earrings" ? 1.9 : sl === "watch" ? 1.0 : sl === "bag" ? 0.8 : 1.4), me.z, 6, 0.5, 0.9, 0xfff2b8); if (++n > 5) clearInterval(iv); }, 450);
+      floatText("✨ " + t(w[1], w[2]), me.x, me.y + 2.8, me.z, "#ffe9a8");
+    }
     function wearApply() { SLOTS.forEach(function (sl) { var it = inv.filter(function (x) { return x.u === eq[sl]; })[0]; W.wearSet(player, sl, it ? varOf(it) : null); }); }
     function goodsText() { var tx = inv.map(function (it) { var v = varOf(it); return v ? (SLIC[it.id] || "") + " " + t(v.n[0], v.n[1]) : ""; }).join(" · "); if (wealth) tx = "💰 Rp " + wealth.toLocaleString("id-ID") + (tx ? " · " + tx : ""); return tx; }
     function exchangeCard() {
@@ -4137,7 +4145,7 @@ window.KK_UI = {
           else {
             var vd = W.pickVar(o.id), it = { u: Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), id: o.id, v: vd.k }; inv.push(it); var vnm = t(vd.n[0], vd.n[1]);
             if (o.id === "car" || o.id === "luxcar") { W.holdGood(player, "key", 5200); W.giftCar(o.id, false, vd.k); setTimeout(function () { toast(t("Your car is parked on the road just outside the gate. Follow the golden arrow and tap the car to drive.", "Mobil Anda diparkir di jalan tepat di luar gerbang. Ikuti panah emas dan ketuk mobil untuk mengemudi."), 6500); }, 3500); floatText("🔑 " + vnm, X, Y + 2.6, Z, "#ffe9a8"); }
-            else { W.holdGood(player, o.id, 5200, vd); floatText(o.ic + " " + vnm, X, Y + 2.6, Z, "#ffe9a8"); setTimeout(function () { eq[o.id] = it.u; saveInv(); wearApply(); sparkle(me.x, me.y + 1.4, me.z, 14, 0.5, 1.2, 0xffe9a8); }, 5400); }
+            else { W.holdGood(player, o.id, 5200, vd); floatText(o.ic + " " + vnm, X, Y + 2.6, Z, "#ffe9a8"); setTimeout(function () { eq[o.id] = it.u; saveInv(); wearApply(); wearAnim(o.id); }, 5400); }
             exLast = vnm; saveInv();
           }
           sfx.bell();
@@ -4260,7 +4268,7 @@ window.KK_UI = {
         var b = ev.target.closest("button"); if (!b) return;
         if (b.hasAttribute("data-k")) { var k = b.getAttribute("data-k"), v = b.getAttribute("data-v"); set(k, /^(sex|hair|outfit)$/.test(k) ? v : +v); }
         else if (b.hasAttribute("data-acc")) { var L = Object.assign({}, player.look); L.acc = Object.assign({}, L.acc); var a = b.getAttribute("data-acc"); L.acc[a] = !L.acc[a]; if (L.acc[a] && (a === "beanie" || a === "cap")) { L.acc.beanie = a === "beanie"; L.acc.cap = a === "cap"; } c.applyLook(player, L); saveLook(); sync(); }
-        else if (b.hasAttribute("data-item")) { var sl = b.getAttribute("data-slot"), u = b.getAttribute("data-item"); eq[sl] = eq[sl] === u ? null : u; saveInv(); wearApply(); sparkle(me.x, me.y + 1.4, me.z, 8, 0.5, 1.1, 0xffe9a8); sync(); }
+        else if (b.hasAttribute("data-item")) { var sl = b.getAttribute("data-slot"), u = b.getAttribute("data-item"); var wasOn = eq[sl] === u; eq[sl] = wasOn ? null : u; saveInv(); wearApply(); if (!wasOn) { closePanel(); wearAnim(sl); } sync(); }
         else if (b.hasAttribute("data-off")) { eq[b.getAttribute("data-off")] = null; saveInv(); wearApply(); sync(); }
         else if (b.hasAttribute("data-car")) { var cv = (W.myCars || []).filter(function (q) { return inv.filter(function (x) { return x.u === b.getAttribute("data-car"); })[0] && q.v && !q.v.off; }); var ci = inv.filter(function (x) { return x.id === "car" || x.id === "luxcar"; }).map(function (x) { return x.u; }).indexOf(b.getAttribute("data-car")); var tv = cv[ci] || cv[0]; closePanel(); if (tv && W.cur === 0) E.tapVeh(tv.v.i); else toast(t("Go outside to your car.", "Keluar menuju mobil Anda."), 2600); }
         else if (b.hasAttribute("data-reset")) { c.applyLook(player, {}); saveLook(); sync(); }
@@ -4916,6 +4924,11 @@ window.KK_UI = {
       eat: { ax0: -0.55, ax1: -2.35, az0: 0.3, az1: -0.1, lean: 0.05, hx: 0.12 },
       carry: { ax0: -1.3, ax1: -1.3, az0: 0.32, az1: -0.32, lean: 0.03, hx: 0.04 },
       lift: { ax0: -1.0, ax1: -1.0, az0: 0.1, az1: -0.1, lean: 0, hx: 0 },
+      showwatch: { ax0: -1.5, ax1: -0.1, az0: 0.28, az1: -0.07, lean: 0.03, hx: 0.2 },
+      usephone: { ax0: -0.1, ax1: -1.55, az0: 0.07, az1: -0.3, lean: 0.04, hx: 0.28 },
+      showbag: { ax0: -0.75, ax1: -0.05, az0: -0.15, az1: -0.07, lean: 0, hx: 0.05 },
+      touchear: { ax0: -0.05, ax1: -3.0, az1: -1.0, az0: 0.07, lean: 0, hx: 0 },
+      showoff: { ax0: -0.25, ax1: -0.25, az0: -0.85, az1: 0.85, lean: -0.03, hx: -0.1 },
       prostrate: { ax0: -2.8, ax1: -2.8, az0: 0.12, az1: -0.12, lean: 1.5, hx: -0.55, drop: 0.2 }
     };
     function setPose(w, name, dur) { w.pose = name; w.poseT = 0; w.poseDur = dur || 0; }
@@ -4937,6 +4950,10 @@ window.KK_UI = {
       else if (w.pose === "chant") sway = Math.sin(t * 1.3 + w.p0) * 0.07;
       else if (w.pose === "wave") az1 += Math.sin(t * 9) * 0.3;
       else if (w.pose === "eat") { ax1 = -1.8 - 0.55 * Math.sin(w.eatPh || 0); ax0 = -0.6; }
+      else if (w.pose === "showbag") { ax0 = -0.75 + Math.sin(t * 6) * 0.22; }
+      else if (w.pose === "touchear") { az1 = -1.0 + Math.sin(t * 5) * 0.08; hx = 0.0; }
+      else if (w.pose === "usephone") { ax1 = -1.55 + Math.sin(t * 2.2) * 0.06; }
+      if (w.worn && w.worn.watch && w.worn.watch[0]) { var wt = w.pose === "showwatch" ? 1.5708 : 0; w.wTw = (w.wTw || 0) + (wt - (w.wTw || 0)) * (1 - Math.exp(-dt * 7)); w.worn.watch[0].rotation.y = w.wTw; }
       var k = 1 - Math.exp(-dt * (w.pose === "bow" ? 6 : 8));
       j.ax0 += (ax0 - j.ax0) * k; j.ax1 += (ax1 - j.ax1) * k; j.az0 += (az0 - j.az0) * k; j.az1 += (az1 - j.az1) * k; j.lean += (lean - j.lean) * k; j.hx += (hx - j.hx) * k; j.sway += (sway - j.sway) * k;
       var asT = P.as == null ? 1 : P.as; if (j.as == null) j.as = 1; j.as += (asT - j.as) * k; if (Math.abs(j.as - 1) > 0.002 || w.asOn) { w.asOn = Math.abs(j.as - 1) > 0.002; w.arms[0].scale.y = w.arms[1].scale.y = j.as; w.arms[0].children[1].scale.y = w.arms[1].children[1].scale.y = 1 / j.as; }
