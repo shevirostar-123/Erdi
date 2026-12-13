@@ -1066,6 +1066,15 @@ window.KK_UI = {
 </script>
 <button type="button" id="back3d" class="back3d" hidden></button>
 <script>
+/* Which part of the world this build contains: "erdi" (ERDI Karma Kagyu Center) or "tergar" (Tergar Meditation Center Jakarta).
+   The two live in separate GitHub repositories and are linked by the "Ojek online" stop. */
+(function () { var m = /[?&]mode=(erdi|tergar)/.exec(location.search); if (m) window.KK_MODE = m[1]; })();
+window.KK_MODE = window.KK_MODE || "erdi";
+window.KK_ERDI_URL = window.KK_ERDI_URL || "https://shevirostar-123.github.io/Erdi/";
+window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.io/Tergar/";
+
+</script>
+<script>
 /* A carefully sculpted seated Buddha (earth-touching pose) built from smooth procedural geometry.
    KK3D._buddha(THREE, parent, {gold, robe, env}) fills `parent` (local y=0 is the seat, face looks along +z). */
 (function () {
@@ -1359,7 +1368,7 @@ window.KK_UI = {
     bx(OUT, 40, 9, 8, 0, 4.5, -44, M(0xc2b7a3)); bx(OUT, 20, 14, 18, -28, 7, -36, M(0xb8ad98)); bx(OUT, 30, 12, 12, 38, 6, -42, M(0xbdb29c));
     // distant skyline
     var rs = c.R || Math.random;
-    for (var sk = 0; sk < 46; sk++) { var an = sk / 46 * Math.PI * 2 + 0.07, rad = 130 + (sk * 37 % 70), hh = 18 + (sk * 53 % 60); if (Math.abs(an - Math.PI / 2) > 2.5 && Math.abs(an - Math.PI / 2) < 6.2) { } bx(OUT, 12 + sk * 7 % 14, hh, 12 + sk * 11 % 12, Math.cos(an) * rad, hh / 2, Math.sin(an) * rad - 10, M(0x8f94a2 - ((sk * 3) % 5) * 0x050505, { r: 1, e: 0.12 })); }
+    for (var sk = 0; sk < 46; sk++) { var an = sk / 46 * Math.PI * 2 + 0.07, rad = 130 + (sk * 37 % 70), hh = 18 + (sk * 53 % 60); if (Math.abs(Math.cos(an) * rad) > 50 && Math.abs(Math.sin(an) * rad - 10 - 33) < 48) continue; bx(OUT, 12 + sk * 7 % 14, hh, 12 + sk * 11 % 12, Math.cos(an) * rad, hh / 2, Math.sin(an) * rad - 10, M(0x8f94a2 - ((sk * 3) % 5) * 0x050505, { r: 1, e: 0.12 })); }
     // bonfire (sur-chod fire) on the forecourt
     var FX = 0, FZ = 18.5, fire = new THREE.Group(); fire.position.set(FX, 0, FZ); OUT.add(fire);
     for (var rk = 0; rk < 12; rk++) { var ra = rk / 12 * Math.PI * 2; var rock = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 0), M(0x6f6862, { r: 1 })); rock.position.set(Math.cos(ra) * 1.0, 0.18, Math.sin(ra) * 1.0); rock.scale.set(1, 0.7, 1.2); rock.rotation.y = ra; fire.add(rock); }
@@ -2624,7 +2633,7 @@ window.KK_UI = {
     W.setFloor(0);
     W.blocked = function (x, z) {
       if (W.cur === 0) {
-        if (x > 60) { var TXc = W.TX || 260, lx = x - TXc; if (Math.abs(lx) <= 50) return z < -25.2 || z > FL + 14.5 || (z < FL + 0.3 && Math.abs(lx) > 49.5); return x > TXc + 60 || z < FL + 0.3 || z > FL + 14.5; }
+        if (x > 60) { if (!W.TX) return true; var TXc = W.TX, lx = x - TXc; if (x < TXc - 62) return true; if (Math.abs(lx) <= 50) return z < -25.2 || z > FL + 14.5 || (z < FL + 0.3 && Math.abs(lx) > 49.5); return x > TXc + 60 || z < FL + 0.3 || z > FL + 14.5; }
         return z > FL + 14.5 || z < 0.7 || Math.abs(x) > 60 || (z < FL + 0.3 && Math.abs(x) > HX - 0.5) || (Math.abs(x) > HX + 0.5 && z < 5.5 && z > -28);
       }
       var tr = W.tgRooms[W.cur]; if (tr) return x < -(tr.ix - 0.4) || x > tr.ix - 0.4 || z > -0.6 || z < -(tr.iz - 0.6);
@@ -3479,8 +3488,22 @@ window.KK_UI = {
         if (W.cur !== 3) { primed = false; return; } if (!primed) { primed = true; cams.forEach(shootCam); cT = 0.35; return; } cT -= dt; if (cT > 0) return; cT = 0.35; shootCam(cams[cI % cams.length]); cI++;
       });
     })();
+    /* online-ojek stop: shelter + tall sign + pulsing beacon so that it is easy to see from afar */
+    function ojekStop(wx, wz, id, label, sub) {
+      var sh = new THREE.Group(); sh.position.set(wx, 0, wz); OUT.add(sh);
+      bx(sh, 3.2, 0.12, 1.4, 0, 2.6, 0, M(0x1b6a44)); [-1.5, 1.5].forEach(function (x) { cy(sh, 0.05, 0.05, 2.6, x, 1.3, -0.5, M(0x555a60), 8); }); pl(sh, 3.0, 2.2, 0, 1.4, -0.58, M(0xaed4ee, { e: 0.2, ec: 0xaed4ee })); bx(sh, 2.4, 0.08, 0.4, 0, 0.5, -0.2, M(0xa8743f));
+      cy(sh, 0.07, 0.07, 6.2, 2.4, 3.1, 0.4, M(0x2a2a2e), 8);
+      var bt = board(label + "\n" + sub, 3.4, 1.5, "#1b6a44", "#ffffff", "bold 54px Arial"); var bm = new THREE.MeshBasicMaterial({ map: bt });
+      pl(sh, 3.4, 1.5, 2.4, 5.8, 0.46, bm); pl(sh, 3.4, 1.5, 2.4, 5.8, 0.34, bm, Math.PI);
+      var orb = sp(sh, 0.45, 2.4, 7.2, 0.4, new THREE.MeshBasicMaterial({ color: 0x7dffb0 }), 1, 1, 1); var halo = sp(sh, 0.9, 2.4, 7.2, 0.4, new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.25, depthWrite: false }), 1, 1, 1);
+      W.tick.push(function (dt, t) { var k = 1 + Math.sin(t * 3) * 0.18; halo.scale.set(k, k, k); halo.material.opacity = 0.18 + 0.12 * Math.sin(t * 3); });
+      pl(sh, 3.4, 0.7, 0, 2.2, 0.0, new THREE.MeshBasicMaterial({ map: board(label, 3.4, 0.7, "#1b6a44", "#fff", "bold 52px Arial") })).rotation.y = Math.PI;
+      hit(sh, 0, id, 3.4, 2.8, 1.6, 0, 1.4, 0);
+      return sh;
+    }
+    if (window.KK_MODE !== "tergar") { ojekStop(12.0, FL + 2.0, "tg_stop", "OJEK ONLINE", "Tergar Meditation Center"); st(0, "tg_stop", 12.0, FL + 3.8, 2.4, 12.0, FL + 2.0); }
     /* =========================================================== TERGAR MEDITATION CENTER JAKARTA (about 260 m east of ERDI along the road) */
-    (function () {
+    if (window.KK_MODE === "tergar") (function () {
       var TX = 260, SZ0 = -25.7, SZ1 = FL + 0.3; W.TX = TX;
       var T = new THREE.Group(); T.position.set(TX, 0, 0); OUT.add(T); W.tgGroup = T;
       var mW = M(0xf8f6f0, { r: 0.92 }), mW2 = M(0xe6e2d8, { r: 0.9 }), mFr = M(0x1a1c20, { r: 0.55, m: 0.2 }), mSl = M(0xcfcbc2, { r: 0.9 }), mTile = M(0x5a2c24, { r: 0.8 }), mBrick = M(0xa8553a, { r: 0.95 });
@@ -3491,7 +3514,7 @@ window.KK_UI = {
       var mFnc = M(0xe9e0cf);
       bx(OUT, TX - 50 - 60, 2.2, 0.3, (60 + TX - 50) / 2, 1.1, FL + 0.15, mFnc); bx(OUT, 24, 2.2, 0.3, TX + 62, 1.1, FL + 0.15, mFnc);
       for (var nb = 0; nb < 9; nb++) { var nx = 72 + nb * 17, nh = 6 + (nb * 37 % 5), nw = 11 + (nb * 13 % 5); bx(OUT, nw, nh, 12, nx, nh / 2, 9 - (nb % 3) * 4, M([0xd9cfbd, 0xcdbfa6, 0xe0d4be][nb % 3])); bx(OUT, nw + 0.6, 0.4, 12.6, nx, nh + 0.2, 9 - (nb % 3) * 4, M(0x6a5a4a)); }
-      for (var sk2 = 0; sk2 < 46; sk2++) { var an2 = sk2 / 46 * Math.PI * 2 + 0.07, rad2 = 130 + (sk2 * 37 % 70), hh2 = 18 + (sk2 * 53 % 60); bx(OUT, 12 + sk2 * 7 % 14, hh2, 12 + sk2 * 11 % 12, TX + Math.cos(an2) * rad2, hh2 / 2, Math.sin(an2) * rad2 - 10, M(0x8f94a2 - ((sk2 * 3) % 5) * 0x050505, { r: 1, e: 0.12 })); }
+      for (var sk2 = 0; sk2 < 46; sk2++) { var an2 = sk2 / 46 * Math.PI * 2 + 0.07, rad2 = 190 + (sk2 * 37 % 70), hh2 = 18 + (sk2 * 53 % 60); if (Math.abs(Math.sin(an2) * rad2 - 40) < 90 || Math.abs(Math.cos(an2) * rad2) < 60) continue; bx(OUT, 12 + sk2 * 7 % 14, hh2, 12 + sk2 * 11 % 12, TX + Math.cos(an2) * rad2, hh2 / 2, Math.sin(an2) * rad2 - 10, M(0x8f94a2 - ((sk2 * 3) % 5) * 0x050505, { r: 1, e: 0.12 })); }
       /* distance signs along the road */
       [[110, "Tergar Meditation Center → 150 m"], [200, "Tergar Meditation Center → 60 m"]].forEach(function (q) { var sg = new THREE.Group(); sg.position.set(q[0], 0, FL + 3.4); OUT.add(sg); cy(sg, 0.05, 0.05, 2.6, 0, 1.3, 0, M(0x2a2a2e), 8); var bt = board(q[1].replace(" → ", "\n→ "), 2.4, 0.9, "#1b6a44", "#ffffff", "bold 46px Arial"); pl(sg, 2.4, 0.9, 0, 2.5, 0.06, new THREE.MeshBasicMaterial({ map: bt })); pl(sg, 2.4, 0.9, 0, 2.5, -0.06, new THREE.MeshBasicMaterial({ map: bt }), Math.PI); });
       /* --- site: lawn, forecourt, boundary --- */
@@ -3572,9 +3595,7 @@ window.KK_UI = {
       [-5.4, 5.4].forEach(function (dx) { cy(T, 0.03, 0.03, 0.9, pcx + dx, 3.0, pcz + 0.4, M(0x333333), 4); sp(T, 0.28, pcx + dx, 2.5, pcz + 0.4, M(0xd02a2a, { e: 0.5, ec: 0xff6a3a }), 1, 1.3, 1); });
       st(0, "tg_pav", pcx, pcz + 1.0, 5.5, pcx, pcz - 4.0); hit(T, 0, "tg_pav", 14, 2.5, 9, pcx, 1.2, pcz);
       // bus stop shelter in front of the gate (ojek / taxi online)
-      function shelter(wx, wz, id) { var sh = new THREE.Group(); sh.position.set(wx, 0, wz); OUT.add(sh); bx(sh, 3.2, 0.12, 1.4, 0, 2.6, 0, M(0x1b6a44)); [-1.5, 1.5].forEach(function (x) { cy(sh, 0.05, 0.05, 2.6, x, 1.3, -0.5, M(0x555a60), 8); }); pl(sh, 3.0, 2.2, 0, 1.4, -0.58, M(0xaed4ee, { e: 0.2, ec: 0xaed4ee })); bx(sh, 2.4, 0.08, 0.4, 0, 0.5, -0.2, mWdL); pl(sh, 1.6, 0.6, 0, 2.2, 0.0, new THREE.MeshBasicMaterial({ map: board("OJEK ONLINE\nTergar · ERDI", 1.6, 0.6, "#1b6a44", "#fff", "bold 52px Arial") })).rotation.y = Math.PI; hit(sh, 0, id, 3.4, 2.8, 1.6, 0, 1.4, 0); }
-      shelter(12.0, FL + 2.0, "tg_stop"); OFF.x = 0; st(0, "tg_stop", 12.0, FL + 3.6, 2.0, 12.0, FL + 2.0); OFF.x = TX;
-      shelter(TX - 12, FL + 2.0, "tg_stop2"); st(0, "tg_stop2", -12, FL + 3.6, 2.0, -12, FL + 2.0);
+      ojekStop(TX - 12, FL + 2.0, "tg_stop2", "OJEK ONLINE", "ERDI Karma Kagyu Center"); st(0, "tg_stop2", -12, FL + 3.8, 2.4, -12, FL + 2.0);
       // stations out in the garden
       st(0, "tg_sign", -24.2, 20.6, 2.4, -24.2, 22.4); hit(T, 0, "tg_sign", 7.4, 2.6, 0.8, -24.2, 1.3, 22.5);
       st(0, "tg_walk", 14, 14, 3.0, 14, 14); st(0, "tg_garden", 40, 4, 3.0, 40, 4);
@@ -4870,6 +4891,7 @@ window.KK_UI = {
     E.leave = function (instant) { if (!W.cur) return; if (instant) { W.setFloor(0); E.inside = false; unseat(); me.x = 0; me.z = W.FL - 3; me.y = 0; me.rot = Math.PI; player.g.position.set(me.x, 0, me.z); c.goals.temple.dist = c.narrow ? 11 : 9; c.goals.temple.pitch = 0.3; c.applyTod(state.tod); c.snapRig(); renderTop(); return; } E.goFloor(0, "out"); };
     E.getState = function () { var g = c.goals.temple; return { f: W.cur, x: me.x, z: me.z, rot: me.rot, yaw: c.getYaw(), dist: g.dist, pitch: g.pitch, seat: me.seated && !me.seated.lying ? me.seated.i : -1, sh: shoesOn ? null : (shoeSlot && shoeSlot.rack ? [shoeSlot.rack.i, 1] : [0, 1]) }; };
     E.restore = function (st) {
+      if (st && (TGMODE ? !(st.f >= 6 || (st.f === 0 && st.x > 150)) : (st.f >= 6 || st.x > 100))) return;
       if (!st) return; E.cancel(); closePanel(); var n = st.f | 0; W.setFloor(n); E.inside = n > 0; me.target = null; me.after = null; me.vx = me.vz = 0; unseat(); if (me.ride) { E.getoff(); }
       me.x = st.x; me.z = st.z; me.rot = st.rot; me.y = n ? W.HY : 0; var g = c.goals.temple; g.dist = st.dist || g.dist; g.pitch = st.pitch == null ? g.pitch : st.pitch; c.setYaw(st.yaw || 0);
       player.g.position.set(me.x, me.y, me.z); player.g.rotation.y = me.rot; c.applyTod(state.tod); c.snapRig(); renderTop(); chipsFor = null; updateNear(true);
@@ -4934,8 +4956,8 @@ window.KK_UI = {
     INFO.tg_door = ["The main building (2 floors): lobby, meditation hall and classroom downstairs; Guru Yoga room and library upstairs.", "Gedung utama (2 lantai): lobi, aula meditasi dan ruang kelas di bawah; ruang Guru Yoga dan perpustakaan di atas."];
     INFO.tg_door2 = ["The Sangha building (2 floors): dining hall and office downstairs, rest rooms upstairs.", "Gedung Sangha (2 lantai): ruang makan dan kantor di bawah, kamar istirahat di atas."];
     INFO.tg_pav = ["The pondokan: a large open wooden pavilion on the lawn for group sitting and guided meditation.", "Pondokan: pendopo kayu terbuka di halaman luas untuk duduk bersama dan meditasi terpandu."];
-    INFO.tg_stop = ["Online ojek stop. Ride to Tergar Meditation Center (about 260 m along the road).", "Halte ojek online. Naik ke Tergar Meditation Center (sekitar 260 m menyusuri jalan)."];
-    INFO.tg_stop2 = ["Online ojek stop. Ride back to ERDI Karma Kagyu Center.", "Halte ojek online. Naik kembali ke ERDI Karma Kagyu Center."];
+    INFO.tg_stop = ["Online ojek stop. Ride to Tergar Meditation Center, a few hundred metres down the road. It opens as its own page.", "Halte ojek online. Naik ke Tergar Meditation Center, beberapa ratus meter menyusuri jalan. Terbuka sebagai halaman tersendiri."];
+    INFO.tg_stop2 = ["Online ojek stop. Ride back to ERDI Karma Kagyu Center, a few hundred metres down the road.", "Halte ojek online. Naik kembali ke ERDI Karma Kagyu Center, beberapa ratus meter menyusuri jalan."];
     INFO.tg_walk = ["Brick path on the lawn: a good place for slow walking meditation.", "Jalan batu bata di halaman: tempat yang baik untuk meditasi berjalan pelan."];
     INFO.tg_garden = ["The big lawn beside the pondokan, with trees and flower beds.", "Halaman luas di samping pondokan, dengan pepohonan dan bunga."];
     INFO.tg_desk = ["Registration and information desk, run by volunteers. Ask about programmes, schedules and registration.", "Meja pendaftaran dan informasi, dijaga relawan. Tanyakan program, jadwal dan pendaftaran."];
@@ -4991,7 +5013,14 @@ window.KK_UI = {
     ACT.tgexit = ["🚪", function () { return t("Go outside", "Keluar"); }, function () { E.goTergar(0, W.cur >= 8 ? "outLeft" : "outMain"); }];
     ACT.tgup = ["🪜", function () { return t("Go upstairs", "Naik tangga"); }, function () { if (W.cur === 6) E.goTergar(7, "s7"); else E.goTergar(9, "s9"); }];
     ACT.tgdown = ["🪜", function () { return t("Go downstairs", "Turun tangga"); }, function () { if (W.cur === 7) E.goTergar(6, "s6"); else E.goTergar(8, "s8"); }];
-    ACT.tgride = ["🛵", function () { return atTergar() ? t("Ojek online to ERDI", "Ojek online ke ERDI") : t("Ojek online to Tergar", "Ojek online ke Tergar"); }, function () { if (atTergar()) { toast(t("Ojek online: heading to ERDI Karma Kagyu Center…", "Ojek online: menuju ERDI Karma Kagyu Center…"), 2000); E.goTergar(0, "stopE"); } else { toast(t("Ojek online: heading to Tergar Meditation Center…", "Ojek online: menuju Tergar Meditation Center…"), 2000); E.goTergar(0, "stopT"); } }];
+    var TGMODE = window.KK_MODE === "tergar";
+    function ojekTrip() {
+      var toTergar = !TGMODE, url = toTergar ? window.KK_TERGAR_URL : window.KK_ERDI_URL, where = toTergar ? "Tergar Meditation Center" : "ERDI Karma Kagyu Center";
+      var w = openCard("<h3>🛵 " + t("Ojek online", "Ojek online") + "</h3><p class=\"kk-mean\">" + esc(t("Ride to " + where + "? It is a short trip down the road; the place opens as its own page.", "Naik ke " + where + "? Perjalanannya singkat menyusuri jalan; tempat itu terbuka sebagai halaman tersendiri.")) + '</p><button type="button" class="kk-go" data-go>' + t("Go now", "Berangkat") + '</button> <button type="button" class="kk-x">' + t("Stay here", "Tetap di sini") + "</button>");
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
+      w.querySelector("[data-go]").addEventListener("click", function () { closePanel(); toast(t("Ojek online: on the way to " + where + "…", "Ojek online: menuju " + where + "…"), 2200); sfx.whoosh && sfx.whoosh(); E.busy = true; var fd = document.createElement("div"); fd.style.cssText = "position:fixed;inset:0;background:#000;opacity:0;transition:opacity .9s;z-index:99999"; document.body.appendChild(fd); requestAnimationFrame(function () { fd.style.opacity = "1"; }); setTimeout(function () { window.location.href = url; }, 1100); });
+    }
+    ACT.tgride = ["🛵", function () { return TGMODE ? t("Ojek online to ERDI", "Ojek online ke ERDI") : t("Ojek online to Tergar", "Ojek online ke Tergar"); }, function () { ojekTrip(); }];
     ACT.tgdesk = ["ℹ️", function () { return t("Ask for information", "Minta informasi"); }, function () { deskCard(); }];
     ACT.tgprog = ["🪷", function () { return t("Meditation programmes", "Program meditasi"); }, function () { progCard(); }];
     ACT.tgslide = ["📽️", function () { return t("What is on the screen?", "Apa di layar?"); }, function () { var sl = W.tgSlides[W.tgSlideNow()]; toast(sl[0] + " · " + t(sl[1], sl[2]), 5200); }];
@@ -5386,6 +5415,7 @@ window.KK_UI = {
     /* ---------- the world (building, street) and its interface (HUD, prayers) ---------- */
     var W = KK3D._world({ applyLook: applyLook, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, makePerson: makePerson, SKINS: SKINS, setPose: setPose, setSit: setSit, animateWalker: animateWalker, blob: blob, label: label, R: R, hitTargets: hitTargets, envTex: envTex, mGoldB: mGoldB, mRobe: mRobe, pushOut: function (p, r, cols) { pushOut(p, r, cols); } });
     var E = KK3D._ui({ applyLook: applyLook, DEFAULT_LOOK: DEFAULT_LOOK, SKINS: SKINS, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, me: me, player: player, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, hemi: hemi, ambient: ambient, sunLight: sunLight, setPose: setPose, goals: goals, narrow: narrow, goNear: goNear, getYaw: function () { return userYaw; }, setSit: setSit, snapRig: function () { snapRig(); }, getYaw: function () { return userYaw; }, setSit: setSit, setYaw: setYaw, applyTod: function (t) { applyTod(t); }, setDayGoal: function (d) { state.todGoal = d ? 1 : 0; } }, W);
+    if (window.KK_MODE === "tergar" && W.tgSpawn) { me.x = W.tgSpawn.stopT[0]; me.z = W.tgSpawn.stopT[1]; me.rot = Math.PI; }
 
     function resize() {
       var w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); canvas.style.width = "100%"; canvas.style.height = "100%";
@@ -6159,7 +6189,7 @@ window.KK_UI = {
   function initView() {
     if (!want3D()) { hero.classList.add("no3d", "can3d"); renderShell(); return; }
     if (current !== "top") { hero.classList.add("no3d", "can3d"); suspended3D = true; renderShell(); return; }  // opened on a sub-page: start the 3D world when Home is opened
-    start3D();
+    var pr = start3D(); if (window.KK_MODE === "tergar") { try { document.title = "Tergar Meditation Center Jakarta"; } catch (e) {} pr.then(function (ok) { if (ok) setMode("temple"); }); }
   }
   window.addEventListener("scroll", function () { $("#nav").classList.toggle("solid", current !== "top" || window.scrollY > 60); }, { passive: true });
   var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { drawStars(); drawFlags(); }, 200); });
