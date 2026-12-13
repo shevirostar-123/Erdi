@@ -1228,7 +1228,7 @@ window.KK_UI = {
   KK3D._world = function (c) {
     var THREE = c.THREE, scene = c.scene, additive = c.additive, texWarm = c.texWarm, texSun = c.texSun, clamp = c.clamp;
     var HY = 300, FH = 4.8, IX = 8.5, IZ = 25, HX = IX, TZ = 12.5;
-    var W = { HY: HY, FH: FH, IX: IX, IZ: IZ, TZ: TZ, beds: [], gears: [], fireSeats: [], cur: 0, floors: [], cols: [[], [], [], [], [], []], npcs: [], flags: [], stations: [], lamps: [], statueNames: {}, tick: [] };
+    var W = { HY: HY, FH: FH, IX: IX, IZ: IZ, TZ: TZ, beds: [], gears: [], fireSeats: [], cur: 0, floors: [], cols: [[], [], [], [], [], [], [], [], [], []], npcs: [], flags: [], stations: [], lamps: [], statueNames: {}, tick: [] };
     var OUT = new THREE.Group(); scene.add(OUT); W.OUT = OUT;
 
     /* ---------- tiny helpers ---------- */
@@ -1506,7 +1506,7 @@ window.KK_UI = {
     function sub(f, dx, dz) { var s2 = new THREE.Group(); s2.position.set(dx, 0, dz); rooms[f].add(s2); OFF.x = dx; OFF.z = dz; return s2; }
     function bed(f, x, z, h) { var o = { floor: f, x: x + OFF.x, z: z + OFF.z, h: h, i: W.beds.length, lying: true }; W.beds.push(o); var m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.7, 2.8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); m.position.set(o.x, h, o.z); m.userData = { bed: o.i, floor: f }; rooms[f].add(m); c.hitTargets.push(m); return o; }
     function lightAt(g, x, y, z, i, d) { var l = new THREE.PointLight(0xffe0b0, i, d || 16, 1.5); l.position.set(x, y, z); g.add(l); return l; }
-    W.fronts = {}; W.ceils = {};
+    W.fronts = {}; W.ceils = {}; W.tgRooms = {};
     function doorWall(f, g, x, za, zb, zd, gap) {
       var a0 = zd - gap / 2, a1 = zd + gap / 2;
       function seg(z0, z1) { if (z1 - z0 < 0.05) return; bx(g, 0.12, 2.5, z1 - z0, x, 1.25, (z0 + z1) / 2, mWallW); rc(f, x - 0.1, x + 0.1, z0, z1); }
@@ -2620,14 +2620,20 @@ window.KK_UI = {
     lay(0, -2.4, 4.6, { wander: [-3.5, 3.5, 2.8, 5.6] }, 700, "f"); lay(0, 2.6, 9.5, { wander: [-3.5, 3.5, 9.4, 11] }, 701, "m"); lay(0, 1.0, 13.0, { wander: [-3.5, 3.5, 12.2, 15.2] }, 702, "f"); lay(0, -2.0, 14.0, { wander: [-3.5, 3.5, 12.2, 15.2] }, 703, "m"); lay(0, 2.8, 6.4, { wander: [-3.5, 3.5, 6.0, 8.2] }, 704, "f", { outfit: "dress" }); npc(0, -3.4, 8.4, { robe: 0x8a2b2b, hair: "bald", pose: "pray", rot: -Math.PI / 2 + 1.2 });
 
     /* =========================================================== switching & queries */
-    W.setFloor = function (n) { W.cur = n; OUT.visible = n === 0; for (var i = 1; i <= 5; i++) rooms[i].visible = i === n; };
+    W.setFloor = function (n) { W.cur = n; OUT.visible = n === 0; for (var i = 1; i <= 9; i++) if (rooms[i]) rooms[i].visible = i === n; };
     W.setFloor(0);
     W.blocked = function (x, z) {
-      if (W.cur === 0) { return z > FL + 14.5 || z < 0.7 || Math.abs(x) > 60 || (z < FL + 0.3 && Math.abs(x) > HX - 0.5) || (Math.abs(x) > HX + 0.5 && z < 5.5 && z > -28); }
+      if (W.cur === 0) {
+        if (x > 60) { var TXc = W.TX || 260, lx = x - TXc; if (Math.abs(lx) <= 50) return z < -25.2 || z > FL + 14.5 || (z < FL + 0.3 && Math.abs(lx) > 49.5); return x > TXc + 60 || z < FL + 0.3 || z > FL + 14.5; }
+        return z > FL + 14.5 || z < 0.7 || Math.abs(x) > 60 || (z < FL + 0.3 && Math.abs(x) > HX - 0.5) || (Math.abs(x) > HX + 0.5 && z < 5.5 && z > -28);
+      }
+      var tr = W.tgRooms[W.cur]; if (tr) return x < -(tr.ix - 0.4) || x > tr.ix - 0.4 || z > -0.6 || z < -(tr.iz - 0.6);
       return x < -(IX - 0.4) || x > IX - 0.4 || z > (W.cur === 5 ? -1.0 : -0.6) || z < -(IZ - 0.6);
     };
     W.camClamp = function (p) {
       if (W.cur === 0) { p.y = Math.max(p.y, 0.8); return; }
+      var tr = W.tgRooms[W.cur];
+      if (tr) { var fi = W.cur; p.x = clamp(p.x, -(tr.ix + 2.5), tr.ix + 2.5); p.z = clamp(p.z, -(tr.iz - 0.4), 9); p.y = clamp(p.y, HY + 0.8, HY + tr.H + 6); if (p.z > -0.4 && p.z < 0.4) p.z = p.z < 0 ? -0.4 : 0.4; var ins2 = p.z < 0 && Math.abs(p.x) < tr.ix - 0.2; (W.fronts[fi] || []).forEach(function (m) { m.visible = ins2; }); (W.ceils[fi] || []).forEach(function (m) { m.visible = p.y <= HY + tr.H - 0.3; }); return; }
       var open = W.cur === 5, f = W.cur;
       p.x = clamp(p.x, open ? -(IX + 4) : -(IX + 2.5), open ? IX + 4 : IX + 2.5); p.z = clamp(p.z, -(IZ - 0.4), open ? 12 : 9); p.y = clamp(p.y, HY + 0.8, HY + (open ? 16 : 11));
       if (!open && p.z > -0.4 && p.z < 0.4) p.z = p.z < 0 ? -0.4 : 0.4;
@@ -3473,6 +3479,285 @@ window.KK_UI = {
         if (W.cur !== 3) { primed = false; return; } if (!primed) { primed = true; cams.forEach(shootCam); cT = 0.35; return; } cT -= dt; if (cT > 0) return; cT = 0.35; shootCam(cams[cI % cams.length]); cI++;
       });
     })();
+    /* =========================================================== TERGAR MEDITATION CENTER JAKARTA (about 260 m east of ERDI along the road) */
+    (function () {
+      var TX = 260, SZ0 = -25.7, SZ1 = FL + 0.3; W.TX = TX;
+      var T = new THREE.Group(); T.position.set(TX, 0, 0); OUT.add(T); W.tgGroup = T;
+      var mW = M(0xf8f6f0, { r: 0.92 }), mW2 = M(0xe6e2d8, { r: 0.9 }), mFr = M(0x1a1c20, { r: 0.55, m: 0.2 }), mSl = M(0xcfcbc2, { r: 0.9 }), mTile = M(0x5a2c24, { r: 0.8 }), mBrick = M(0xa8553a, { r: 0.95 });
+      /* --- the road, pavement and a boundary wall continue east so the way from ERDI is real --- */
+      var road2 = new THREE.Mesh(new THREE.PlaneGeometry(240, 14), new THREE.MeshStandardMaterial({ map: texRoad, roughness: 1 })); road2.rotation.x = -Math.PI / 2; road2.position.set(240, 0, FL + 9.5); OUT.add(road2);
+      var lnM = new THREE.MeshBasicMaterial({ color: 0xe8e2c8 }); for (var li = 12; li <= 66; li++) pl(OUT, 2.2, 0.18, li * 5, 0.012, FL + 9.5, lnM).rotation.x = -Math.PI / 2;
+      var walk2 = new THREE.Mesh(new THREE.PlaneGeometry(240, 3), new THREE.MeshStandardMaterial({ map: texPave.clone(), roughness: 1 })); walk2.material.map.repeat.set(60, 1); walk2.material.map.needsUpdate = true; walk2.rotation.x = -Math.PI / 2; walk2.position.set(240, 0.025, FL + 1.7); OUT.add(walk2);
+      var mFnc = M(0xe9e0cf);
+      bx(OUT, TX - 50 - 60, 2.2, 0.3, (60 + TX - 50) / 2, 1.1, FL + 0.15, mFnc); bx(OUT, 24, 2.2, 0.3, TX + 62, 1.1, FL + 0.15, mFnc);
+      for (var nb = 0; nb < 9; nb++) { var nx = 72 + nb * 17, nh = 6 + (nb * 37 % 5), nw = 11 + (nb * 13 % 5); bx(OUT, nw, nh, 12, nx, nh / 2, 9 - (nb % 3) * 4, M([0xd9cfbd, 0xcdbfa6, 0xe0d4be][nb % 3])); bx(OUT, nw + 0.6, 0.4, 12.6, nx, nh + 0.2, 9 - (nb % 3) * 4, M(0x6a5a4a)); }
+      for (var sk2 = 0; sk2 < 46; sk2++) { var an2 = sk2 / 46 * Math.PI * 2 + 0.07, rad2 = 130 + (sk2 * 37 % 70), hh2 = 18 + (sk2 * 53 % 60); bx(OUT, 12 + sk2 * 7 % 14, hh2, 12 + sk2 * 11 % 12, TX + Math.cos(an2) * rad2, hh2 / 2, Math.sin(an2) * rad2 - 10, M(0x8f94a2 - ((sk2 * 3) % 5) * 0x050505, { r: 1, e: 0.12 })); }
+      /* distance signs along the road */
+      [[110, "Tergar Meditation Center → 150 m"], [200, "Tergar Meditation Center → 60 m"]].forEach(function (q) { var sg = new THREE.Group(); sg.position.set(q[0], 0, FL + 3.4); OUT.add(sg); cy(sg, 0.05, 0.05, 2.6, 0, 1.3, 0, M(0x2a2a2e), 8); var bt = board(q[1].replace(" → ", "\n→ "), 2.4, 0.9, "#1b6a44", "#ffffff", "bold 46px Arial"); pl(sg, 2.4, 0.9, 0, 2.5, 0.06, new THREE.MeshBasicMaterial({ map: bt })); pl(sg, 2.4, 0.9, 0, 2.5, -0.06, new THREE.MeshBasicMaterial({ map: bt }), Math.PI); });
+      /* --- site: lawn, forecourt, boundary --- */
+      OFF.x = TX; OFF.z = 0;
+      var texGrass = cvTex(256, 256, function (g, w, h) { g.fillStyle = "#4f8f46"; g.fillRect(0, 0, w, h); for (var i = 0; i < 1400; i++) { g.fillStyle = "rgba(" + (30 + Math.random() * 40) + "," + (110 + Math.random() * 60) + "," + (40 + Math.random() * 30) + ",.35)"; g.fillRect(Math.random() * w, Math.random() * h, 3, 5); } }, 24, 12);
+      var lawn = new THREE.Mesh(new THREE.PlaneGeometry(100, 50), new THREE.MeshStandardMaterial({ map: texGrass, roughness: 1 })); lawn.rotation.x = -Math.PI / 2; lawn.position.set(0, 0.006, (SZ0 + SZ1) / 2); T.add(lawn);
+      function pave(w, d, x, z, tex) { var m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: (tex || texPave).clone(), roughness: 0.95 })); m.material.map.repeat.set(w / 2, d / 2); m.material.map.needsUpdate = true; m.rotation.x = -Math.PI / 2; m.position.set(x, 0.02, z); T.add(m); return m; }
+      pave(30, 20.3, -15, 14.1); pave(18, 20.3, -39, 14.1);
+      var texBrickP = cvTex(256, 256, function (g, w, h) { g.fillStyle = "#8c5a44"; g.fillRect(0, 0, w, h); for (var i = 0; i < 8; i++) for (var j = 0; j < 16; j++) { var v = 140 + Math.random() * 40; g.fillStyle = "rgb(" + v + "," + (v - 54) + "," + (v - 72) + ")"; g.fillRect(i * 32 + (j % 2 ? 16 : 0) - 14 + 1, j * 16 + 1, 29, 13); } }, 4, 4);
+      pave(5, 28, 26, 9, texBrickP); pave(34, 5, 26, -9, texBrickP); pave(30, 3, 12, 22.4, texBrickP);
+      /* roundabout lawn with a tree in front of the main building */
+      var isl = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.8, 0.22, 28), M(0x4f8f46, { r: 1 })); isl.position.set(-15, 0.11, 14); T.add(isl); cy(T, 3.9, 3.9, 0.12, -15, 0.06, 14, M(0xcfc8b8), 28);
+      var tg1 = tree.clone(); tg1.position.set(-15, 0.2, 14); tg1.scale.setScalar(0.8); T.add(tg1); cc(0, -15, 14, 3.9);
+      /* boundary: low wall with black rail along the street (two gates), side and back walls */
+      function wallSeg(x0, x1, z0, z1, hh) { var w = Math.max(x1 - x0, 0.3), d = Math.max(z1 - z0, 0.3); bx(T, w, hh || 1.2, d, (x0 + x1) / 2, (hh || 1.2) / 2, (z0 + z1) / 2, mFnc); rc(0, x0, x1, z0, z1); }
+      wallSeg(-50, -19.5, 23.8, 24.3); wallSeg(-10.5, 25, 23.8, 24.3); wallSeg(31, 50, 23.8, 24.3);
+      wallSeg(-50.3, -49.7, SZ0, 24.3, 2.2); wallSeg(49.7, 50.3, SZ0, 24.3, 2.2); wallSeg(-50, 50, SZ0 - 0.3, SZ0 + 0.1, 2.2);
+      for (var rp = -50; rp <= 50; rp += 1.6) if (rp < -19.5 || (rp > -10.5 && rp < 25) || rp > 31) bx(T, 0.05, 0.6, 0.05, rp, 1.5, 24.05, mFr);
+      bx(T, 30.5, 0.06, 0.07, -34.75, 1.8, 24.05, mFr); bx(T, 35.5, 0.06, 0.07, 7.25, 1.8, 24.05, mFr); bx(T, 19, 0.06, 0.07, 40.5, 1.8, 24.05, mFr);
+      [-19.8, -10.2, 24.8, 31.2].forEach(function (x) { bx(T, 0.7, 2.4, 0.7, x, 1.2, 24.05, mW); bx(T, 0.9, 0.15, 0.9, x, 2.45, 24.05, mSl); sp(T, 0.2, x, 2.7, 24.05, new THREE.MeshBasicMaterial({ color: 0xffe2a0 })); cc(0, x, 24.05, 0.4); });
+      /* name board by the main gate */
+      var texTg = cvTex(1024, 256, function (q, w, h) {
+        q.fillStyle = "#fbfaf4"; q.fillRect(0, 0, w, h); q.strokeStyle = "#b8862a"; q.lineWidth = 10; q.strokeRect(6, 6, w - 12, h - 12);
+        q.save(); q.translate(130, 128); q.fillStyle = "#e0ac45"; q.beginPath(); q.arc(0, 0, 86, 0, 6.3); q.fill(); q.fillStyle = "#fbfaf4"; q.beginPath(); q.arc(0, 0, 70, 0, 6.3); q.fill();
+        q.fillStyle = "#e0ac45"; for (var a = 0; a < 8; a++) { q.save(); q.rotate(a * Math.PI / 4); q.beginPath(); q.ellipse(0, -40, 13, 26, 0, 0, 6.3); q.fill(); q.restore(); } q.beginPath(); q.arc(0, 0, 18, 0, 6.3); q.fill(); q.restore();
+        q.fillStyle = "#3a2a14"; q.textAlign = "left"; q.font = "bold 92px Georgia, serif"; q.fillText("Tergar", 250, 118); q.font = "600 50px Georgia, serif"; q.fillStyle = "#6a4a1c"; q.fillText("Meditation Center · Jakarta", 250, 188);
+      });
+      var snm = new THREE.MeshStandardMaterial({ map: texTg, roughness: 0.6, emissive: 0xffffff, emissiveMap: texTg, emissiveIntensity: 0.18 });
+      bx(T, 7.6, 2.1, 0.5, -24.2, 1.05, 22.2, mW2); pl(T, 7.0, 1.75, -24.2, 1.2, 22.46, snm); rc(0, -28, -20.4, 21.8, 22.7);
+      /* trees along the walls and in the garden */
+      [[-46, 20], [-46, -20], [-36, -22], [-26, -22], [-6, -22], [4, -22], [14, -22], [22, -22], [34, -22], [44, -22], [46, 20], [46, 8], [46, -8], [2, 20], [8, 6], [10, -14], [38, 14], [40, -16], [-28, 20]].forEach(function (q, i) { var tr = tree.clone(); tr.position.set(q[0], 0, q[1]); tr.scale.setScalar(0.8 + (i % 4) * 0.12); T.add(tr); cc(0, q[0], q[1], 0.6); });
+      /* garden lamps */
+      [[-15, 22.4], [-3, 18], [-3, 2], [12, 21], [40, 21], [26, 12], [26, -2]].forEach(function (q) { cy(T, 0.06, 0.08, 3.6, q[0], 1.8, q[1], M(0x2a2a2e), 8); sp(T, 0.22, q[0], 3.7, q[1], new THREE.MeshBasicMaterial({ color: 0xffe2a0 })); glow(T, 3.2, q[0], 3.7, q[1], 0.35); cc(0, q[0], q[1], 0.25); });
+      /* flower beds along the lawn path */
+      [[17, 15.5], [17, 11], [17, 6]].forEach(function (q, i) { bx(T, 2.2, 0.3, 3.4, q[0], 0.15, q[1], M(0x5a4030)); for (var k = 0; k < 9; k++) sp(T, 0.16, q[0] - 0.8 + (k % 3) * 0.8, 0.42, q[1] - 1.2 + Math.floor(k / 3) * 1.2, M([0xe8527a, 0xf4c040, 0xffffff, 0xb868e8][(i + k) % 4], { r: 0.8 }), 1, 0.8, 1); rc(0, q[0] - 1.1, q[0] + 1.1, q[1] - 1.7, q[1] + 1.7); });
+      W.tgBits = { T: T, mW: mW, mW2: mW2, mFr: mFr, mSl: mSl, mTile: mTile, mBrick: mBrick, texTg: texTg, snm: snm };
+      /* --- the two-storey main building (centre-left) and the Sangha / office building (far left) --- */
+      var mGl = mGlassOut;
+      function facadeWin(cx, y, z, w, h, ry) { pl(T, w, h, cx, y, z, mGl, ry); var f2 = ry ? 0 : 1; bx(T, w + 0.24, 0.12, 0.16, cx, y + h / 2 + 0.06, z, mFr); bx(T, w + 0.24, 0.12, 0.16, cx, y - h / 2 - 0.06, z, mFr); bx(T, 0.12, h, 0.16, cx - w / 2 - 0.06, y, z, mFr); bx(T, 0.12, h, 0.16, cx + w / 2 + 0.06, y, z, mFr); bx(T, 0.07, h, 0.12, cx, y, z, mFr); bx(T, w, 0.28, 0.3, cx, y - h / 2 - 0.2, z + 0.06, mSl); }
+      function sideWin(x, y, z, w, h, sd) { var g2 = new THREE.Group(); g2.position.set(x, y, z); g2.rotation.y = sd * Math.PI / 2; T.add(g2); pl(g2, w, h, 0, 0, 0, mGl); bx(g2, w + 0.24, 0.12, 0.16, 0, h / 2 + 0.06, 0, mFr); bx(g2, w + 0.24, 0.12, 0.16, 0, -h / 2 - 0.06, 0, mFr); bx(g2, 0.12, h, 0.16, -w / 2 - 0.06, 0, 0, mFr); bx(g2, 0.12, h, 0.16, w / 2 + 0.06, 0, 0, mFr); bx(g2, 0.07, h, 0.12, 0, 0, 0, mFr); }
+      // main building: x -26..-4, z -14..4, two storeys
+      var MH = 8.8, mcx = -15, mcz = -5;
+      bx(T, 22, MH, 18, mcx, MH / 2, mcz, mW); bx(T, 22.5, 0.4, 18.5, mcx, 4.5, mcz, mSl); bx(T, 22.6, 0.55, 18.6, mcx, MH + 0.1, mcz, mW); bx(T, 22.9, 0.18, 18.9, mcx, MH + 0.45, mcz, mSl);
+      rc(0, -26, -4, -14, 4.15);
+      // front, ground: glass curtain wall (left) and the entrance porch (right of centre)
+      pl(T, 14.6, 3.6, -18.7, 2.3, 4.04, mGl); for (var mx2 = -26; mx2 <= -11.4; mx2 += 1.46) bx(T, 0.08, 3.7, 0.12, mx2, 2.3, 4.08, mFr); bx(T, 14.8, 0.1, 0.12, -18.7, 4.15, 4.08, mFr); bx(T, 14.8, 0.1, 0.12, -18.7, 0.45, 4.08, mFr); bx(T, 14.8, 0.1, 0.12, -18.7, 2.3, 4.08, mFr);
+      pl(T, 3.0, 3.1, -8, 1.65, 4.05, new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.88 })); W.tgDoorGlow = null;
+      bx(T, 0.1, 3.2, 0.14, -8, 1.7, 4.1, mFr); bx(T, 3.4, 0.14, 0.14, -8, 3.3, 4.1, mFr);
+      bx(T, 6.0, 0.34, 4.2, -8, 3.9, 6.1, mSl); bx(T, 6.0, 0.9, 0.3, -8, 4.5, 8.1, mW); [-10.7, -5.3].forEach(function (x) { cy(T, 0.2, 0.2, 3.8, x, 1.9, 7.8, mW, 14); cc(0, x, 7.8, 0.3); });
+      pl(T, 2.4, 2.4, -8, 6.6, 4.07, new THREE.MeshBasicMaterial({ map: cvTex(256, 256, function (q, w, h) { q.clearRect(0, 0, w, h); q.save(); q.translate(128, 128); q.fillStyle = "#e0ac45"; q.beginPath(); q.arc(0, 0, 118, 0, 6.3); q.fill(); q.fillStyle = "#fbfaf4"; q.beginPath(); q.arc(0, 0, 96, 0, 6.3); q.fill(); q.fillStyle = "#e0ac45"; for (var a = 0; a < 8; a++) { q.save(); q.rotate(a * Math.PI / 4); q.beginPath(); q.ellipse(0, -55, 18, 36, 0, 0, 6.3); q.fill(); q.restore(); } q.beginPath(); q.arc(0, 0, 26, 0, 6.3); q.fill(); q.restore(); }), transparent: true }));
+      bx(T, 7.4, 0.9, 0.12, -19.5, 4.9, 4.1, mFr); pl(T, 7.0, 0.7, -19.5, 4.9, 4.17, new THREE.MeshBasicMaterial({ map: board("TERGAR MEDITATION CENTER", 7, 0.7, "#1a1c20", "#f0d080", "bold 34px Georgia, serif") }));
+      // front, first floor: a row of windows
+      [-24.2, -21.4, -18.6, -15.8, -13.0, -10.2, -5.6].forEach(function (x) { facadeWin(x, 6.7, 4.05, 2.0, 1.9, 0); });
+      // sides and back
+      [0, -4, -8, -12].forEach(function (z) { sideWin(-4.02, 2.4, z, 1.8, 1.8, 1); sideWin(-4.02, 6.7, z, 1.8, 1.8, 1); sideWin(-25.98, 2.4, z, 1.8, 1.8, -1); sideWin(-25.98, 6.7, z, 1.8, 1.8, -1); });
+      bx(T, 3.2, 2.4, 3.2, -21, MH + 1.7, -9, mW); bx(T, 3.4, 0.2, 3.4, -21, MH + 2.95, -9, mSl); cy(T, 0.7, 0.7, 1.4, -8, MH + 1.2, -9, M(0x777b80, { r: 0.5, m: 0.4 }), 14);
+      st(0, "tg_door", -8, 8.4, 1.8, -8, 4.1); hit(T, 0, "tg_door", 3.2, 3.2, 1.2, -8, 1.65, 4.7);
+      // Sangha dining, rest rooms and office: x -48..-32, z -8..8, two storeys
+      var LH = 8.8, lcx = -40, lcz = 0;
+      bx(T, 16, LH, 16, lcx, LH / 2, lcz, mW2); bx(T, 16.5, 0.4, 16.5, lcx, 4.5, lcz, mSl); bx(T, 16.6, 0.55, 16.6, lcx, LH + 0.1, lcz, mW2); bx(T, 16.9, 0.18, 16.9, lcx, LH + 0.45, lcz, mSl);
+      rc(0, -48, -32, -8, 8.15);
+      [-45, -35].forEach(function (x) { facadeWin(x, 2.4, 8.05, 2.6, 2.0, 0); }); [-45.6, -42.6, -37.4, -34.4].forEach(function (x) { facadeWin(x, 6.7, 8.05, 2.0, 1.9, 0); });
+      pl(T, 2.2, 3.0, -40, 1.6, 8.05, new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.88 })); bx(T, 2.4, 0.14, 0.14, -40, 3.2, 8.1, mFr); bx(T, 0.1, 3.2, 0.14, -40, 1.6, 8.1, mFr);
+      bx(T, 4.4, 0.3, 2.6, -40, 3.7, 9.3, mSl); [-41.9, -38.1].forEach(function (x) { cy(T, 0.15, 0.15, 3.6, x, 1.8, 10.4, mW, 12); cc(0, x, 10.4, 0.25); });
+      pl(T, 4.2, 0.6, -40, 4.45, 8.1, new THREE.MeshBasicMaterial({ map: board("RUANG MAKAN · ISTIRAHAT SANGHA · KANTOR", 4.2, 0.6, "#2a2a30", "#f4e0a0", "bold 38px Arial") }));
+      [0, -4, 4].forEach(function (z) { sideWin(-31.98, 2.4, z, 1.8, 1.8, 1); sideWin(-31.98, 6.7, z, 1.8, 1.8, 1); sideWin(-48.02, 2.4, z, 1.8, 1.8, -1); sideWin(-48.02, 6.7, z, 1.8, 1.8, -1); });
+      st(0, "tg_door2", -40, 11.6, 1.8, -40, 8.1); hit(T, 0, "tg_door2", 2.6, 3.2, 1.2, -40, 1.6, 8.6);
+      // covered walkway between the two buildings
+      bx(T, 6.4, 0.2, 2.2, -29, 3.4, 1.2, mSl); [-31.6, -26.4].forEach(function (x) { cy(T, 0.1, 0.1, 3.4, x, 1.7, 2.2, mW, 8); cy(T, 0.1, 0.1, 3.4, x, 1.7, 0.2, mW, 8); });
+      // pondokan (open wooden pavilion) in the big lawn on the right
+      var pcx = 26, pcz = -9, mWd = M(0x7a4a2a, { r: 0.8 }), mWdL = M(0xa8743f, { r: 0.8 }), mThat = M(0x5a2c24, { r: 0.9, side: THREE.DoubleSide });
+      bx(T, 15, 0.2, 10, pcx, 0.1, pcz, mWdL); bx(T, 15.4, 0.1, 10.4, pcx, 0.05, pcz, mWd);
+      [-6.6, 0, 6.6].forEach(function (dx) { [-4.4, 4.4].forEach(function (dz) { cy(T, 0.17, 0.2, 3.6, pcx + dx, 2.0, pcz + dz, mWd, 10); cc(0, pcx + dx, pcz + dz, 0.3); }); });
+      bx(T, 14.4, 0.28, 0.3, pcx, 3.7, pcz - 4.4, mWd); bx(T, 14.4, 0.28, 0.3, pcx, 3.7, pcz + 4.4, mWd); [-6.6, 0, 6.6].forEach(function (dx) { bx(T, 0.3, 0.28, 9.0, pcx + dx, 3.7, pcz, mWd); });
+      var pr1 = cone(T, 0.7071, 2.6, pcx, 5.1, pcz, mThat, 4); pr1.rotation.y = Math.PI / 4; pr1.scale.set(11.2, 1, 7.6);
+      bx(T, 6.6, 0.9, 4.4, pcx, 5.9, pcz, mWd); var pr2 = cone(T, 0.7071, 1.9, pcx, 7.3, pcz, mThat, 4); pr2.rotation.y = Math.PI / 4; pr2.scale.set(5.4, 1, 3.5); sp(T, 0.22, pcx, 8.35, pcz, mGoldI);
+      bx(T, 14.8, 0.9, 0.12, pcx, 0.65, pcz - 4.9, mWd); rc(0, pcx - 7.4, pcx + 7.4, pcz - 5.05, pcz - 4.85);
+      [-5.4, 5.4].forEach(function (dx) { cy(T, 0.03, 0.03, 0.9, pcx + dx, 3.0, pcz + 0.4, M(0x333333), 4); sp(T, 0.28, pcx + dx, 2.5, pcz + 0.4, M(0xd02a2a, { e: 0.5, ec: 0xff6a3a }), 1, 1.3, 1); });
+      st(0, "tg_pav", pcx, pcz + 1.0, 5.5, pcx, pcz - 4.0); hit(T, 0, "tg_pav", 14, 2.5, 9, pcx, 1.2, pcz);
+      // bus stop shelter in front of the gate (ojek / taxi online)
+      function shelter(wx, wz, id) { var sh = new THREE.Group(); sh.position.set(wx, 0, wz); OUT.add(sh); bx(sh, 3.2, 0.12, 1.4, 0, 2.6, 0, M(0x1b6a44)); [-1.5, 1.5].forEach(function (x) { cy(sh, 0.05, 0.05, 2.6, x, 1.3, -0.5, M(0x555a60), 8); }); pl(sh, 3.0, 2.2, 0, 1.4, -0.58, M(0xaed4ee, { e: 0.2, ec: 0xaed4ee })); bx(sh, 2.4, 0.08, 0.4, 0, 0.5, -0.2, mWdL); pl(sh, 1.6, 0.6, 0, 2.2, 0.0, new THREE.MeshBasicMaterial({ map: board("OJEK ONLINE\nTergar · ERDI", 1.6, 0.6, "#1b6a44", "#fff", "bold 52px Arial") })).rotation.y = Math.PI; hit(sh, 0, id, 3.4, 2.8, 1.6, 0, 1.4, 0); }
+      shelter(12.0, FL + 2.0, "tg_stop"); OFF.x = 0; st(0, "tg_stop", 12.0, FL + 3.6, 2.0, 12.0, FL + 2.0); OFF.x = TX;
+      shelter(TX - 12, FL + 2.0, "tg_stop2"); st(0, "tg_stop2", -12, FL + 3.6, 2.0, -12, FL + 2.0);
+      // stations out in the garden
+      st(0, "tg_sign", -24.2, 20.6, 2.4, -24.2, 22.4); hit(T, 0, "tg_sign", 7.4, 2.6, 0.8, -24.2, 1.3, 22.5);
+      st(0, "tg_walk", 14, 14, 3.0, 14, 14); st(0, "tg_garden", 40, 4, 3.0, 40, 4);
+      // parked cars and motorbikes on the Tergar forecourt
+      var RC2 = Math.PI / 2;
+      [[-31, 18, 0.1, 0x2a2e3a, "Dark grey sedan", "Sedan abu tua", { len: 4.4 }], [-35, 14, -0.1, 0xf0f0ee, "White MPV", "Mobil keluarga putih", { len: 4.6, van: true }], [-6, 20, -RC2, 0x7a1f3a, "Maroon hatchback", "Hatchback marun", { len: 3.4, hatch: true }], [-26, 18.4, RC2, 0x1f5a3a, "Green SUV", "SUV hijau", { len: 4.4, suv: true }]].forEach(function (q) { W.vehAdd("car", q[3], TX + q[0], q[1], q[2] + (Math.abs(q[2]) > 1 ? 0 : 0), q[4], q[5], q[6]); });
+      [[-3.6, 22.4, 0.2, 0xc83030], [-3.0, 21.4, 0.0, 0x2a5aa8], [-43, 14.4, 0.3, 0x222a38], [-45, 15.6, 0.1, 0xe0a020]].forEach(function (q, i) { W.vehAdd(i % 2 ? "scooter" : "moto", q[3], TX + q[0], q[1], q[2], i % 2 ? "Scooter" : "Motorbike", i % 2 ? "Skuter" : "Sepeda motor"); });
+      OFF.x = 0; OFF.z = 0;
+      /* =================== interiors: floor 6 main ground, 7 main upper, 8 Sangha ground (dining + office), 9 Sangha upper (rest) =================== */
+      noOff();
+      var texPl = cvTex(256, 256, function (q, w, h) { q.fillStyle = "#6a4228"; q.fillRect(0, 0, w, h); for (var i = 0; i < 8; i++) { var v = 90 + (i * 17) % 30; q.fillStyle = "rgb(" + (v + 46) + "," + (v + 12) + "," + (v - 18) + ")"; q.fillRect(0, i * 32 + 1, w, 29); } }, 6, 6);
+      var mWL = M(0xf4efe4, { r: 0.9 }), mRedC = M(0x8a1f2d, { r: 0.9 }), mYelC = M(0xe0a020, { r: 0.9 }), mDesk = M(0xb98a52, { r: 0.7 }), mMetal = M(0x777b80, { r: 0.4, m: 0.5 });
+      function tgRoom(f, ix, iz, H, ftex, ground) {
+        noOff(); var g = new THREE.Group(); g.position.set(0, HY, 0); g.visible = false; scene.add(g); rooms[f] = g; W.tgRooms[f] = { ix: ix, iz: iz, H: H };
+        var tx = ftex.clone(); tx.repeat.set(ix, iz / 2); tx.needsUpdate = true;
+        var fl = new THREE.Mesh(new THREE.PlaneGeometry(2 * ix + 0.4, iz + 0.4), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.85 })); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0.01, -iz / 2); g.add(fl);
+        bx(g, 0.3, H, iz + 0.6, -(ix + 0.15), H / 2, -iz / 2, mWall); bx(g, 0.3, H, iz + 0.6, ix + 0.15, H / 2, -iz / 2, mWall); bx(g, 2 * ix + 0.6, H, 0.3, 0, H / 2, -(iz + 0.15), mWall);
+        bx(g, 0.34, 0.2, iz + 0.4, -(ix - 0.03), 0.1, -iz / 2, mWoodD); bx(g, 0.34, 0.2, iz + 0.4, ix - 0.03, 0.1, -iz / 2, mWoodD); bx(g, 2 * ix + 0.4, 0.2, 0.34, 0, 0.1, -(iz - 0.03), mWoodD);
+        var nF = g.children.length, wx = ix > 9 ? [-8.4, -4.6, 4.6, 8.4] : [-5.6, 5.6];
+        if (ground) { var fw = ix + 0.3 - 1.3; bx(g, fw, H, 0.3, -(1.3 + fw / 2), H / 2, 0.15, mWall); bx(g, fw, H, 0.3, 1.3 + fw / 2, H / 2, 0.15, mWall); bx(g, 2.6, H - 3.0, 0.3, 0, 3.0 + (H - 3.0) / 2, 0.15, mWall); bx(g, 0.18, 3.0, 0.4, -1.3, 1.5, 0.15, mGoldI); bx(g, 0.18, 3.0, 0.4, 1.3, 1.5, 0.15, mGoldI); bx(g, 2.8, 0.18, 0.4, 0, 3.0, 0.15, mGoldI); wx.forEach(function (x) { winIn(g, 1.8, 1.7, x, 2.4, -0.02, Math.PI); }); }
+        else { bx(g, 2 * ix + 0.6, H, 0.3, 0, H / 2, 0.15, mWall); wx.forEach(function (x) { winIn(g, 1.8, 1.7, x, 2.4, -0.02, Math.PI); }); }
+        W.fronts[f] = g.children.slice(nF); var nC = g.children.length;
+        bx(g, 2 * ix + 0.6, 0.25, iz + 0.6, 0, H + 0.1, -iz / 2, mWallW); [-5, -11.5].forEach(function (z) { bx(g, 0.5, 0.06, 2.4, -3.7, H - 0.01, z, new THREE.MeshBasicMaterial({ color: 0xfff1d0 })); bx(g, 0.5, 0.06, 2.4, 3.7, H - 0.01, z, new THREE.MeshBasicMaterial({ color: 0xfff1d0 })); });
+        W.ceils[f] = g.children.slice(nC);
+        [-6.5, -12.5].forEach(function (z) { winIn(g, 1.6, 1.5, -(ix - 0.02), 2.5, z, Math.PI / 2); winIn(g, 1.6, 1.5, ix - 0.02, 2.5, z, -Math.PI / 2); });
+        [-4, -iz * 0.5, -iz + 4].forEach(function (z) { lightAt(g, -ix * 0.4, H - 0.6, z, 20, 15); lightAt(g, ix * 0.4, H - 0.6, z, 20, 15); });
+        rc(f, -(ix + 1), -(ix - 0.1), -iz - 1, 1); rc(f, ix - 0.1, ix + 1, -iz - 1, 1); rc(f, -(ix + 1), ix + 1, -iz - 1, -(iz - 0.1)); rc(f, -(ix + 1), ix + 1, 0.1, 1.2);
+        return g;
+      }
+      /* wall along x at depth z (with door gaps) and along z at x */
+      function wallX(g, f, z, x0, x1, gaps, h) { var cur = x0, hh = h || 3.2; (gaps || []).concat([{ x: x1 + 99, w: 0 }]).forEach(function (q) { var a = Math.min(q.x - q.w / 2, x1); if (a - cur > 0.05) { bx(g, a - cur, hh, 0.2, (cur + a) / 2, hh / 2, z, mWallW); rc(f, cur, a, z - 0.12, z + 0.12); } if (q.w) { bx(g, q.w + 0.2, hh - 2.4, 0.2, q.x, 2.4 + (hh - 2.4) / 2, z, mWallW); cur = q.x + q.w / 2; } }); }
+      function wallZ(g, f, x, z0, z1, gaps, h) { var cur = z0, hh = h || 3.2; (gaps || []).concat([{ z: z1 + 99, w: 0 }]).forEach(function (q) { var a = Math.min(q.z - q.w / 2, z1); if (a - cur > 0.05) { bx(g, 0.2, hh, a - cur, x, hh / 2, (cur + a) / 2, mWallW); rc(f, x - 0.12, x + 0.12, cur, a); } if (q.w) { bx(g, 0.2, hh - 2.4, q.w + 0.2, x, 2.4 + (hh - 2.4) / 2, q.z, mWallW); cur = q.z + q.w / 2; } }); }
+      function cush(g, f, x, z, col, rot, sit) { cy(g, 0.3, 0.34, 0.17, x, 0.1, z, M(col, { r: 0.9 }), 16); bx(g, 0.86, 0.03, 0.86, x, 0.03, z, mRedC); if (sit) seat(f, x, 0.17, z, rot); }
+      function chair(g, f, x, z, rot, sit) { var m = M(0x4a5a78, { r: 0.8 }); bx(g, 0.5, 0.07, 0.5, x, 0.45, z, m); var fx = Math.sin(rot), fz = Math.cos(rot); bx(g, 0.5, 0.5, 0.06, x - fx * 0.24, 0.75, z - fz * 0.24, m).rotation.y = rot; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { bx(g, 0.05, 0.42, 0.05, x + q[0] * 0.21, 0.21, z + q[1] * 0.21, mMetal); }); cc(f, x, z, 0.3); if (sit) seat(f, x, 0.45, z, rot); }
+      function desk(g, f, x, z, w, d, col) { bx(g, w, 0.07, d, x, 0.76, z, col || mDesk); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { bx(g, 0.07, 0.72, 0.07, x + q[0] * (w / 2 - 0.08), 0.36, z + q[1] * (d / 2 - 0.08), mMetal); }); rc(f, x - w / 2, x + w / 2, z - d / 2, z + d / 2); }
+      var bkC = [0xb8332f, 0x2a5aa8, 0xe0a020, 0x2f7a4a, 0x6b3f86, 0xf4efe4, 0xd9728a, 0x1f3a6a, 0xc7782a];
+      function shelf(g, f, x, z, w, rows, ry, bookMode) { var sg = new THREE.Group(); sg.position.set(x, 0, z); sg.rotation.y = ry || 0; g.add(sg); var h = 0.4 + rows * 0.42; bx(sg, w, h, 0.05, 0, h / 2, -0.17, mWoodD); bx(sg, 0.05, h, 0.38, -w / 2, h / 2, 0, mWoodD); bx(sg, 0.05, h, 0.38, w / 2, h / 2, 0, mWoodD); for (var r = 0; r <= rows; r++) { bx(sg, w, 0.04, 0.38, 0, 0.1 + r * 0.42, 0, mWoodD); if (r < rows) for (var k = 0; k < Math.floor(w / 0.1); k++) bx(sg, 0.07, 0.28 + (k * 7 % 3) * 0.03, 0.26, -w / 2 + 0.12 + k * 0.1, 0.1 + r * 0.42 + 0.17, 0, M(bkC[(k * 3 + r * 5 + (bookMode || 0)) % bkC.length], { r: 0.8 })); } var ca = Math.abs(Math.cos(ry || 0)) > 0.5; rc(f, x - (ca ? w / 2 : 0.2), x + (ca ? w / 2 : 0.2), z - (ca ? 0.2 : w / 2), z + (ca ? 0.2 : w / 2)); return sg; }
+      function bowlRing(g, x, y, z, col) { var r = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.012, 6, 32), new THREE.MeshBasicMaterial({ color: col || 0xffe2a0, transparent: true, opacity: 0 })); r.position.set(x, y, z); r.rotation.x = Math.PI / 2; g.add(r); return r; }
+      function doorWindowGlow(g, f, ix) { pl(g, 2.6, 3.0, 0, 1.5, -0.18, new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.55 })).rotation.y = Math.PI; hit(g, f, "tg_exit", 2.8, 3.1, 0.8, 0, 1.5, -0.3); st(f, "tg_exit", 0, -1.9, 1.8, 0, 0.1); }
+      function stairsBlock(g, f, x, z0, z1, up, sd) { var n = 14, y0 = 0; for (var i = 0; i < n; i++) { var zz = z0 + (z1 - z0) * (i + 0.5) / n, hh = 0.25 * (i + 1); bx(g, 1.5, hh, Math.abs(z1 - z0) / n, x, hh / 2, zz, mWL); } rc(f, x - 0.8, x + 0.8, Math.min(z0, z1), Math.max(z0, z1)); bx(g, 0.08, 1.0, Math.abs(z1 - z0), x - 0.8, 0.8, (z0 + z1) / 2, mWoodD); st(f, up ? "tg_up" : "tg_down", x + (sd == null ? -2.0 : sd), z0 + (z1 > z0 ? -1.0 : 1.0), 1.8, x, z0); hit(g, f, up ? "tg_up" : "tg_down", 1.8, 3.0, Math.abs(z1 - z0), x, 1.5, (z0 + z1) / 2); }
+      function setTable(g, x, z, k) { setting(g, x, 0.82, z, k, 0); }
+
+      /* ---------------- floor 6: main building, ground floor ---------------- */
+      var g6 = tgRoom(6, 11, 18, 4.4, texTile, true); doorWindowGlow(g6, 6, 11);
+      // lobby (z 0..-5): reception, shoe rack, tea corner, programme board, stairs
+      wallX(g6, 6, -5.2, -11, 11, [{ x: -5.5, w: 2.6 }, { x: 5.5, w: 2.6 }], 4.4);
+      bx(g6, 3.8, 1.05, 0.8, -8.2, 0.52, -2.2, M(0x6a4a2a)); bx(g6, 4.0, 0.06, 1.0, -8.2, 1.07, -2.2, mWoodL); bx(g6, 0.8, 1.05, 2.0, -10.0, 0.52, -3.2, M(0x6a4a2a)); rc(6, -10.4, -6.2, -3.9, -1.7);
+      bx(g6, 0.45, 0.03, 0.32, -7.4, 1.12, -2.1, M(0x2a2a30)); bx(g6, 0.45, 0.3, 0.02, -7.4, 1.27, -2.3, M(0x2a2a30, { e: 0.6, ec: 0x6a9aff })); cy(g6, 0.07, 0.08, 0.04, -9.0, 1.12, -2.1, mGoldI, 10);
+      pl(g6, 3.2, 0.7, -8.2, 2.8, -4.95, new THREE.MeshBasicMaterial({ map: board("PENDAFTARAN · INFORMASI", 3.2, 0.7, "#fbfaf4", "#3a2a14", "bold 44px Georgia, serif") }));
+      st(6, "tg_desk", -8.2, -0.9, 2.2, -8.2, -2.2); hit(g6, 6, "tg_desk", 4.2, 1.3, 1.4, -8.2, 0.7, -2.2);
+      // shoe rack
+      bx(g6, 3.2, 0.06, 0.5, 5.6, 0.5, -0.7, rw0()); bx(g6, 3.2, 0.06, 0.5, 5.6, 0.95, -0.7, rw0()); bx(g6, 3.2, 0.06, 0.5, 5.6, 0.1, -0.7, rw0()); for (var si = 0; si < 10; si++) { var shc = [0x3a2018, 0x1f3a6a, 0xb02a36, 0xe8e0d0, 0x2f6a3a][si % 5]; bx(g6, 0.26, 0.1, 0.3, 4.2 + si * 0.28, 0.56 + (si % 3) * 0.45 - 0.45, -0.7, M(shc, { r: 0.7 })); } rc(6, 3.8, 7.4, -1.0, -0.4);
+      function rw0() { return M(0x7a4a2a, { r: 0.8 }); }
+      // tea corner
+      desk(g6, 6, 8.4, -3.8, 2.4, 0.8, M(0xf4efe4)); teapot(g6, 7.6, 0.8, -3.8, 0xc9a06a, 1.0); [0, 1, 2].forEach(function (k) { cy(g6, 0.05, 0.04, 0.09, 8.2 + k * 0.28, 0.84, -3.7, FM(0xf8f4ea), 10); }); steam(g6, 7.6, 1.1, -3.8, 0.6); st(6, "tg_tea", 7.0, -2.8, 1.6, 8.4, -3.8); hit(g6, 6, "tg_tea", 2.6, 1.4, 1.2, 8.4, 1.0, -3.8);
+      // programme board between the two doors (z=-5.2) facing the lobby
+      var texProg = cvTex(1024, 512, function (q, w, h) { q.fillStyle = "#fbf3dc"; q.fillRect(0, 0, w, h); q.strokeStyle = "#b8862a"; q.lineWidth = 8; q.strokeRect(5, 5, w - 10, h - 10); q.fillStyle = "#3a2a14"; q.textAlign = "center"; q.font = "bold 46px Georgia, serif"; q.fillText("Program Meditasi Tergar", w / 2, 62); q.textAlign = "left"; q.font = "600 33px Georgia, serif"; [["JOL 1", "Menenangkan Pikiran", "#2a5aa8"], ["JOL 2", "Membuka Hati", "#c43c4a"], ["JOL 3", "Membangkitkan Kebijaksanaan", "#c88a10"], ["POL 1", "Pikiran Menciptakan Realitas", "#2f8a5a"], ["POL 2", "Pikiran dan Kekosongan", "#6b3f86"], ["POL 3", "Hakikat Pikiran & Guru Yoga", "#b8762d"], ["Guru Yoga", "Path of Mahamudra", "#8a1f2d"]].forEach(function (r, i) { var yy = 120 + i * 52; q.fillStyle = r[2]; q.fillRect(50, yy - 34, 170, 42); q.fillStyle = "#fff"; q.fillText(r[0], 62, yy); q.fillStyle = "#3a2a14"; q.fillText(r[1], 250, yy); }); });
+      pl(g6, 6.0, 2.9, 0, 2.3, -5.06, new THREE.MeshStandardMaterial({ map: texProg, roughness: 0.7, emissive: 0xffffff, emissiveMap: texProg, emissiveIntensity: 0.25 })); bx(g6, 6.2, 3.1, 0.06, 0, 2.3, -5.12, mWoodD);
+      st(6, "tg_board", 0, -3.6, 2.6, 0, -5.1); hit(g6, 6, "tg_board", 6.2, 3.1, 0.5, 0, 2.3, -5.0);
+      stairsBlock(g6, 6, 9.6, -2.0, -4.9, true);
+      // meditation hall (x -11..0.4, z -5.2..-18)
+      wallZ(g6, 6, 0.5, -18, -5.2, [{ z: -11.5, w: 1.8 }], 4.4);
+      var hl = new THREE.Mesh(new THREE.PlaneGeometry(10.6, 12.6), new THREE.MeshStandardMaterial({ map: texPl.clone(), roughness: 0.8 })); hl.material.map.repeat.set(5, 6); hl.material.map.needsUpdate = true; hl.rotation.x = -Math.PI / 2; hl.position.set(-5.3, 0.02, -11.6); g6.add(hl);
+      var rowsZ = [-7.6, -9.1, -10.6, -12.1], colsX = [-9.4, -7.9, -6.4, -4.1, -2.6, -1.1], hallSeats = [];
+      rowsZ.forEach(function (z, ri) { colsX.forEach(function (x, ci) { cush(g6, 6, x, z, (ri + ci) % 3 === 0 ? mYelC.color.getHex() : 0x7a1f2a, Math.PI, true); hallSeats.push([x, z]); }); });
+      bx(g6, 5.2, 0.4, 2.0, -5.25, 0.2, -16.9, M(0x6a3a22)); bx(g6, 5.4, 0.06, 2.2, -5.25, 0.43, -16.9, mRedC);
+      var bud = bigBuddha(g6, -5.25, 0.46, -17.2, 2.2, null, 0); lotusBase(g6, -5.25, 0.44, -17.0, 0.95, 0.12);
+      for (var ob = -3; ob <= 3; ob++) { cy(g6, 0.07, 0.06, 0.07, -5.25 + ob * 0.42, 0.78, -16.0, mGoldI, 12); if (ob === 0) continue; }
+      [-3.6, -6.9].forEach(function (x) { var cd = candle(g6, x, 0.46, -16.2, 1, 1.4); candlesDecor.push(cd); });
+      [-3.4, -7.1].forEach(function (x) { cy(g6, 0.09, 0.07, 0.34, x, 0.63, -17.7, mGoldI, 10); for (var fl2 = 0; fl2 < 6; fl2++) sp(g6, 0.1, x + Math.cos(fl2) * 0.09, 0.9 + (fl2 % 2) * 0.1, -17.7 + Math.sin(fl2) * 0.09, FM([0xe8527a, 0xf4f1ea, 0xf4c040][fl2 % 3], { r: 0.8 })); });
+      cush(g6, 6, -5.25, -14.5, 0xe0a020, 0, true); bx(g6, 1.0, 0.45, 0.6, -5.25, 0.24, -13.55, M(0x7a4a2a)); bx(g6, 1.1, 0.04, 0.7, -5.25, 0.47, -13.55, mWL); rc(6, -5.8, -4.7, -13.9, -13.2);
+      cy(g6, 0.17, 0.12, 0.1, -3.5, 0.55, -14.4, mGoldI, 16); bx(g6, 0.5, 0.5, 0.5, -3.5, 0.25, -14.4, M(0x6a3a22)); var ring6 = bowlRing(g6, -3.5, 0.62, -14.4, 0xffe2a0); rc(6, -3.8, -3.2, -14.7, -14.1);
+      W.tgBellRing = ring6; thangka(6, "chenrezig", -10.84, 2.5, -8.5, Math.PI / 2, 1.9, 2.6); thangka(6, "whitetara", -10.84, 2.5, -13.5, Math.PI / 2, 1.9, 2.6); thangka(6, "greentara", -0.2, 2.5, -8, -Math.PI / 2, 1.9, 2.6);
+      st(6, "tg_altar", -5.25, -15.6, 2.0, -5.25, -17.2); hit(g6, 6, "tg_altar", 4.8, 3.0, 1.6, -5.25, 1.8, -17.0);
+      st(6, "tg_hall", -5.25, -9.5, 5.0, -5.25, -14); rc(6, -6.5, -4.0, -17.6, -16.0);
+      // classroom (x 0.6..11, z -5.2..-18): the slides of the programmes are shown on the screen
+      var cDesksX = [3.0, 6.2, 9.1], cDesksZ = [-9.0, -11.6, -14.2], clsSeats = [];
+      cDesksZ.forEach(function (z) { cDesksX.forEach(function (x) { desk(g6, 6, x, z, 2.0, 0.7); [-0.5, 0.5].forEach(function (dx) { chair(g6, 6, x + dx, z + 0.8, Math.PI, true); clsSeats.push([x + dx, z + 0.8]); }); bx(g6, 0.4, 0.02, 0.3, x - 0.4, 0.8, z, M(0x2a2a30)); }); });
+      bx(g6, 6.6, 3.8, 0.12, 5.8, 2.4, -17.8, mFr); var slideCv = document.createElement("canvas"); slideCv.width = 1024; slideCv.height = 576; var slideTx = new THREE.CanvasTexture(slideCv); slideTx.colorSpace = THREE.SRGBColorSpace; var screen = pl(g6, 6.2, 3.49, 5.8, 2.4, -17.72, new THREE.MeshBasicMaterial({ map: slideTx })); W.tgScreen = screen;
+      var SLIDES = [["JOY OF LIVING 1", "Calming the Mind", "Menenangkan Pikiran", "#2a5aa8"], ["JOY OF LIVING 2", "Opening the Heart", "Membuka Hati", "#c43c4a"], ["JOY OF LIVING 3", "Awakening Wisdom", "Membangkitkan Kebijaksanaan", "#c88a10"], ["PATH OF LIBERATION 1", "Mind Creates Reality", "Pikiran Menciptakan Realitas", "#2f8a5a"], ["PATH OF LIBERATION 2", "Mind and Emptiness", "Pikiran dan Kekosongan", "#6b3f86"], ["PATH OF LIBERATION 3", "Nature of Mind & Guru Yoga", "Hakikat Pikiran & Guru Yoga", "#b8762d"], ["GURU YOGA", "Path of Mahamudra", "Meditasi Guru Yoga · Jalan Mahamudra", "#8a1f2d"]];
+      W.tgSlides = SLIDES; function drawSlide(i) { var q = slideCv.getContext("2d"), s = SLIDES[i], gr = q.createLinearGradient(0, 0, 1024, 576); gr.addColorStop(0, s[3]); gr.addColorStop(1, "#14141c"); q.fillStyle = gr; q.fillRect(0, 0, 1024, 576); q.save(); q.translate(880, 130); q.globalAlpha = 0.25; q.fillStyle = "#fff"; for (var a = 0; a < 8; a++) { q.save(); q.rotate(a * Math.PI / 4); q.beginPath(); q.ellipse(0, -60, 20, 44, 0, 0, 6.3); q.fill(); q.restore(); } q.beginPath(); q.arc(0, 0, 26, 0, 6.3); q.fill(); q.restore(); q.textAlign = "left"; q.fillStyle = "#ffe9b0"; q.font = "bold 50px Georgia, serif"; q.fillText(s[0], 60, 150); q.fillStyle = "#fff"; q.font = "bold 76px Georgia, serif"; var tw = s[1]; q.fillText(tw.length > 24 ? tw.slice(0, 26) : tw, 60, 300); q.font = "600 44px Georgia, serif"; q.fillStyle = "#f4e0b0"; q.fillText(s[2], 60, 380); q.font = "600 32px Georgia, serif"; q.fillStyle = "rgba(255,255,255,.8)"; q.fillText("Tergar Meditation Center · Jakarta", 60, 520); q.fillStyle = "rgba(255,255,255,.35)"; for (var d = 0; d < SLIDES.length; d++) { q.beginPath(); q.arc(60 + d * 34, 470, d === i ? 11 : 7, 0, 6.3); if (d === i) q.fillStyle = "#fff"; else q.fillStyle = "rgba(255,255,255,.35)"; q.fill(); } slideTx.needsUpdate = true; }
+      drawSlide(0); var slideCur = 0;
+      bx(g6, 0.5, 0.18, 0.4, 5.8, 3.95, -9.0, M(0x2a2a30)); var plens = glow(g6, 0.8, 5.8, 3.9, -9.2, 0.5); bx(g6, 0.06, 0.4, 0.06, 5.8, 4.2, -9.0, mMetal);
+      var wb = pl(g6, 3.4, 1.7, 10.84, 2.2, -8.5, new THREE.MeshBasicMaterial({ map: board("Latihan hari ini:\n1. Duduk tenang\n2. Napas · kesadaran\n3. Kembali dengan lembut", 3.4, 1.7, "#f6f6f2", "#2a3a6a", "bold 40px Arial") }), -Math.PI / 2); bx(g6, 3.5, 1.8, 0.05, 10.86, 2.2, -8.5, mFr).rotation.y = Math.PI / 2;
+      shelf(g6, 6, 10.55, -13, 2.6, 4, -Math.PI / 2, 1); shelf(g6, 6, 10.55, -16, 2.0, 4, -Math.PI / 2, 4);
+      st(6, "tg_screen", 5.8, -15.8, 2.8, 5.8, -17.7); hit(g6, 6, "tg_screen", 6.4, 3.8, 0.5, 5.8, 2.4, -17.6); st(6, "tg_class", 6.0, -8.0, 2.2, 6.0, -14);
+      W.tgSeats6 = { hall: hallSeats, cls: clsSeats };
+
+      /* ---------------- floor 7: main building, upper floor (Guru Yoga room + library) ---------------- */
+      var g7 = tgRoom(7, 11, 18, 4.4, texPl, false);
+      wallZ(g7, 7, 0.5, -18, -0.4, [{ z: -6.5, w: 2.0 }], 4.4);
+      function stairWell(g, f, x, z, id) { bx(g, 1.8, 0.9, 0.08, x, 0.45, z - 0.9, mWoodD); bx(g, 1.8, 0.9, 0.08, x, 0.45, z + 0.9, mWoodD); bx(g, 0.08, 0.9, 1.9, x - 0.9, 0.45, z, mWoodD); bx(g, 1.8, 0.02, 1.8, x, 0.02, z, M(0x14141a)); rc(f, x - 1.0, x + 1.0, z - 1.0, z + 1.0); pl(g, 1.4, 0.4, x, 1.5, z - 0.9, new THREE.MeshBasicMaterial({ map: board("TANGGA ▼ Turun", 1.4, 0.4, "#1b6a44", "#fff", "bold 44px Arial") })); st(f, id, x, z + 1.8, 1.8, x, z); hit(g, f, id, 2.0, 2.4, 2.0, x, 1.2, z); }
+      stairWell(g7, 7, 9.6, -3.4, "tg_down");
+      var gySeats = []; var gyX = [-9.2, -7.4, -5.6, -3.8, -2.0], gyZ = [-8.4, -10.0, -11.6];
+      gyZ.forEach(function (z, ri) { gyX.forEach(function (x, ci) { cush(g7, 7, x, z, (ri + ci) % 2 ? 0x8a1f2d : 0xe0a020, Math.PI, true); gySeats.push([x, z]); }); });
+      bx(g7, 6.0, 0.5, 1.8, -5.6, 0.25, -16.6, M(0x6a3a22)); bx(g7, 6.2, 0.06, 2.0, -5.6, 0.52, -16.6, mRedC);
+      thangka(7, "guru", -5.6, 2.55, -17.82, 0, 2.6, 3.4); thangka(7, "lineage", -10.82, 2.4, -12, Math.PI / 2, 2.4, 2.4); thangka(7, "chenrezig", -0.3, 2.4, -12, -Math.PI / 2, 1.8, 2.4);
+      [-8.0, -3.2].forEach(function (x) { var cd = candle(g7, x, 0.55, -16.2, 1, 1.3); candlesDecor.push(cd); }); for (var ob2 = -2; ob2 <= 2; ob2++) cy(g7, 0.08, 0.06, 0.07, -5.6 + ob2 * 0.5, 0.85, -16.3, mGoldI, 12);
+      cush(g7, 7, -5.6, -14.2, 0xe0a020, 0, true); st(7, "tg_guru", -5.6, -13.0, 2.2, -5.6, -16.6); hit(g7, 7, "tg_guru", 6.2, 4.0, 1.6, -5.6, 2.2, -17.0); st(7, "tg_hall7", -5.6, -9.8, 5.0, -5.6, -14);
+      var rg7 = bowlRing(g7, -3.2, 0.62, -14.2, 0xffe2a0); cy(g7, 0.17, 0.12, 0.1, -3.2, 0.55, -14.2, mGoldI, 16); bx(g7, 0.5, 0.5, 0.5, -3.2, 0.25, -14.2, M(0x6a3a22)); rc(7, -3.5, -2.9, -14.5, -13.9); W.tgRing7 = rg7;
+      // library & lounge
+      shelf(g7, 7, 10.55, -9.5, 2.6, 4, -Math.PI / 2, 2); shelf(g7, 7, 10.55, -12.5, 2.6, 4, -Math.PI / 2, 5); shelf(g7, 7, 10.55, -15.5, 2.2, 4, -Math.PI / 2, 7);
+      shelf(g7, 7, 3.0, -17.55, 2.6, 4, 0, 3); shelf(g7, 7, 6.2, -17.55, 2.6, 4, 0, 6);
+      [[3.4, -10.5], [6.8, -13.2]].forEach(function (q) { desk(g7, 7, q[0], q[1], 2.2, 1.0); bx(g7, 0.26, 0.03, 0.2, q[0] - 0.5, 0.81, q[1], M(0xb8332f)); bx(g7, 0.26, 0.03, 0.2, q[0] + 0.5, 0.81, q[1] + 0.1, M(0x2a5aa8)); [-0.6, 0.6].forEach(function (dx) { chair(g7, 7, q[0] + dx, q[1] + 1.0, Math.PI, true); }); });
+      bx(g7, 3.0, 0.5, 1.0, 5.4, 0.25, -2.3, M(0x3a5a78)); bx(g7, 3.0, 0.7, 0.25, 5.4, 0.7, -2.7, M(0x3a5a78)); rc(7, 3.9, 6.9, -2.9, -1.8); st(7, "tg_lib", 5.4, -5.0, 2.8, 5.4, -10);
+      pl(g7, 3.2, 0.5, 6.2, 3.3, -17.72, new THREE.MeshBasicMaterial({ map: board("PERPUSTAKAAN · Library", 3.2, 0.5, "#2a1a10", "#f0d080", "bold 40px Georgia, serif") }));
+
+      /* ---------------- floor 8: Sangha building, ground floor (dining hall + office) ---------------- */
+      var g8 = tgRoom(8, 8, 16, 4.4, texTile, true); doorWindowGlow(g8, 8, 8);
+      wallZ(g8, 8, 2.4, -16, -0.4, [{ z: -8, w: 1.8 }], 4.4);
+      var dinSeats = [];
+      [-5.6, -8.9, -12.2].forEach(function (z, ti) { bx(g8, 5.6, 0.07, 0.95, -3.4, 0.78, z, mDesk); [-5.9, -0.9].forEach(function (x) { bx(g8, 0.08, 0.76, 0.8, x, 0.38, z, mMetal); }); rc(g8 && 8, -6.3, -0.5, z - 0.5, z + 0.5);
+        [0.9, 2.1, 3.3, 4.5].forEach(function (dx, k) { var x = -6.0 + dx - 0.6 + 0.5; bx(g8, 0.9, 0.06, 0.34, x, 0.45, z - 0.8, mWoodL); bx(g8, 0.9, 0.06, 0.34, x, 0.45, z + 0.8, mWoodL); seat(8, x, 0.47, z - 0.8, 0); seat(8, x, 0.47, z + 0.8, Math.PI); dinSeats.push([x, z - 0.8, 0], [x, z + 0.8, Math.PI]); setTable(g8, x, z - 0.25, ti * 2 + k); setTable(g8, x, z + 0.25, ti * 2 + k + 1); }); });
+      // kitchen counter and serving area (back wall)
+      bx(g8, 7.0, 0.95, 0.9, -3.8, 0.47, -15.1, M(0xe8e4da)); bx(g8, 7.2, 0.06, 1.0, -3.8, 0.97, -15.1, M(0x555a60, { r: 0.4, m: 0.4 })); rc(8, -7.4, -0.2, -15.6, -14.6);
+      [-6.0, -4.4].forEach(function (x, i) { cy(g8, 0.3, 0.3, 0.3, x, 1.12, -15.1, M(0xb0b4b8, { r: 0.3, m: 0.6 }), 16); steam(g8, x, 1.3, -15.1, 0.8); }); teapot(g8, -2.4, 0.97, -15.1, 0xc9a06a, 1.1); steam(g8, -2.4, 1.3, -15.1, 0.6); teapot(g8, -1.4, 0.97, -15.1, 0x6a8a9a, 1.0);
+      shelf(g8, 8, -7.6, -15.0, 2.0, 3, Math.PI / 2, 9); pl(g8, 3.0, 0.5, -3.8, 3.2, -15.88, new THREE.MeshBasicMaterial({ map: board("DAPUR SANGHA · Makan bersama", 3.0, 0.5, "#2a2a30", "#f4e0a0", "bold 36px Arial") }));
+      st(8, "tg_dining", -3.4, -3.8, 4.2, -3.4, -10); st(8, "tg_kitchen", -3.8, -13.75, 2.0, -3.8, -15.1); hit(g8, 8, "tg_kitchen", 7.0, 2.0, 1.4, -3.8, 1.3, -15.1);
+      stairsBlock(g8, 8, -6.9, -1.4, -4.6, true, 2.0);
+      // office (x 2.6..8)
+      var offSeats = [];
+      [[4.3, -5.2], [6.8, -5.2], [4.3, -10.4], [6.8, -10.4]].forEach(function (q) { desk(g8, 8, q[0], q[1], 1.5, 0.85); bx(g8, 0.5, 0.34, 0.04, q[0], 1.0, q[1] - 0.15, M(0x1a1c22, { e: 0.5, ec: 0x4a7aff })); bx(g8, 0.18, 0.16, 0.14, q[0], 0.86, q[1] - 0.15, mMetal); bx(g8, 0.42, 0.02, 0.15, q[0], 0.8, q[1] + 0.15, M(0x2a2a30)); chair(g8, 8, q[0], q[1] + 0.95, Math.PI, true); offSeats.push([q[0], q[1] + 0.95]); });
+      [3.2, 4.4, 5.6, 6.8].forEach(function (x) { bx(g8, 1.0, 1.4, 0.55, x + 0.05, 0.7, -15.5, M(0x8a8f96, { r: 0.5, m: 0.4 })); }); rc(8, 2.7, 7.9, -15.9, -15.2);
+      pl(g8, 3.0, 1.8, 7.84, 2.2, -8, new THREE.MeshBasicMaterial({ map: board("Jadwal program\nJOL · POL · Guru Yoga\nTanya di kantor", 3.0, 1.8, "#fff7e0", "#3a2a14", "bold 38px Arial") }), -Math.PI / 2);
+      st(8, "tg_office", 5.5, -7.8, 3.2, 5.5, -10); hit(g8, 8, "tg_office", 5.0, 1.6, 2.6, 5.5, 1.0, -7.8);
+
+      /* ---------------- floor 9: Sangha building, upper floor (rest rooms) ---------------- */
+      var g9 = tgRoom(9, 8, 16, 4.4, texPl, false);
+      wallZ(g9, 9, 0.5, -16, -0.4, [{ z: -8, w: 1.8 }], 4.4);
+      stairWell(g9, 9, -6.5, -3.4, "tg_down9");
+      [[-3.4, -5.8], [-3.4, -9.6], [-6.4, -9.6], [-6.4, -13.2], [-3.4, -13.2], [4.4, -13.0], [7.0, -13.0]].forEach(function (q) { var zc = q[1], g = g9; bx(g, 1.4, 0.4, 2.6, q[0], 0.3, zc, M(0x5a3a2a)); bx(g, 1.34, 0.18, 2.5, q[0], 0.55, zc, M(q[0] > 0 ? 0x2a5aa8 : 0xd8c8a8, { r: 0.9 })); bx(g, 0.7, 0.14, 0.45, q[0], 0.72, zc - 1.0, mCloth); bx(g, 1.38, 0.1, 1.2, q[0], 0.7, zc + 0.5, M(0x8a1f2d, { r: 0.9 })); rc(9, q[0] - 0.8, q[0] + 0.8, zc - 1.4, zc + 1.4); bed(9, q[0], zc, 0.64); });
+      bx(g9, 0.5, 2.2, 3.0, -7.6, 1.1, -6.0, M(0x7a4a2a)); rc(9, -7.9, -7.3, -7.5, -4.5); st(9, "tg_rest", -3.4, -8.0, 4.2, -3.4, -9);
+      bx(g9, 2.4, 0.5, 0.9, 4.2, 0.25, -2.4, M(0x6a4a78)); bx(g9, 2.4, 0.7, 0.2, 4.2, 0.7, -2.85, M(0x6a4a78)); rc(9, 3.0, 5.4, -3.0, -1.9); desk(g9, 9, 6.8, -5.4, 1.4, 0.8, mWoodL); teapot(g9, 6.8, 0.82, -5.4, 0xc9a06a, 1.0); steam(g9, 6.8, 1.1, -5.4, 0.6); chair(g9, 9, 5.7, -5.4, Math.PI / 2, true); chair(g9, 9, 7.9, -5.4, -Math.PI / 2, true);
+      bx(g9, 2.0, 0.8, 0.8, 5.6, 0.4, -9.6, M(0x7a4a2a)); bx(g9, 2.2, 0.06, 0.9, 5.6, 0.83, -9.6, mRedC); cy(g9, 0.1, 0.08, 0.3, 5.1, 1.0, -9.6, mGoldI, 12); var cd9 = candle(g9, 6.2, 0.86, -9.6, 1, 1.2); candlesDecor.push(cd9); thangka(9, "whitetara", 5.6, 2.5, -15.8, 0, 1.6, 2.2); st(9, "tg_lounge", 5.6, -7.0, 2.6, 5.6, -9.6); rc(9, 4.5, 6.7, -10.0, -9.2);
+
+      /* ---------------- people ---------------- */
+      function tp(f, x, z, o, seed, sex, over, name, en, idn) { lay(f, x, z, o, seed, sex, over); var p = W.npcs[W.npcs.length - 1]; if (name) person(p, name, en, idn, "helper"); return p; }
+      function medit(p) { p.pr = "med"; c.setPose(p, "med", 0); }
+      var BLUE = { top: 0x8ec6ee };
+      // meditators in the hall (some cushions stay free for the visitor)
+      var taken = [[0, 0], [0, 2], [0, 4], [1, 1], [1, 3], [1, 5], [2, 0], [2, 3], [3, 1], [3, 4]];
+      taken.forEach(function (q, i) { var x = colsX[q[1]], z = rowsZ[q[0]]; var p = lay(6, x, z, { sit: true, rot: Math.PI, pose: "med" }, 301 + i, i % 3 === 0 ? "m" : "f", i % 4 === 0 ? BLUE : null); p.g.position.y = 0.2; medit(p); });
+      var ins = tp(6, -5.25, -14.55, { sit: true, rot: 0, pose: "sit", robe: 0xe9b62a }, 340, "m", { top: 0xf0ede4 }, "Pak Hendra", "Meditation instructor", "Pembimbing meditasi"); ins.g.position.y = 0.2;
+      var rcp = tp(6, -8.2, -3.3, { rot: 0, pose: "sit" }, 351, "f", BLUE, "Sari", "Receptionist (volunteer)", "Resepsionis (relawan)"); rcp.pr = null;
+      tp(6, 7.2, -3.0, { wander: [5.0, 10.0, -4.4, -1.8] }, 352, "m", BLUE, "Budi", "Volunteer, tea corner", "Relawan, pojok teh");
+      tp(6, -2.0, -3.0, { wander: [-9, -1, -4.5, -1.5] }, 353, "f", null, "Ibu Maya", "Participant", "Peserta");
+      // classroom: instructor and students
+      var tch = tp(6, 5.8, -16.3, { rot: 0, wander: [3.2, 8.2, -16.6, -15.6] }, 360, "f", { top: 0xf4f0e0 }, "Ibu Ratna", "JOL teacher", "Pengajar JOL");
+      [[0, 0], [0, 1], [1, 2], [2, 0], [2, 2], [3, 1], [4, 0], [5, 1], [3, 0]].forEach(function (q, i) { if (clsSeats[q[0] * 2 + q[1]]) { var s = clsSeats[q[0] * 2 + q[1]]; var p = lay(6, s[0], s[1], { sit: true, rot: Math.PI }, 370 + i, i % 2 ? "m" : "f", i % 3 === 0 ? BLUE : null); p.g.position.y = 0.47; } });
+      // Guru Yoga room
+      [[0, 1], [0, 3], [1, 0], [1, 2], [1, 4], [2, 1]].forEach(function (q, i) { var p = lay(7, gyX[q[1]], gyZ[q[0]], { sit: true, rot: Math.PI, pose: "med" }, 400 + i, i % 2 ? "f" : "m"); p.g.position.y = 0.2; medit(p); });
+      var gy = tp(7, -5.6, -14.25, { sit: true, rot: 0, pose: "sit" }, 410, "m", { top: 0xf0ede4 }, "Pak Dharma", "Guru Yoga guide", "Pemandu Guru Yoga"); gy.g.position.y = 0.2;
+      tp(7, 5.5, -7.0, { wander: [3, 9, -9, -4] }, 411, "f", BLUE, "Kak Lina", "Librarian (volunteer)", "Pustakawan (relawan)");
+      var rd = lay(7, 3.4 - 0.6, -10.5 + 1.0, { sit: true, rot: Math.PI }, 412, "m"); rd.g.position.y = 0.47;
+      // Sangha dining / office / rest
+      [[0, 1], [1, 3], [3, 4], [5, 2], [4, 5]].forEach(function (q, i) { var s = dinSeats[q[0] * 2 + (q[1] % 2)] || dinSeats[i]; var p = lay(8, s[0], s[1], { sit: true, rot: s[2], pose: "eat" }, 420 + i, i % 2 ? "f" : "m", i % 2 ? BLUE : null); p.g.position.y = 0.47; p.pr = null; c.setPose(p, "eat", 0); });
+      tp(8, -3.8, -14.0, { wander: [-6.5, -1.5, -14.3, -13.9] }, 430, "f", { top: 0xf0ede4 }, "Bu Titin", "Cook for the Sangha", "Juru masak Sangha");
+      [0, 1].forEach(function (k) { var s = offSeats[k * 2 + 0]; var p = tp(8, s[0], s[1], { sit: true, rot: Math.PI }, 440 + k, k ? "f" : "m", null, k ? "Mbak Dewi" : "Pak Anto", k ? "Office staff" : "Office manager", k ? "Staf kantor" : "Kepala kantor"); p.g.position.y = 0.47; });
+      tp(9, 5.6, -7.2, { sit: true, rot: Math.PI / 2 + Math.PI, pose: "idle" }, 450, "m", null, "Kak Rudi", "Sangha member, resting", "Anggota Sangha, beristirahat").g.position.y = 0.47;
+      // an instructor leads a walking meditation on the lawn and others sit in the pondokan
+      var pcx2 = 26, pcz2 = -9;
+      [-4, -2, 0, 2, 4].forEach(function (dx, ci) { [-1.6, 0, 1.6].forEach(function (dz, ri) { var x = pcx2 + dx, z = pcz2 + dz - 0.6; cy(T, 0.3, 0.34, 0.17, x, 0.29, z, M((ri + ci) % 2 ? 0x2a5aa8 : 0xe0a020, { r: 0.9 }), 16); seat(0, TX + x, 0.36, TZ_SEAT(z), Math.PI); }); });
+      function TZ_SEAT(z) { return z; }
+      bx(T, 3.0, 0.5, 1.2, pcx2, 0.45, pcz2 - 3.3, M(0x6a3a22)); bigBuddha(T, pcx2, 0.7, pcz2 - 3.3, 1.2, null, 0); cy(T, 0.1, 0.08, 0.1, pcx2 - 0.9, 0.75, pcz2 - 2.8, mGoldI, 12); cy(T, 0.1, 0.08, 0.1, pcx2 + 0.9, 0.75, pcz2 - 2.8, mGoldI, 12);
+      [[-2, 0], [2, 1], [0, 2], [4, 1], [-4, 0]].forEach(function (q, i) { if (i > 3) return; var p = lay(0, TX + pcx2 + q[0], pcz2 + [-1.6, 0, 1.6][q[1]] - 0.6, { sit: true, rot: Math.PI, pose: "med" }, 460 + i, i % 2 ? "m" : "f", i === 1 ? BLUE : null); p.g.position.y = 0.37; medit(p); });
+      tp(0, TX + 14, 12, { wander: [TX + 6, TX + 40, 8, 18] }, 470, "f", BLUE, "Mbak Putri", "Volunteer, welcoming guests", "Relawan penyambut tamu");
+      tp(0, TX - 10, 14, { wander: [TX - 22, TX - 4, 8, 20] }, 471, "m", null, "Pak Joko", "Visitor", "Pengunjung");
+      tp(0, TX - 42, 12, { wander: [TX - 46, TX - 36, 10, 20] }, 472, "f", null, "Ibu Wati", "Sangha member", "Anggota Sangha");
+
+      /* ---------------- bell, slideshow, door light ---------------- */
+      W.tgBell = 0; var bellClock = 14, slideClock = 0;
+      W.tgRingBell = function () { W.tgBell = 1; if (W.onTgBell) W.onTgBell(); };
+      W.tick.push(function (dt, t) {
+        [W.tgBellRing, W.tgRing7].forEach(function (r) { if (r) { r.material.opacity = Math.max(0, W.tgBell) * 0.9; var sc = 1 + (1 - W.tgBell) * 1.6; r.scale.set(sc, sc, sc); } });
+        if (W.tgBell > 0) W.tgBell = Math.max(0, W.tgBell - dt * 0.35);
+        if (W.cur === 6 || W.cur === 7) { bellClock -= dt; if (bellClock < 0) { bellClock = 38 + Math.random() * 20; W.tgRingBell(); } }
+        if (W.cur === 6) { slideClock += dt; if (slideClock > 6) { slideClock = 0; slideCur = (slideCur + 1) % SLIDES.length; drawSlide(slideCur); } }
+      });
+      W.tgSlideNow = function () { return slideCur; };
+      W.tgSpawn = { door: [0, -2.4], s6: [6.2, -2.8], s7: [7.2, -2.4], s8: [-4.4, -2.8], s9: [-4.2, -2.4], outMain: [TX - 8, 9.6], outLeft: [TX - 40, 12.4], stopT: [TX - 12, FL + 4.4], stopE: [12, FL + 4.4], seats: { hall: hallSeats, cls: clsSeats, gy: gySeats } };
+      noOff();
+    })();
+
     W.update = function (dt, t) {
       var f = W.fire, k = 1 - Math.exp(-dt * 2.5); f.level += (f.goal - f.level) * k; f.goal += (0.7 - f.goal) * (1 - Math.exp(-dt * 0.25));
       f.flames.forEach(function (q) { var fl = 1 + Math.sin(t * 9 + q.p) * 0.14 + Math.sin(t * 15 + q.p * 2) * 0.08; q.m.scale.set(f.level * 0.9 + 0.1, f.level * fl, f.level * 0.9 + 0.1); q.m.position.y = 0.8 * q.s * f.level; q.m.rotation.z = Math.sin(t * 3 + q.p) * 0.08; });
@@ -3564,7 +3849,7 @@ window.KK_UI = {
       $h("hBack").textContent = "← " + t("Overview", "Ringkasan"); $h("hLift").textContent = "🛗 " + t("Lift", "Lift");
       $h("hSnd").textContent = muted ? "🔇" : "🔊"; $h("hSnd").title = muted ? t("Sound on", "Suara nyala") : t("Sound off", "Suara mati");
       var rm = W.rainMode || "auto"; $h("hRain").textContent = rm === "rain" ? "🌧️" : rm === "dry" ? "🌤️" : "🌦️"; $h("hRain").title = t("Weather: ", "Cuaca: ") + (rm === "rain" ? t("rain", "hujan") : rm === "dry" ? t("dry", "kering") : t("auto (rainy season)", "otomatis (musim hujan)")); var day = state.todGoal > 0.5; $h("hDay").textContent = day ? "🌙" : "☀️"; $h("hDay").title = day ? t("Switch to night", "Ganti ke malam") : t("Switch to day", "Ganti ke siang");
-      $h("hLook").textContent = "🧍 " + t("Look", "Tampilan"); $h("hChat").textContent = "💬 " + t("Chat", "Chat"); $h("hName").textContent = "✎ " + (myName || t("Your name", "Nama Anda")); $h("hPlace").textContent = t(FN[W.cur][0], FN[W.cur][1]);
+      $h("hLook").textContent = "🧍 " + t("Look", "Tampilan"); $h("hChat").textContent = "💬 " + t("Chat", "Chat"); $h("hName").textContent = "✎ " + (myName || t("Your name", "Nama Anda")); var pn = W.cur === 0 && atTergar() ? ["Tergar Meditation Center · Jakarta", "Tergar Meditation Center · Jakarta"] : FN[W.cur]; $h("hPlace").textContent = t(pn[0], pn[1]);
     }
     var BAR = [["pray", "🙏", "Pray", "Berdoa"], ["bow", "🙇", "Bow", "Sujud"], ["nama", "🧎", "Namaskara", "Namaskara"], ["mantra", "🎵", "Mantra", "Mantra"], ["prayers", "📜", "Prayers", "Doa"]];
     function renderBar() { $h("hBar").innerHTML = BAR.map(function (x) { return '<button type="button" data-a="' + x[0] + '"><span>' + x[1] + "</span><em>" + t(x[2], x[3]) + "</em></button>"; }).join(""); }
@@ -3661,6 +3946,7 @@ window.KK_UI = {
 
     /* ---- lift ---- */
     function openLift() {
+      if (W.cur >= 6 || (W.cur === 0 && me.x > 100)) { toast(t("There is no lift here. Use the stairs.", "Di sini tidak ada lift. Pakai tangga."), 2600); return; }
       var w = openCard("<h3>🛗 " + t("Lift", "Lift") + '</h3><div class="kk-lift">' + [5, 4, 3, 2, 1].map(function (n) { return '<button type="button" data-f="' + n + '" class="' + (W.cur === n ? "on" : "") + '"><b>' + n + "</b> " + esc(t(FN[n][0].split(" · ")[1], FN[n][1].split(" · ")[1])) + "</button>"; }).join("") + '<button type="button" data-f="0" class="' + (W.cur === 0 ? "on" : "") + '"><b>G</b> ' + t("Forecourt & bonfire", "Halaman & api unggun") + '</button></div><div class="kk-btns"><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>");
       w.querySelector(".kk-x").addEventListener("click", closePanel);
       w.querySelectorAll("[data-f]").forEach(function (b) { b.addEventListener("click", function () { var n = +b.getAttribute("data-f"); closePanel(); if (n !== W.cur) E.goFloor(n, n === 0 ? "out" : "lift"); }); });
@@ -3933,7 +4219,7 @@ window.KK_UI = {
     INFO.office = ["Information desk of the Center: ask the office helpers (Asan, Rina, Nelly, Herni) about events and anything about the Center.", "Meja informasi vihara: tanyakan kepada staf kantor (Asan, Rina, Nelly, Herni) tentang acara dan hal-hal seputar vihara."];
     INFO.events = ["Notice board with the events of the Center.", "Papan pengumuman acara vihara."];
     function officeCard(who) {
-      var fl = FN.map(function (f, i) { return i ? "<li>" + esc(t(f[0], f[1])) + "</li>" : ""; }).join("");
+      var fl = FN.slice(0, 6).map(function (f, i) { return i ? "<li>" + esc(t(f[0], f[1])) + "</li>" : ""; }).join("");
       var w = openCard("<h3>ℹ️ " + t("Information", "Informasi") + '</h3><p class="kk-mean">' + esc((who ? who + ": " : "") + t("Welcome to ERDI Karma Kagyu Center. How can I help you?", "Selamat datang di ERDI Karma Kagyu Center. Ada yang bisa saya bantu?")) + '</p><div class="kk-lines"><p><b>' + t("Floors", "Lantai") + "</b></p><ul style=\"margin:.2em 0 .6em 1.1em;padding:0\">" + fl + "</ul><p><b>" + t("Puja", "Puja") + "</b>: " + esc(t("Start a puja at the altar on floor 2 or at the bonfire (sur-chod). Everyone gathers and chants; in the middle the helpers serve Kalpe. Recite the Kalpe mantra before you enjoy it.", "Mulai puja di altar lantai 2 atau di api unggun (sur-chod). Semua berkumpul dan melantun; di tengah puja para helper menyajikan Kalpe. Bacalah mantra Kalpe sebelum menikmatinya.")) + '</p></div><div class="kk-btns"><button type="button" data-k="events">📅 ' + t("Events", "Acara") + '</button><button type="button" data-k="about">🏯 ' + t("About the Center", "Tentang vihara") + '</button><button type="button" data-k="lineage">📜 ' + t("Lineage", "Silsilah") + '</button><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>");
       w.querySelectorAll("[data-k]").forEach(function (b) { b.addEventListener("click", function () { closePanel(); if (opts.go) opts.go(b.getAttribute("data-k")); }); });
       w.querySelector(".kk-x").addEventListener("click", closePanel);
@@ -4636,9 +4922,111 @@ window.KK_UI = {
       if (W.cur === 0) { smokeT -= dt; if (smokeT <= 0) { smokeT = 0.22 / (0.5 + W.fire.level); for (k = 0; k < smoke.length; k++) if (smoke[k].life <= 0) { var sm2 = smoke[k]; sm2.life = 3.6; sm2.s.position.set(W.fire.x + rnd(-0.3, 0.3), 1.8, W.fire.z + rnd(-0.3, 0.3)); sm2.s.scale.set(1, 1, 1); sm2.s.visible = true; break; } } if (Math.random() < dt * 5 * W.fire.level) sparkle(W.fire.x, 1.4, W.fire.z, 1, 0.3, 2.2, 0xffa850); }
       smoke.forEach(function (q) { if (q.life > 0) { q.life -= dt; q.s.position.y += dt * 1.6; q.s.position.x += dt * 0.35; var sc = 1 + (3.6 - q.life) * 1.1; q.s.scale.set(sc, sc, 1); q.s.material.opacity = Math.max(0, Math.min(0.5, q.life / 3.6)) * 0.8; if (q.life <= 0) q.s.visible = false; } });
       W.update(dt, tt);
-      nT -= dt; if (nT <= 0) { nT = 0.12; if (state.mode === "temple") updateNear(); }
+      tgPlaceHook(dt); nT -= dt; if (nT <= 0) { nT = 0.12; if (state.mode === "temple") updateNear(); }
       mT -= dt; if (mT <= 0) { mT = 0.5; meritWatch(); }
     };
+    /* =============== Tergar Meditation Center Jakarta =============== */
+    FN.push(["Tergar main building · ground floor", "Gedung utama Tergar · lantai dasar"], ["Tergar main building · upper floor", "Gedung utama Tergar · lantai 2"], ["Tergar Sangha building · dining & office", "Gedung Sangha Tergar · ruang makan & kantor"], ["Tergar Sangha building · rest rooms", "Gedung Sangha Tergar · kamar istirahat"]);
+    function tgName(n) { return n === 0 ? ["Tergar Meditation Center · Jakarta", "Tergar Meditation Center · Jakarta"] : FN[n]; }
+    var tgZone = 0;
+    function atTergar() { return W.cur === 0 && me.x > (W.TX || 260) - 62; }
+    INFO.tg_sign = ["Tergar Meditation Center Jakarta, set up in 2011 by Indonesian students of Yongey Mingyur Rinpoche. Jl. Daan Mogot, Perumahan Green Mansion Boulevard Raya, Jakarta Barat. Open until 17.00 (per Google). Website: tergar.or.id", "Tergar Meditation Center Jakarta, didirikan 2011 oleh murid-murid Indonesia Yongey Mingyur Rinpoche. Jl. Daan Mogot, Perumahan Green Mansion Boulevard Raya, Jakarta Barat. Buka sampai pukul 17.00 (menurut Google). Situs: tergar.or.id"];
+    INFO.tg_door = ["The main building (2 floors): lobby, meditation hall and classroom downstairs; Guru Yoga room and library upstairs.", "Gedung utama (2 lantai): lobi, aula meditasi dan ruang kelas di bawah; ruang Guru Yoga dan perpustakaan di atas."];
+    INFO.tg_door2 = ["The Sangha building (2 floors): dining hall and office downstairs, rest rooms upstairs.", "Gedung Sangha (2 lantai): ruang makan dan kantor di bawah, kamar istirahat di atas."];
+    INFO.tg_pav = ["The pondokan: a large open wooden pavilion on the lawn for group sitting and guided meditation.", "Pondokan: pendopo kayu terbuka di halaman luas untuk duduk bersama dan meditasi terpandu."];
+    INFO.tg_stop = ["Online ojek stop. Ride to Tergar Meditation Center (about 260 m along the road).", "Halte ojek online. Naik ke Tergar Meditation Center (sekitar 260 m menyusuri jalan)."];
+    INFO.tg_stop2 = ["Online ojek stop. Ride back to ERDI Karma Kagyu Center.", "Halte ojek online. Naik kembali ke ERDI Karma Kagyu Center."];
+    INFO.tg_walk = ["Brick path on the lawn: a good place for slow walking meditation.", "Jalan batu bata di halaman: tempat yang baik untuk meditasi berjalan pelan."];
+    INFO.tg_garden = ["The big lawn beside the pondokan, with trees and flower beds.", "Halaman luas di samping pondokan, dengan pepohonan dan bunga."];
+    INFO.tg_desk = ["Registration and information desk, run by volunteers. Ask about programmes, schedules and registration.", "Meja pendaftaran dan informasi, dijaga relawan. Tanyakan program, jadwal dan pendaftaran."];
+    INFO.tg_tea = ["Tea corner for participants before and after sessions.", "Pojok teh untuk peserta sebelum dan sesudah sesi."];
+    INFO.tg_board = ["Board with the Tergar meditation programmes: JOL 1–3, POL 1–3 and Guru Yoga / Path of Mahamudra.", "Papan program meditasi Tergar: JOL 1–3, POL 1–3 dan Guru Yoga / Jalan Mahamudra."];
+    INFO.tg_altar = ["The shrine of the meditation hall: a golden Buddha, offering bowls, flowers and candles. Take off your shoes before the cushions.", "Altar aula meditasi: Buddha emas, mangkuk persembahan, bunga dan lilin. Lepaskan sepatu sebelum duduk di bantal."];
+    INFO.tg_hall = ["The meditation hall. Sit on a cushion and join the guided meditation. A singing bowl is rung from time to time.", "Aula meditasi. Duduklah di bantal dan ikuti meditasi terpandu. Mangkuk nyanyi dibunyikan sesekali."];
+    INFO.tg_class = ["Classroom for the Joy of Living and Path of Liberation courses.", "Ruang kelas untuk kursus Joy of Living dan Path of Liberation."];
+    INFO.tg_screen = ["The projector screen shows the Tergar programmes one after another.", "Layar proyektor menampilkan program-program Tergar bergantian."];
+    INFO.tg_guru = ["Guru Yoga altar: a portrait of the teacher and offerings. Guru Yoga means opening the heart to the teacher as the nature of one's own mind.", "Altar Guru Yoga: gambar guru dan persembahan. Guru Yoga berarti membuka hati kepada guru sebagai hakikat pikiran sendiri."];
+    INFO.tg_hall7 = ["Practice room for Guru Yoga and the Path of Mahamudra.", "Ruang latihan Guru Yoga dan Jalan Mahamudra."];
+    INFO.tg_lib = ["Library and reading lounge with Dharma and meditation books.", "Perpustakaan dan ruang baca dengan buku Dharma dan meditasi."];
+    INFO.tg_dining = ["Sangha dining hall: long tables where the Sangha and volunteers eat together.", "Ruang makan Sangha: meja panjang tempat Sangha dan relawan makan bersama."];
+    INFO.tg_kitchen = ["The kitchen of the Sangha dining hall.", "Dapur ruang makan Sangha."];
+    INFO.tg_office = ["The Center's office: administration and programme coordination.", "Kantor pusat: administrasi dan koordinasi program."];
+    INFO.tg_rest = ["Rest rooms for the Sangha: simple beds. You can lie down and rest here.", "Kamar istirahat Sangha: tempat tidur sederhana. Anda boleh berbaring dan beristirahat."];
+    INFO.tg_lounge = ["A quiet lounge with a small altar and tea.", "Ruang santai yang tenang dengan altar kecil dan teh."];
+    INFO.tg_exit = ["Back outside.", "Kembali ke luar."]; INFO.tg_up = ["Stairs up.", "Tangga naik."]; INFO.tg_down = ["Stairs down.", "Tangga turun."]; INFO.tg_down9 = INFO.tg_down;
+    var TGPROG = [
+      ["JOL 1", "Joy of Living 1 · Calming the Mind", "Keceriaan Hidup 1 · Menenangkan Pikiran", "Open to everyone of any faith. Basic meditation: settle the mind, work with thoughts and emotions, and rest in awareness.", "Terbuka untuk semua orang dari agama apa pun. Meditasi dasar: menenangkan pikiran, bekerja dengan pikiran dan emosi, beristirahat dalam kesadaran."],
+      ["JOL 2", "Joy of Living 2 · Opening the Heart", "Keceriaan Hidup 2 · Membuka Hati", "Loving-kindness and compassion, and the reasoning behind them.", "Cinta kasih dan welas asih, serta alasan di baliknya."],
+      ["JOL 3", "Joy of Living 3 · Awakening Wisdom", "Keceriaan Hidup 3 · Membangkitkan Kebijaksanaan", "Looking into the nature of mind and of experience with insight.", "Memandang hakikat pikiran dan pengalaman dengan pandangan terang."],
+      ["POL 1", "Path of Liberation 1 · Mind Creates Reality", "Jalur Pembebasan 1 · Pikiran Menciptakan Realitas", "The Buddhist path begins: the foundations, such as the four thoughts that turn the mind, taking refuge and bodhichitta.", "Jalan Buddhis dimulai: fondasi seperti empat pikiran yang memalingkan batin, berlindung dan bodhicitta."],
+      ["POL 2", "Path of Liberation 2 · Mind and Emptiness", "Jalur Pembebasan 2 · Pikiran dan Kekosongan", "Going deeper into the mind and emptiness through study and practice.", "Memperdalam pemahaman tentang pikiran dan kekosongan lewat belajar dan latihan."],
+      ["POL 3", "Path of Liberation 3 · Nature of Mind and Guru Yoga", "Jalur Pembebasan 3 · Hakikat Pikiran dan Guru Yoga", "Builds on the nature-of-mind instructions and introduces Guru Yoga.", "Melanjutkan petunjuk hakikat pikiran dan memperkenalkan Guru Yoga."],
+      ["Guru Yoga", "Guru Yoga meditation · Path of Mahamudra", "Meditasi Guru Yoga · Jalan Mahamudra", "Practices with visualisation and devotion that lead into the Mahamudra approach to the nature of mind.", "Latihan visualisasi dan bakti yang menuntun ke pendekatan Mahamudra pada hakikat pikiran."]
+    ];
+    function progCard() {
+      var li = TGPROG.map(function (p) { return "<li><b>" + esc(p[0]) + "</b> · " + esc(t(p[1], p[2])) + "<br><span style=\"opacity:.8\">" + esc(t(p[3], p[4])) + "</span></li>"; }).join("");
+      var w = openCard("<h3>🪷 " + t("Tergar meditation programmes", "Program meditasi Tergar") + '</h3><ul style="margin:.3em 0 .6em 1.1em;padding:0">' + li + "</ul><p style=\"font-size:.85em;opacity:.8\">" + esc(t("Short summaries from Tergar's public descriptions. For the real schedule and registration, ask the Center (tergar.or.id).", "Ringkasan dari deskripsi publik Tergar. Untuk jadwal dan pendaftaran yang sebenarnya, tanyakan ke pengelola (tergar.or.id).")) + '</p><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button>");
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
+    }
+    function deskCard() {
+      var w = openCard("<h3>ℹ️ " + t("Tergar Meditation Center Jakarta", "Tergar Meditation Center Jakarta") + '</h3><p class="kk-mean">' + esc(t("Welcome! Tergar Jakarta was set up in 2011 by Indonesian students of Yongey Mingyur Rinpoche. The Center offers Joy of Living (JOL 1–3), Path of Liberation (POL 1–3) and Guru Yoga / Path of Mahamudra, plus online practice.", "Selamat datang! Tergar Jakarta didirikan tahun 2011 oleh murid-murid Indonesia Yongey Mingyur Rinpoche. Pusat ini menyelenggarakan Keceriaan Hidup (JOL 1–3), Jalur Pembebasan (POL 1–3) dan Guru Yoga / Jalan Mahamudra, serta latihan daring.")) + '</p><div class="kk-lines"><p><b>' + t("Place", "Tempat") + "</b>: " + esc("Jl. Daan Mogot, Perumahan Green Mansion Boulevard Raya, Jakarta Barat") + "</p><p><b>" + t("Hours", "Jam") + "</b>: " + esc(t("open until 17.00 (Google listing)", "buka sampai pukul 17.00 (data Google)")) + "</p><p><b>" + t("Buildings", "Gedung") + "</b>: " + esc(t("main building (hall, classroom, Guru Yoga room, library), Sangha building (dining, office, rest rooms), and the pondokan on the lawn.", "gedung utama (aula, kelas, ruang Guru Yoga, perpustakaan), gedung Sangha (makan, kantor, istirahat) dan pondokan di halaman.")) + '</p></div><button type="button" class="kk-go" data-p>' + t("See the programmes", "Lihat program") + '</button> <button type="button" class="kk-x">' + t("Close", "Tutup") + "</button>");
+      w.querySelector("[data-p]").addEventListener("click", function () { progCard(); });
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
+    }
+    function finishMoveTo(n, x, z, rot, dist) {
+      var g = c.goals.temple; me.x = x; me.z = z; me.rot = rot; me.y = n ? HY : 0; g.dist = dist || (n ? 7.5 : (c.narrow ? 11 : 9)); g.pitch = n ? 0.5 : 0.3; c.setYaw(0);
+      player.g.position.set(me.x, me.y, me.z); player.g.rotation.y = me.rot; c.applyTod(state.tod); c.snapRig(); chipsFor = null; renderTop(); updateNear(true);
+    }
+    E.goTergar = function (n, spec) {
+      if (E.busy || me.ride) return; closePanel(); E.cancel();
+      transition(function () {
+        if (me.seated) unseat(); W.setFloor(n); E.inside = n > 0; me.target = null; me.after = null; me.vx = me.vz = 0; player.g.parent && player.g.parent !== scene && player.g.parent.remove(player.g); scene.add(player.g);
+        var S = W.tgSpawn, p = typeof spec === "string" ? S[spec] : spec;
+        finishMoveTo(n, p[0], p[1], n === 0 ? (spec === "stopT" || spec === "stopE" ? Math.PI : 0) : Math.PI);
+        toast(t(tgName(n)[0], tgName(n)[1]), 3200); sfx.bell();
+      });
+    };
+    ACT.tgenter = ["🚪", function () { return t("Enter the main building", "Masuki gedung utama"); }, function () { var s = nearest(); if (s && Math.hypot(me.x - s.x, me.z - s.z) > 3.4) { goTo(s, function () { E.goTergar(6, "door"); }); return; } E.goTergar(6, "door"); }];
+    ACT.tgenter2 = ["🚪", function () { return t("Enter the Sangha building", "Masuki gedung Sangha"); }, function () { E.goTergar(8, "door"); }];
+    ACT.tgexit = ["🚪", function () { return t("Go outside", "Keluar"); }, function () { E.goTergar(0, W.cur >= 8 ? "outLeft" : "outMain"); }];
+    ACT.tgup = ["🪜", function () { return t("Go upstairs", "Naik tangga"); }, function () { if (W.cur === 6) E.goTergar(7, "s7"); else E.goTergar(9, "s9"); }];
+    ACT.tgdown = ["🪜", function () { return t("Go downstairs", "Turun tangga"); }, function () { if (W.cur === 7) E.goTergar(6, "s6"); else E.goTergar(8, "s8"); }];
+    ACT.tgride = ["🛵", function () { return atTergar() ? t("Ojek online to ERDI", "Ojek online ke ERDI") : t("Ojek online to Tergar", "Ojek online ke Tergar"); }, function () { if (atTergar()) { toast(t("Ojek online: heading to ERDI Karma Kagyu Center…", "Ojek online: menuju ERDI Karma Kagyu Center…"), 2000); E.goTergar(0, "stopE"); } else { toast(t("Ojek online: heading to Tergar Meditation Center…", "Ojek online: menuju Tergar Meditation Center…"), 2000); E.goTergar(0, "stopT"); } }];
+    ACT.tgdesk = ["ℹ️", function () { return t("Ask for information", "Minta informasi"); }, function () { deskCard(); }];
+    ACT.tgprog = ["🪷", function () { return t("Meditation programmes", "Program meditasi"); }, function () { progCard(); }];
+    ACT.tgslide = ["📽️", function () { return t("What is on the screen?", "Apa di layar?"); }, function () { var sl = W.tgSlides[W.tgSlideNow()]; toast(sl[0] + " · " + t(sl[1], sl[2]), 5200); }];
+    /* guided meditation: sit on a cushion, follow the short prompts, a bell at the end */
+    var tgTok = 0;
+    var GM = {
+      calm: [["Settle on your seat. Let your body soften and your shoulders drop.", "Duduklah dengan nyaman. Biarkan tubuh dan bahu melemas."], ["Breathe naturally. Feel the breath where it is easiest to notice.", "Bernapaslah alami. Rasakan napas di tempat yang paling mudah terasa."], ["When a thought comes, notice it, and gently come back to the breath.", "Saat pikiran muncul, sadari, lalu kembali pelan-pelan ke napas."], ["No need to push thoughts away. Just rest, awake and relaxed.", "Tak perlu menolak pikiran. Cukup beristirahat, sadar dan rileks."], ["Open the heart: may I and all beings be happy and free from suffering.", "Bukalah hati: semoga aku dan semua makhluk bahagia dan bebas dari penderitaan."], ["Rest in open awareness, spacious like the sky.", "Beristirahatlah dalam kesadaran terbuka, luas seperti langit."]],
+      guru: [["Settle. Bring to mind your teacher, or a being you trust deeply, in front of you.", "Tenangkan diri. Hadirkan guru Anda, atau sosok yang sangat Anda percayai, di depan Anda."], ["Feel gratitude and devotion. Light shines from the teacher's heart toward yours.", "Rasakan syukur dan bakti. Cahaya memancar dari hati guru ke hati Anda."], ["Recite softly in your mind: please bless my mind, may I recognise its nature.", "Ucapkan pelan dalam batin: mohon berkahi batinku, semoga aku mengenali hakikatnya."], ["The teacher dissolves into light and merges with you.", "Guru melebur menjadi cahaya dan menyatu dengan Anda."], ["Rest in the clear, open nature of mind, without adding or removing anything.", "Beristirahatlah dalam hakikat pikiran yang jernih dan terbuka, tanpa menambah atau mengurangi."], ["Dedicate: may the benefit reach all beings.", "Persembahkan: semoga manfaatnya sampai kepada semua makhluk."]]
+    };
+    function runGuide(key, where, endMsg) {
+      var tk = ++tgTok, L = GM[key], i = 0;
+      function next() {
+        if (tk !== tgTok) return; if (!me.seated || me.seated.lying) { toast(t("Guided meditation ended.", "Meditasi terpandu selesai."), 2400); return; }
+        if (i >= L.length) { c.setPose(player, "idle"); W.tgRingBell && W.tgRingBell(); sfx.bell(); addMerit(5); sparkle(me.x, me.y + 1.6, me.z, 16, 0.6, 1.6, 0xfff0a0); toast(endMsg, 5200); return; }
+        c.setPose(player, "med", 9); toast(t(L[i][0], L[i][1]), 8200); i++; setTimeout(next, 8600);
+      }
+      setTimeout(next, 600);
+    }
+    function nearestSeat(list) { var best = -1, bd = 1e9; W.seats.forEach(function (q) { if (q.floor !== W.cur) return; var d = Math.hypot(me.x - q.x, me.z - q.z); if (d < bd && d < 7 && !seatTaken(q)) { bd = d; best = q.i; } }); return best; }
+    ACT.tgmed = ["🧘", function () { return t("Guided meditation", "Meditasi terpandu"); }, function () {
+      var key = W.cur === 7 ? "guru" : "calm";
+      if (!me.seated) { var si = nearestSeat(); if (si < 0) { toast(t("All the seats here are taken. Try another place.", "Semua tempat duduk di sini penuh. Coba tempat lain."), 3000); return; } E.sit(si); }
+      if (!me.seated) return; E.cancel && 0; runGuide(key, W.cur, t("The session ends. May the peace of this practice stay with you. 🙏", "Sesi selesai. Semoga ketenangan latihan ini menyertai Anda. 🙏"));
+    }];
+    ACT.tgwalk = ["🚶", function () { return t("Walking meditation", "Meditasi berjalan"); }, function () {
+      var tk = ++tgTok, L = [["Walk slowly along the bricks. Feel each foot touch the ground.", "Berjalanlah pelan di atas batu bata. Rasakan tiap telapak kaki menyentuh tanah."], ["Let the eyes rest softly ahead. Hear the sounds around you.", "Biarkan mata beristirahat lembut ke depan. Dengarkan suara di sekitar."], ["When the mind wanders, come back to the steps.", "Saat pikiran mengembara, kembali ke langkah."], ["Walk as if the earth kisses your feet. Peaceful body, peaceful mind.", "Berjalanlah seolah bumi mencium kakimu. Tubuh damai, batin damai."]], i = 0, sx = me.x, sz = me.z, moved = 0;
+      function next() { if (tk !== tgTok) return; moved += Math.hypot(me.x - sx, me.z - sz); sx = me.x; sz = me.z; if (W.cur !== 0 || !atTergar()) return; if (i >= L.length) { if (moved > 8) { addMerit(4); sfx.bell(); toast(t("Walking meditation complete. 🙏", "Meditasi berjalan selesai. 🙏"), 3600); } return; } toast(t(L[i][0], L[i][1]), 7600); i++; setTimeout(next, 8200); }
+      next();
+    }];
+    ST.tg_sign = ["info"]; ST.tg_door = ["tgenter", "info"]; ST.tg_door2 = ["tgenter2", "info"]; ST.tg_pav = ["tgmed", "info"]; ST.tg_stop = ["tgride", "info"]; ST.tg_stop2 = ["tgride", "info"]; ST.tg_walk = ["tgwalk", "info"]; ST.tg_garden = ["info"];
+    ST.tg_exit = ["tgexit"]; ST.tg_desk = ["tgdesk", "tgprog"]; ST.tg_tea = ["info"]; ST.tg_board = ["tgprog", "info"]; ST.tg_up = ["tgup"]; ST.tg_down = ["tgdown"]; ST.tg_down9 = ["tgdown"];
+    ST.tg_altar = ["pray", "nama", "info"]; ST.tg_hall = ["tgmed", "info"]; ST.tg_class = ["tgprog", "info"]; ST.tg_screen = ["tgslide", "tgprog"]; ST.tg_guru = ["pray", "nama", "info"]; ST.tg_hall7 = ["tgmed", "info"];
+    ST.tg_lib = ["info"]; ST.tg_dining = ["info"]; ST.tg_kitchen = ["info"]; ST.tg_office = ["tgdesk", "info"]; ST.tg_rest = ["info"]; ST.tg_lounge = ["info"];
+    var tgZoneT = 0;
+    var tgPlaceHook = function (dt) { tgZoneT -= dt; if (tgZoneT > 0) return; tgZoneT = 0.5; var z = atTergar() ? 1 : 0; if (z !== tgZone) { tgZone = z; renderTop(); } };
     E.refresh = refresh;
     E.dispose = function () { sfx.chant(false); stopPrayer(); hud.remove(); fade.remove(); layer.remove(); window.removeEventListener("keydown", escKey); try { AC && AC.close(); } catch (e) {} };
     player.g.userData.keep = true; refresh();
@@ -4911,6 +5299,7 @@ window.KK_UI = {
       bow: { ax0: -1.05, ax1: -1.05, az0: 0.62, az1: -0.62, lean: 1.0, hx: 0.2 },
       mala: { ax0: -0.95, ax1: -1.1, az0: 0.55, az1: -0.3, lean: 0.06, hx: 0.22 },
       wheel: { ax0: -0.1, ax1: -1.25, az0: -0.07, az1: -0.1, lean: 0.12, hx: 0.1 },
+      med: { ax0: -0.62, ax1: -0.62, az0: 0.3, az1: -0.3, lean: 0.02, hx: 0.24 },
       chant: { ax0: -1.1, ax1: -1.1, az0: 0.6, az1: -0.6, lean: 0.04, hx: 0.12 },
       wave: { ax0: 0, ax1: 0, az0: -0.07, az1: 2.5, lean: 0, hx: -0.05 },
       sit: { ax0: -0.7, ax1: -0.7, az0: 0.45, az1: -0.45, lean: 0.04, hx: 0.18 },
@@ -4948,6 +5337,7 @@ window.KK_UI = {
       else if (w.pose === "wheel") ax1 += Math.sin(t * 9) * 0.45;
       else if (w.pose === "lift") { var lu = 0.5 + 0.5 * Math.sin(t * 2.6); ax0 = ax1 = (w.l0 == null ? -1 : w.l0) + (w.l1 == null ? -0.5 : w.l1) * lu; }
       else if (w.pose === "chant") sway = Math.sin(t * 1.3 + w.p0) * 0.07;
+      else if (w.pose === "med") { sway = Math.sin(t * 0.7 + w.p0) * 0.025; lean += Math.sin(t * 0.8 + w.p0) * 0.012; }
       else if (w.pose === "wave") az1 += Math.sin(t * 9) * 0.3;
       else if (w.pose === "eat") { ax1 = -1.8 - 0.55 * Math.sin(w.eatPh || 0); ax0 = -0.6; }
       else if (w.pose === "showbag") { ax0 = -0.75 + Math.sin(t * 6) * 0.22; }
