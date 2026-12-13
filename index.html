@@ -2204,7 +2204,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       st(1, "office", 3.0, -18.5, 2.2, 4.1, -18.5); hit(g, 1, "office", 0.9, 1.3, 2.8, 4.1, 0.6, -18.5); st(1, "events", 6.2, -16.4, 1.4, 7.4, -16.4); hit(g, 1, "events", 0.3, 1.6, 1.3, 7.43, 1.6, -16.4); noOff();
     })();
 
-    /* ---------------- FLOOR 3 : Sangha dining, rest rooms, Ngondro stations, the 4 reminders ---------------- */
+    /* ---------------- FLOOR 3 : Sangha dining, rest rooms, meeting room ---------------- */
     makeRoom(3); lift_stairs(3);
     (function () {
       var g = sub(3, 0, 0);
@@ -2315,27 +2315,16 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         var tx = cvTex(256, 64, function (q, w, h) { q.fillStyle = "#2a3a2e"; q.fillRect(0, 0, w, h); q.fillStyle = "#f4e6c0"; q.font = "bold 32px Georgia"; q.textAlign = "center"; q.fillText("Kamar Sangha " + (i + 1), 128, 42); }); pl(g, 1.2, 0.3, 2.34, 2.7, zc - 1.0, new THREE.MeshBasicMaterial({ map: tx }), -Math.PI / 2);
         rc(3, 3.6, 5.1, zc - 1.35, zc + 1.35); rc(3, 2.8, 3.4, zc + 1.6, zc + 2.2); st(3, "rest" + (i + 1), 3.0, zc, 1.5, 4.35, zc);
       });
-      g = sub(3, 0, -4);
-      // Ngondro stations (2 x 2) with mats and small shrines
-      var NG = [[-3.4, -12.6, "ngondro1", 0xb02a36], [-0.9, -12.6, "ngondro2", 0xf4f6ff], [-3.4, -16.6, "ngondro3", 0xd9a441], [-0.9, -16.6, "ngondro4", 0xe0b020]];
-      NG.forEach(function (n, i) {
-        bx(g, 1.9, 0.04, 2.0, n[0], 0.03, n[1], M(n[3], { r: 0.95 })); bx(g, 1.5, 0.05, 1.6, n[0], 0.05, n[1], M(0xf4efe0, { r: 0.95 }));
-        var tx = cvTex(256, 96, function (q, w, h) { q.fillStyle = "#4a1a28"; q.fillRect(0, 0, w, h); q.strokeStyle = "#e0b552"; q.lineWidth = 4; q.strokeRect(4, 4, w - 8, h - 8); q.fillStyle = "#f6dc9a"; q.font = "bold 34px Georgia"; q.textAlign = "center"; q.fillText("NGONDRO " + (i + 1), 128, 62); }); pl(g, 1.4, 0.52, n[0], 1.9, n[1] - 1.0, new THREE.MeshBasicMaterial({ map: tx })).rotation.x = -0.05;
-        if (i === 0) { bx(g, 0.5, 0.05, 1.4, n[0] + 0.0, 0.1, n[1] + 0.1, mWoodL); cy(g, 0.03, 0.03, 1.8, n[0] - 0.7, 0.9, n[1] - 0.9, mGoldI, 6); } /* prostration board */
-        if (i === 1) { miniStatue(g, n[0], 0.0, n[1] - 0.5, { body: 0xf4f6ff, skin: 0xf4f6ff, s: 1.5, halo: 0xdff0ff }); cc(3, n[0], n[1] - 0.5, 0.35); }
-        if (i === 2) { cy(g, 0.42, 0.45, 0.08, n[0], 0.12, n[1] - 0.2, mGoldI, 24); cy(g, 0.3, 0.32, 0.1, n[0], 0.2, n[1] - 0.2, M(0xf6f0dc), 20); cy(g, 0.18, 0.2, 0.1, n[0], 0.28, n[1] - 0.2, mGoldI, 16); sp(g, 0.07, n[0], 0.37, n[1] - 0.2, M(0xe0ac45, { m: 0.7, e: 0.5 })); cc(3, n[0], n[1] - 0.2, 0.5); }
-        if (i === 3) { var fr = bx(g, 0.9, 1.1, 0.06, n[0], 1.05, n[1] - 0.9, mGoldI); pl(g, 0.78, 0.98, n[0], 1.05, n[1] - 0.86, new THREE.MeshBasicMaterial({ color: 0x2a1424 })); sp(g, 0.18, n[0], 1.2, n[1] - 0.85, M(0xf0bb4e, { e: 0.5 })); cone(g, 0.2, 0.4, n[0], 0.9, n[1] - 0.85, M(0xc1272d, { e: 0.3 })); rc(3, n[0] - 0.5, n[0] + 0.5, n[1] - 1.1, n[1] - 0.7); }
-        candle(g, n[0] + 0.7, 0.05, n[1] - 0.7, 1, 0.9); st(3, n[2], n[0], n[1] + 0.2, 1.4, n[0], n[1] - 1.2); hit(g, 3, n[2], 2.0, 1.8, 2.0, n[0], 0.9, n[1]);
-      });
-      g = sub(3, 0, -5);
-      // the Four Reminders hung on the back wall
-      var REM = [["rem1", "#2a5f8f", function (q) { q.fillStyle = "#f6dc9a"; q.beginPath(); q.arc(128, 116, 26, 0, 6.3); q.fill(); q.fillRect(112, 140, 32, 52); q.fillStyle = "#c0392b"; q.beginPath(); q.moveTo(128, 214); q.lineTo(160, 248); q.lineTo(128, 282); q.lineTo(96, 248); q.fill(); }], ["rem2", "#6a3b58", function (q) { q.strokeStyle = "#f6dc9a"; q.lineWidth = 8; q.beginPath(); q.arc(128, 150, 62, 0, 6.3); q.stroke(); q.beginPath(); q.moveTo(128, 150); q.lineTo(128, 108); q.moveTo(128, 150); q.lineTo(160, 170); q.stroke(); q.fillStyle = "#f4a6bf"; for (var a = 0; a < 6; a++) { q.save(); q.translate(128, 262); q.rotate((a - 2.5) * 0.4); q.beginPath(); q.ellipse(0, -22, 10, 26, 0, 0, 6.3); q.fill(); q.restore(); } }], ["rem3", "#2b6a4d", function (q) { q.strokeStyle = "#f6dc9a"; q.lineWidth = 7; q.beginPath(); q.moveTo(128, 70); q.lineTo(128, 220); q.moveTo(58, 110); q.lineTo(198, 110); q.stroke(); q.fillStyle = "#fff"; q.beginPath(); q.arc(70, 160, 28, 0, 3.14); q.fill(); q.fillStyle = "#222"; q.beginPath(); q.arc(186, 160, 28, 0, 3.14); q.fill(); q.fillStyle = "#f6dc9a"; q.fillRect(98, 222, 60, 12); }], ["rem4", "#7a2236", function (q) { q.strokeStyle = "#f6dc9a"; q.lineWidth = 8; q.beginPath(); q.arc(128, 160, 70, 0, 6.3); q.stroke(); q.lineWidth = 5; for (var a = 0; a < 6; a++) { q.beginPath(); q.moveTo(128, 160); q.lineTo(128 + Math.cos(a * 1.047) * 70, 160 + Math.sin(a * 1.047) * 70); q.stroke(); } q.fillStyle = "#c0392b"; q.beginPath(); q.arc(128, 160, 18, 0, 6.3); q.fill(); }]];
-      REM.forEach(function (r, i) { var x = -2.475 + i * 1.65; var t = cvTex(256, 340, function (q, w, h) { var gr = q.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, r[1]); gr.addColorStop(1, "#1a1224"); q.fillStyle = gr; q.fillRect(0, 0, w, h); r[2](q); q.strokeStyle = "#e0b552"; q.lineWidth = 8; q.strokeRect(4, 4, w - 8, h - 8); }); bx(g, 1.28, 1.68, 0.06, x, 2.4, -20.0, mGoldI); pl(g, 1.14, 1.5, x, 2.4, -19.96, new THREE.MeshBasicMaterial({ map: t })); st(3, r[0], x, -18.7, 1.0, x, -20); hit(g, 3, r[0], 1.4, 1.8, 0.8, x, 2.4, -19.8); });
-      rc(3, -IX, IX, -20.1, -19.5);
+      g = sub(3, -1.2, -5);
+      // meeting room (centre back) with a long table and chairs, and a board
+      bx(g, 2.0, 0.09, 6.0, -0.4, 0.78, -14.8, mWoodL); for (var k = 0; k < 4; k++) { bx(g, 0.08, 0.76, 0.08, -1.3, 0.38, -12.2 - k * 1.7, mWoodD); bx(g, 0.08, 0.76, 0.08, 0.5, 0.38, -12.2 - k * 1.7, mWoodD); }
+      for (k = 0; k < 5; k++) [-1.6, 0.8].forEach(function (x) { bx(g, 0.5, 0.06, 0.5, x, 0.46, -12.6 - k * 1.2, M(0x2a3a4a)); bx(g, 0.5, 0.6, 0.06, x + (x < 0 ? -0.22 : 0.22), 0.75, -12.6 - k * 1.2, M(0x2a3a4a)); });
+      bx(g, 3.4, 1.6, 0.08, 0.0, 2.2, -19.9, mWoodD); pl(g, 3.2, 1.4, 0.0, 2.2, -19.84, new THREE.MeshBasicMaterial({ color: 0xf4f6f0 })); var tx = cvTex(256, 64, function (q, w, h) { q.fillStyle = "#2a3a2e"; q.fillRect(0, 0, w, h); q.fillStyle = "#f4e6c0"; q.font = "bold 36px Georgia"; q.textAlign = "center"; q.fillText("Ruang Rapat", 128, 44); }); pl(g, 1.3, 0.32, 0.6, 3.6, -19.84, new THREE.MeshBasicMaterial({ map: tx }));
+      rc(3, -1.5, 0.7, -17.9, -11.7); st(3, "meeting", -0.4, -10.8, 2.2, -0.4, -14.8); hit(g, 3, "meeting", 2.6, 1.4, 6.4, -0.4, 0.8, -14.8);
       noOff();
     })();
 
-    /* ---------------- FLOOR 4 : private pujas, meeting room, extra rest rooms ---------------- */
+    /* ---------------- FLOOR 4 : private pujas, Ngondro stations, the 4 reminders, extra rest rooms ---------------- */
     makeRoom(4); lift_stairs(4);
     (function () {
       var g = sub(4, IX - 5, 0);
@@ -2354,12 +2343,23 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         bx(g, 1.4, 0.4, 2.6, 4.35, 0.3, zc, M(0x5a3a2a)); bx(g, 1.34, 0.18, 2.5, 4.35, 0.55, zc, M([0x6a7a9a, 0x9a6a7a][i], { r: 0.95 })); bx(g, 0.7, 0.14, 0.45, 4.35, 0.72, zc - 1.0, mCloth); bed(4, 4.35, zc, 0.64); rc(4, 3.6, 5.1, zc - 1.35, zc + 1.35);
         st(4, r[2], 3.0, zc, 1.5, 4.35, zc);
       });
-      g = sub(4, -1.2, -5);
-      // meeting room (centre back) with a long table and chairs, and a board
-      bx(g, 2.0, 0.09, 6.0, -0.4, 0.78, -14.8, mWoodL); for (var k = 0; k < 4; k++) { bx(g, 0.08, 0.76, 0.08, -1.3, 0.38, -12.2 - k * 1.7, mWoodD); bx(g, 0.08, 0.76, 0.08, 0.5, 0.38, -12.2 - k * 1.7, mWoodD); }
-      for (k = 0; k < 5; k++) [-1.6, 0.8].forEach(function (x) { bx(g, 0.5, 0.06, 0.5, x, 0.46, -12.6 - k * 1.2, M(0x2a3a4a)); bx(g, 0.5, 0.6, 0.06, x + (x < 0 ? -0.22 : 0.22), 0.75, -12.6 - k * 1.2, M(0x2a3a4a)); });
-      bx(g, 3.4, 1.6, 0.08, -1.0, 2.2, -19.9, mWoodD); pl(g, 3.2, 1.4, -1.0, 2.2, -19.84, new THREE.MeshBasicMaterial({ color: 0xf4f6f0 })); var tx = cvTex(256, 64, function (q, w, h) { q.fillStyle = "#2a3a2e"; q.fillRect(0, 0, w, h); q.fillStyle = "#f4e6c0"; q.font = "bold 36px Georgia"; q.textAlign = "center"; q.fillText("Ruang Rapat", 128, 44); }); pl(g, 1.3, 0.32, -0.4, 3.6, -19.84, new THREE.MeshBasicMaterial({ map: tx }));
-      rc(4, -1.5, 0.7, -17.9, -11.7); st(4, "meeting", -0.4, -10.8, 2.2, -0.4, -14.8); hit(g, 4, "meeting", 2.6, 1.4, 6.4, -0.4, 0.8, -14.8);
+      g = sub(4, 0, -4);
+      // Ngondro stations (2 x 2) with mats and small shrines
+      var NG = [[-3.4, -12.6, "ngondro1", 0xb02a36], [-0.9, -12.6, "ngondro2", 0xf4f6ff], [-3.4, -16.6, "ngondro3", 0xd9a441], [-0.9, -16.6, "ngondro4", 0xe0b020]];
+      NG.forEach(function (n, i) {
+        bx(g, 1.9, 0.04, 2.0, n[0], 0.03, n[1], M(n[3], { r: 0.95 })); bx(g, 1.5, 0.05, 1.6, n[0], 0.05, n[1], M(0xf4efe0, { r: 0.95 }));
+        var tx = cvTex(256, 96, function (q, w, h) { q.fillStyle = "#4a1a28"; q.fillRect(0, 0, w, h); q.strokeStyle = "#e0b552"; q.lineWidth = 4; q.strokeRect(4, 4, w - 8, h - 8); q.fillStyle = "#f6dc9a"; q.font = "bold 34px Georgia"; q.textAlign = "center"; q.fillText("NGONDRO " + (i + 1), 128, 62); }); pl(g, 1.4, 0.52, n[0], 1.9, n[1] - 1.0, new THREE.MeshBasicMaterial({ map: tx })).rotation.x = -0.05;
+        if (i === 0) { bx(g, 0.5, 0.05, 1.4, n[0] + 0.0, 0.1, n[1] + 0.1, mWoodL); cy(g, 0.03, 0.03, 1.8, n[0] - 0.7, 0.9, n[1] - 0.9, mGoldI, 6); } /* prostration board */
+        if (i === 1) { miniStatue(g, n[0], 0.0, n[1] - 0.5, { body: 0xf4f6ff, skin: 0xf4f6ff, s: 1.5, halo: 0xdff0ff }); cc(4, n[0], n[1] - 0.5, 0.35); }
+        if (i === 2) { cy(g, 0.42, 0.45, 0.08, n[0], 0.12, n[1] - 0.2, mGoldI, 24); cy(g, 0.3, 0.32, 0.1, n[0], 0.2, n[1] - 0.2, M(0xf6f0dc), 20); cy(g, 0.18, 0.2, 0.1, n[0], 0.28, n[1] - 0.2, mGoldI, 16); sp(g, 0.07, n[0], 0.37, n[1] - 0.2, M(0xe0ac45, { m: 0.7, e: 0.5 })); cc(4, n[0], n[1] - 0.2, 0.5); }
+        if (i === 3) { var fr = bx(g, 0.9, 1.1, 0.06, n[0], 1.05, n[1] - 0.9, mGoldI); pl(g, 0.78, 0.98, n[0], 1.05, n[1] - 0.86, new THREE.MeshBasicMaterial({ color: 0x2a1424 })); sp(g, 0.18, n[0], 1.2, n[1] - 0.85, M(0xf0bb4e, { e: 0.5 })); cone(g, 0.2, 0.4, n[0], 0.9, n[1] - 0.85, M(0xc1272d, { e: 0.3 })); rc(4, n[0] - 0.5, n[0] + 0.5, n[1] - 1.1, n[1] - 0.7); }
+        candle(g, n[0] + 0.7, 0.05, n[1] - 0.7, 1, 0.9); st(4, n[2], n[0], n[1] + 0.2, 1.4, n[0], n[1] - 1.2); hit(g, 4, n[2], 2.0, 1.8, 2.0, n[0], 0.9, n[1]);
+      });
+      g = sub(4, 0, -5);
+      // the Four Reminders hung on the back wall
+      var REM = [["rem1", "#2a5f8f", function (q) { q.fillStyle = "#f6dc9a"; q.beginPath(); q.arc(128, 116, 26, 0, 6.3); q.fill(); q.fillRect(112, 140, 32, 52); q.fillStyle = "#c0392b"; q.beginPath(); q.moveTo(128, 214); q.lineTo(160, 248); q.lineTo(128, 282); q.lineTo(96, 248); q.fill(); }], ["rem2", "#6a3b58", function (q) { q.strokeStyle = "#f6dc9a"; q.lineWidth = 8; q.beginPath(); q.arc(128, 150, 62, 0, 6.3); q.stroke(); q.beginPath(); q.moveTo(128, 150); q.lineTo(128, 108); q.moveTo(128, 150); q.lineTo(160, 170); q.stroke(); q.fillStyle = "#f4a6bf"; for (var a = 0; a < 6; a++) { q.save(); q.translate(128, 262); q.rotate((a - 2.5) * 0.4); q.beginPath(); q.ellipse(0, -22, 10, 26, 0, 0, 6.3); q.fill(); q.restore(); } }], ["rem3", "#2b6a4d", function (q) { q.strokeStyle = "#f6dc9a"; q.lineWidth = 7; q.beginPath(); q.moveTo(128, 70); q.lineTo(128, 220); q.moveTo(58, 110); q.lineTo(198, 110); q.stroke(); q.fillStyle = "#fff"; q.beginPath(); q.arc(70, 160, 28, 0, 3.14); q.fill(); q.fillStyle = "#222"; q.beginPath(); q.arc(186, 160, 28, 0, 3.14); q.fill(); q.fillStyle = "#f6dc9a"; q.fillRect(98, 222, 60, 12); }], ["rem4", "#7a2236", function (q) { q.strokeStyle = "#f6dc9a"; q.lineWidth = 8; q.beginPath(); q.arc(128, 160, 70, 0, 6.3); q.stroke(); q.lineWidth = 5; for (var a = 0; a < 6; a++) { q.beginPath(); q.moveTo(128, 160); q.lineTo(128 + Math.cos(a * 1.047) * 70, 160 + Math.sin(a * 1.047) * 70); q.stroke(); } q.fillStyle = "#c0392b"; q.beginPath(); q.arc(128, 160, 18, 0, 6.3); q.fill(); }]];
+      REM.forEach(function (r, i) { var x = -2.475 + i * 1.65; var t = cvTex(256, 340, function (q, w, h) { var gr = q.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, r[1]); gr.addColorStop(1, "#1a1224"); q.fillStyle = gr; q.fillRect(0, 0, w, h); r[2](q); q.strokeStyle = "#e0b552"; q.lineWidth = 8; q.strokeRect(4, 4, w - 8, h - 8); }); bx(g, 1.28, 1.68, 0.06, x, 2.4, -20.0, mGoldI); pl(g, 1.14, 1.5, x, 2.4, -19.96, new THREE.MeshBasicMaterial({ map: t })); st(4, r[0], x, -18.7, 1.0, x, -20); hit(g, 4, r[0], 1.4, 1.8, 0.8, x, 2.4, -19.8); });
+      rc(4, -IX, IX, -20.1, -19.5);
       g = sub(4, 0, 0);
       // lounge near the lift: sofas, low table, water dispenser
       bx(g, 2.6, 0.45, 0.9, -1.4, 0.23, -2.0, M(0x8a5a3a)); bx(g, 2.6, 0.5, 0.2, -1.4, 0.6, -1.5, M(0x8a5a3a)); bx(g, 0.9, 0.45, 2.2, 1.3, 0.23, -4.2, M(0x8a5a3a)); bx(g, 1.2, 0.4, 0.8, -0.2, 0.2, -4.0, mWoodD); cy(g, 0.22, 0.22, 1.0, 0.4, 0.5, -1.3, M(0xd8e8f0, { r: 0.3 }), 12);
@@ -2503,7 +2503,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     [-5.9, -3.4].forEach(function (tx) { [-0.85, 0.85].forEach(function (dx) { [-9.6, -11.0, -12.4, -13.8].forEach(function (z) { seat(1, tx + dx, 0.45, z, dx < 0 ? Math.PI / 2 : -Math.PI / 2); }); }); });
     W.f2seats.forEach(function (q) { seat(2, q.x, 0.17, q.z, Math.PI); });
     [[1.4, -3.2], [1.4, -5.6], [1.4, -8.0]].forEach(function (q) { for (var k = 0; k < 4; k++) { seat(3, q[0] - 1.65 + k * 1.1, 0.45, q[1] + 0.8, Math.PI); seat(3, q[0] - 1.65 + k * 1.1, 0.45, q[1] - 0.8, 0); } });
-    for (var kk = 0; kk < 5; kk++) { seat(4, -2.8, 0.46, -17.6 - kk * 1.2, Math.PI / 2); seat(4, -0.4, 0.46, -17.6 - kk * 1.2, -Math.PI / 2); }
+    for (var kk = 0; kk < 5; kk++) { seat(3, -2.8, 0.46, -17.6 - kk * 1.2, Math.PI / 2); seat(3, -0.4, 0.46, -17.6 - kk * 1.2, -Math.PI / 2); }
     [-5.5, -12.5].forEach(function (zc) { [-0.6, 0.6].forEach(function (d) { seat(4, 5.9, 0.17, zc + d, Math.PI / 2); }); });
     [-2.0, -1.4, -0.8].forEach(function (x) { seat(4, x, 0.46, -2.0, Math.PI); }); [-3.6, -4.2, -4.8].forEach(function (z) { seat(4, 1.3, 0.46, z, -Math.PI / 2); });
     seat(5, 3.4, 0.6, -17.8, -Math.PI / 2); seat(5, 3.4, 0.6, -18.4, -Math.PI / 2);
@@ -2516,7 +2516,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       // floor 3
       tk(3, "sakyamuni", "L", -14.7, 1.4, 2.2); tk(3, "mahakala", "L", -17.9, 1.9, 2.6); tk(3, "guru", "L", -21.0, 1.3, 2.3); tk(3, "greentara", "L", -23.7, 1.3, 2.3); tk(3, "whitetara", "B", 5.6, 1.5, 2.3);
       // floor 4
-      tk(4, "manjushri", "L", -14, 1.9, 2.6); tk(4, "chenrezig", "L", -18.2, 1.9, 2.6); tk(4, "amitabha", "L", -22.2, 1.3, 2.3); tk(4, "refuge", "B", 0.4, 2.0, 3.0, 2.7);
+      tk(4, "manjushri", "L", -14, 1.9, 2.6); tk(4, "chenrezig", "L", -18.2, 1.9, 2.6); tk(4, "amitabha", "L", -22.2, 1.3, 2.3); tk(4, "refuge", "B", -6.4, 2.0, 3.0, 2.7);
       // floor 5 (taller walls)
       tk(5, "sakyamuni", "L", -14, 1.9, 2.8, 4.3); tk(5, "medicine", "L", -6.3, 1.9, 2.8, 4.3); tk(5, "vajrapani", "R", -9, 1.9, 2.8, 4.3); tk(5, "mahakala", "R", -14, 1.9, 2.8, 4.3); tk(5, "guru", "R", -19, 1.9, 2.8, 4.3); tk(5, "lineage", "B", 1.9, 2.0, 3.0, 4.0); tk(5, "refuge", "B", -3.0, 1.9, 3.0, 4.0);
     }
@@ -2621,9 +2621,9 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     // floor 1: servers and visitors
     npc(1, 6.5, -9.0, { robe: 0xc7782a, sash: 0x8a1f2d, wander: [5.7, 6.1, -9.6, -15], hair: "bald", rot: Math.PI / 2 }); npc(1, 6.5, -2.4, { robe: 0x7a1a28, hair: "bald", rot: Math.PI / 2 });
     [[-5.9, -10.1], [-3.4, -11.6], [-5.9, -13.6]].forEach(function (q, i) { var p = lay(1, q[0] + (i % 2 ? 0.85 : -0.85), q[1], { sit: true, rot: i % 2 ? -Math.PI / 2 : Math.PI / 2 }, 400 + i * 3, i === 1 ? "m" : "f"); });
-    // floor 3 diners, floor 4 meeting, floor 5 practitioners
+    // floor 3 diners and meeting, floor 5 practitioners
     [[-0.3, -3.2], [1.7, -5.6], [3.0, -3.2]].forEach(function (q, i) { var o3 = { sit: true, rot: i % 2 ? Math.PI : 0 }, z3 = q[1] + (i % 2 ? 0.85 : -0.85); if (i === 0) { o3.robe = RED[i]; o3.hair = "bald"; npc(3, q[0], z3, o3); } else lay(3, q[0], z3, o3, 500 + i); });
-    [[-2.8, -18.2], [-0.4, -19.4], [-2.8, -21.8]].forEach(function (q, i) { lay(4, q[0], q[1], { sit: true, rot: q[0] < -1.6 ? Math.PI / 2 : -Math.PI / 2 }, 600 + i * 2, i === 1 ? "f" : null); });
+    [[-2.8, -18.2], [-0.4, -19.4], [-2.8, -21.8]].forEach(function (q, i) { lay(3, q[0], q[1], { sit: true, rot: q[0] < -1.6 ? Math.PI / 2 : -Math.PI / 2 }, 600 + i * 2, i === 1 ? "f" : null); });
     npc(5, -3.0, -14.1, { robe: 0xc7782a, hair: "bald", pose: "pray" }); npc(5, 1.2, -16.3, { robe: 0x8a2b2b, hair: "bald", wander: [-3.5, 3, -13.5, -19.5] });
     // forecourt visitors
     lay(0, -2.4, 4.6, { wander: [-3.5, 3.5, 2.8, 5.6] }, 700, "f"); lay(0, 2.6, 9.5, { wander: [-3.5, 3.5, 9.4, 11] }, 701, "m"); lay(0, 1.0, 13.0, { wander: [-3.5, 3.5, 12.2, 15.2] }, 702, "f"); lay(0, -2.0, 14.0, { wander: [-3.5, 3.5, 12.2, 15.2] }, 703, "m"); lay(0, 2.8, 6.4, { wander: [-3.5, 3.5, 6.0, 8.2] }, 704, "f", { outfit: "dress" }); npc(0, -3.4, 8.4, { robe: 0x8a2b2b, hair: "bald", pose: "pray", rot: -Math.PI / 2 + 1.2 });
@@ -2733,25 +2733,25 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     // Sangha: they roam where they are needed. d = daytime stop, n = night stop (eat and rest)
     crew("Umze Tashi", "sangha", 2, { skin: 1 }, "Umze: chants with the Sangha beside the teachers in the main puja hall, also helps on floors 1, 2 and 4.", "Umze: melantun bersama Sangha di samping para guru di ruang puja utama, juga membantu di lantai 1, 2 dan 4.", [
       { f: 2, x: -3.9, z: -19.4, rot: Math.PI / 2, t: 55, sit: true, pose: "chant", w: "d" }, { f: 4, x: 3.2, z: -9.6, rot: Math.PI, t: 40, pose: "lift", w: "d" }, { f: 1, x: 1.8, z: -14, rot: Math.PI, t: 20, w: "d" }, { f: 2, x: -3.9, z: -19.4, rot: Math.PI / 2, t: 55, sit: true, pose: "chant", w: "d" },
-      { f: 3, x: 0.8, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { bed: 0, t: 70, lie: true, w: "n" }, { f: 4, x: -0.4, z: -17.6, rot: -Math.PI / 2, t: 35, sit: true, w: "n" }]);
+      { f: 3, x: 0.8, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { bed: 0, t: 70, lie: true, w: "n" }, { f: 3, x: -0.4, z: -17.6, rot: -Math.PI / 2, t: 35, sit: true, w: "n" }]);
     crew("Khenpo Tshering", "sangha", 0, { skin: 2 }, "Khenpo: a senior member of the Sangha who chants around the bonfire (the puja is led by Khenpo Norbu or Rinpoche).", "Khenpo: anggota senior Sangha yang melantun di sekitar api unggun (puja dipimpin Khenpo Norbu atau Rinpoche).", [
-      { f: 0, fs: { kind: "sangha", k: 1 }, t: 60, sit: true, pose: "chant", w: "d" }, { f: 1, x: 0.6, z: -20.4, rot: Math.PI, t: 20, pose: "pray", w: "d" }, { f: 4, x: -0.4, z: -21.2, rot: -Math.PI / 2, t: 40, sit: true, w: "d" },
+      { f: 0, fs: { kind: "sangha", k: 1 }, t: 60, sit: true, pose: "chant", w: "d" }, { f: 1, x: 0.6, z: -20.4, rot: Math.PI, t: 20, pose: "pray", w: "d" }, { f: 3, x: -0.4, z: -21.2, rot: -Math.PI / 2, t: 40, sit: true, w: "d" },
       { f: 3, x: 1.9, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { bed: 1, t: 70, lie: true, w: "n" }, { f: 4, x: 5.9, z: -13.1, rot: Math.PI / 2, t: 40, sit: true, pose: "chant", w: "n" }]);
     crew("Khenpo Norbu", "sangha", 2, { robe: 0x7a1a28, sash: 0xe0b552, skin: 1 }, "Leader of the Vihara. With Rinpoche he is one of the two who lead the pujas: the sur-chod puja at the bonfire and beside Rinpoche in the main hall.", "Pemimpin Vihara. Bersama Rinpoche, ia satu dari dua yang memimpin puja: puja sur-chod di api unggun dan di samping Rinpoche di ruang utama.", [
-      { f: 0, fs: { kind: "leader" }, t: 60, sit: true, pose: "chant", w: "d" }, { f: 2, x: 2.6, z: -19.4, rot: -Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 4, x: -0.4, z: -22.4, rot: -Math.PI / 2, t: 45, sit: true, w: "d" }, { f: 1, x: -1.0, z: -12.5, rot: 0, t: 18, w: "d" }, { f: 5, x: 2.8, z: -2.5, rot: Math.PI / 2, t: 20, pose: "lift", w: "d" },
+      { f: 0, fs: { kind: "leader" }, t: 60, sit: true, pose: "chant", w: "d" }, { f: 2, x: 2.6, z: -19.4, rot: -Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 3, x: -0.4, z: -22.4, rot: -Math.PI / 2, t: 45, sit: true, w: "d" }, { f: 1, x: -1.0, z: -12.5, rot: 0, t: 18, w: "d" }, { f: 5, x: 2.8, z: -2.5, rot: Math.PI / 2, t: 20, pose: "lift", w: "d" },
       { f: 3, x: 3.1, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { bed: 4, t: 70, lie: true, w: "n" }]);
     crew("Lama Kota", "sangha", 2, { robe: 0x8a2b2b, sash: 0xc8a040, skin: 2 }, "Vice Leader of the Vihara.", "Wakil Pemimpin Vihara.", [
       { f: 2, x: -2.6, z: -19.4, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 0, fs: { kind: "sangha", k: 3 }, t: 40, sit: true, w: "d" }, { f: 4, x: 3.2, z: -12.0, rot: 0, t: 40, pose: "lift", w: "d" }, { f: 5, x: 5.3, z: -3.0, rot: Math.PI / 2, t: 20, pose: "lift", w: "d" },
       { f: 3, x: 0.8, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: 5.9, z: -4.9, rot: Math.PI / 2, t: 40, sit: true, pose: "chant", w: "n" }, { bed: 2, t: 70, lie: true, w: "n" }]);
     crew("Rinpoche", "sangha", 2, { robe: 0xd89a1a, sash: 0x8a1c28, skin: 4, scale: 1.05, hat: "redhat" }, "Guru (Rinpoche) in the red hat: the teacher of the Sangha. With Khenpo Norbu he leads the pujas, on the throne of the main hall.", "Guru (Rinpoche) bertopi merah: guru pengajar Sangha dan pemimpin puja di singgasana.", [
-      { f: 2, x: 0, z: -19.5, rot: 0, t: 60, sit: true, y: 0.48, pose: "chant", w: "d" }, { f: 4, x: 5.9, z: -6.1, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 3.2, z: -20.0, rot: Math.PI, t: 20, pose: "pray", w: "d" }, { f: 4, x: -2.8, z: -20, rot: Math.PI / 2, t: 40, sit: true, w: "d" },
+      { f: 2, x: 0, z: -19.5, rot: 0, t: 60, sit: true, y: 0.48, pose: "chant", w: "d" }, { f: 4, x: 5.9, z: -6.1, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 3.2, z: -20.0, rot: Math.PI, t: 20, pose: "pray", w: "d" }, { f: 3, x: -2.8, z: -20, rot: Math.PI / 2, t: 40, sit: true, w: "d" },
       { f: 3, x: -0.3, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { bed: 5, t: 70, lie: true, w: "n" }]);
     crew("Lama Tashi", "sangha", 2, { robe: 0xa02a2a, sash: 0xd9a441, skin: 2 }, "Lama: member of the Sangha who chants in the main puja hall and helps on floors 1-4.", "Lama: anggota Sangha yang melantun di ruang puja utama dan membantu di lantai 1-4.", [
       { f: 2, x: -3.9, z: -18.4, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 1.0, z: -16.5, rot: Math.PI, t: 18, pose: "pray", w: "d" }, { f: 4, x: 3.2, z: -14.0, rot: 0, t: 40, pose: "lift", w: "d" },
-      { f: 3, x: 1.9, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { f: 4, x: -2.8, z: -20.0, rot: Math.PI / 2, t: 45, sit: true, pose: "chant", w: "n" }]);
+      { f: 3, x: 1.9, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { f: 3, x: -2.8, z: -20.0, rot: Math.PI / 2, t: 45, sit: true, pose: "chant", w: "n" }]);
     crew("Tjipa La", "sangha", 2, { robe: 0x7a2a3a, sash: 0xe0b552, skin: 1 }, "Tjipa: member of the Sangha who chants in the main puja hall and helps on floors 1-4.", "Tjipa: anggota Sangha yang melantun di ruang puja utama dan membantu di lantai 1-4.", [
       { f: 2, x: 3.9, z: -19.4, rot: -Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: -1.0, z: -16.5, rot: 0, t: 18, w: "d" }, { f: 4, x: 3.2, z: -5.0, rot: 0, t: 40, pose: "lift", w: "d" },
-      { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: -0.4, z: -18.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
+      { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -18.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
     // helpers in blue shirts with the Karma Kagyu emblem
     crew("Erwin", "helper", 0, { hair: "cap", skin: 3, scale: 1.2, pants: 0x232a3a }, "Helper: arranges the parking for vehicles in the yard and helps on floors 1-3.", "Helper: mengatur parkir kendaraan di halaman dan membantu di lantai 1-3.", [
       { f: 0, x: -3.2, z: PK - 1.6, t: 16, rot: Math.PI, pose: "wave" }, { f: 0, x: 5.6, z: PK - 1.2, t: 14, rot: Math.PI, pose: "wave" }, { f: 0, x: -13.5, z: PK + 3.2, t: 16, rot: 0.6, pose: "wave" }, { f: 0, x: 12.5, z: PK + 3.2, t: 16, rot: -0.6, pose: "wave" },
@@ -2764,22 +2764,22 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       { f: 1, x: -4.6, z: -9.8, t: 10, rot: Math.PI / 2, pose: "carry", tray: true }, { f: 3, x: 3.0, z: -6.8, t: 10, rot: 0, pose: "carry", tray: true }, { f: 3, x: -7.1, z: -8.95, t: 14, rot: 0, pose: "reach" }, { f: 3, x: -5.05, z: -8.95, t: 8, rot: 0, pose: "lift" }]);
     crew("Pijen", "helper", 2, { hair: "short", skin: 2, scale: 1.0, pants: 0x232a3a }, "Translator: usually sits on the 2nd floor beside the Sangha and translates the Puja Leader's teachings and speeches (Tibetan/English into Indonesian).", "Penerjemah: biasanya duduk di lantai 2 di samping Sangha dan menerjemahkan ucapan serta ajaran Pemimpin Puja (Tibet/Inggris ke bahasa Indonesia).", [
       { f: 2, x: 3.9, z: -18.4, rot: -Math.PI / 2, t: 80, sit: true, pose: "chant", keep: true, w: "d" }, { f: 2, x: 5.0, z: -11.0, rot: Math.PI, t: 12, w: "d" }, { f: 1, x: 4.6, z: -14.0, rot: Math.PI, t: 12, w: "d" },
-      { f: 2, x: 3.9, z: -18.4, rot: -Math.PI / 2, t: 80, sit: true, pose: "chant", keep: true, w: "d" }, { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: -0.4, z: -18.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
+      { f: 2, x: 3.9, z: -18.4, rot: -Math.PI / 2, t: 80, sit: true, pose: "chant", keep: true, w: "d" }, { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -18.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
     crew("Asan", "helper", 1, { hair: "short", skin: 3, scale: 1.04, pants: 0x2a2a30 }, "Office helper: gives information about the events and the center and helps with general matters.", "Staf kantor: memberi informasi tentang acara dan vihara serta membantu urusan umum.", [
       { f: 1, x: 6.0, z: -21.9, rot: Math.PI / 2, t: 30, w: "d" }, { f: 1, x: 6.2, z: -19.9, rot: -Math.PI / 2, t: 25, w: "d" }, { f: 1, x: 6.2 + (IX - 7.5), z: -16.4, rot: Math.PI / 2, t: 12, w: "d" }, { f: 2, x: 7.95, z: -10.0, rot: -Math.PI / 2, t: 10, w: "d" },
-      { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: -0.4, z: -17.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
+      { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -17.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
     crew("Nelly", "helper", 1, { hair: "ponytail", skin: 2, scale: 0.96, pants: 0x1f2f55 }, "Office helper: gives information about the events and the center and helps with general matters.", "Staf kantor: memberi informasi tentang acara dan vihara serta membantu urusan umum.", [
       { f: 1, x: 6.2, z: -19.9, rot: -Math.PI / 2, t: 35, w: "d" }, { f: 1, x: 6.0, z: -23.2, rot: Math.PI / 2, t: 30, w: "d" }, { f: 1, x: 1.0, z: -12.0, rot: 0, t: 12, w: "d" }, { f: 3, x: 0.0, z: -5.0, rot: 0, t: 10, w: "d" },
-      { f: 3, x: 1.9, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: -0.4, z: -16.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
+      { f: 3, x: 1.9, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -16.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
     crew("Rina", "helper", 1, { hair: "long", skin: 1, scale: 0.95, pants: 0x232a3a }, "Office helper: gives information about the events and the center and helps with general matters.", "Staf kantor: memberi informasi tentang acara dan vihara serta membantu urusan umum.", [
       { f: 1, x: 6.2 + (IX - 7.5), z: -17.2, rot: Math.PI / 2, t: 20, w: "d" }, { f: 1, x: 6.2, z: -17.2, rot: -Math.PI / 2, t: 35, w: "d" }, { f: 2, x: 5.2, z: -6.0, rot: Math.PI, t: 12, w: "d" }, { f: 1, x: 6.2, z: -19.9, rot: -Math.PI / 2, t: 30, w: "d" },
-      { f: 3, x: 0.9, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: -0.4, z: -15.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
+      { f: 3, x: 0.9, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -15.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
     crew("Herni", "helper", 1, { hair: "bun", skin: 2, scale: 0.96, pants: 0x1f2f55 }, "Office helper: gives information about the events and the center, helps in the book store and with general matters.", "Staf kantor: memberi informasi tentang acara dan vihara, membantu di toko buku dan urusan umum.", [
       { f: 1, x: 6.2, z: -19.9, rot: -Math.PI / 2, t: 30, w: "d" }, { f: 1, x: 6.2 + (IX - 7.5), z: -16.4, rot: Math.PI / 2, t: 14, w: "d" }, { f: 2, x: 5.2, z: -7.0, rot: Math.PI, t: 12, w: "d" }, { f: 3, x: 0.0, z: -6.0, rot: 0, t: 10, w: "d" },
-      { f: 3, x: -0.2, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: -0.4, z: -14.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
+      { f: 3, x: -0.2, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -14.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
     crew("Jangpo", "sangha", 2, { robe: 0xa02a2a, sash: 0xe0b552, skin: 4, scale: 0.97, glasses: true }, "Jangpo: a young Western Sangha member (wears glasses). He chants in the main puja hall and helps on floors 1-4.", "Jangpo: anggota Sangha muda dari Barat (berkacamata). Ia melantun di ruang puja utama dan membantu di lantai 1-4.", [
       { f: 2, x: -3.9, z: -17.4, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 0.0, z: -16.5, rot: Math.PI, t: 18, pose: "pray", w: "d" }, { f: 0, fs: { kind: "sangha", k: 5 }, t: 40, sit: true, w: "d" }, { f: 4, x: 3.2, z: -9.0, rot: 0, t: 40, pose: "lift", w: "d" },
-      { f: 4, x: -0.4, z: -14.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }, { f: 4, x: -0.4, z: -19.0, rot: -Math.PI / 2, t: 40, sit: true, pose: "chant", w: "n" }]);
+      { f: 3, x: -0.4, z: -14.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -19.0, rot: -Math.PI / 2, t: 40, sit: true, pose: "chant", w: "n" }]);
     /* ---- duty roster: the Information desk / office and the Book Store are manned by priority (Asan, Rina, Nelly, Herni, Erwin, Kusnin) ---- */
     (function () {
       var PRI = ["Asan", "Rina", "Nelly", "Herni", "Erwin", "Kusnin"], by = {};
@@ -3846,7 +3846,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     };
 
     /* ---------- progress ---------- */
-    var STEPS = [["surchod", "Make a sur-chod offering at the bonfire", "Persembahan sur-chod di api unggun"], ["enter", "Enter the Center", "Masuki gedung"], ["zhambala", "Chant the Zhambala mantra", "Lantunkan mantra Zhambala"], ["book", "Visit the Dharma bookshop", "Kunjungi toko buku Dharma"], ["refuge", "Recite the Refuge Prayer (floor 2)", "Doa Perlindungan (lantai 2)"], ["four", "Recite the 4 Immeasurables", "Doa 4 Tak Terukur"], ["ngondro", "Visit all 4 Ngondro stations (floor 3)", "Kunjungi 4 stasiun Ngondro (lantai 3)"], ["roof", "Reach the Sakyamuni altar (floor 5)", "Capai altar Sakyamuni (lantai 5)"], ["nama", "Do Namaskara (full prostration)", "Lakukan Namaskara (sujud penuh)"], ["dedication", "Recite the Aspiration & Dedication", "Doa Aspirasi & Dedikasi"]];
+    var STEPS = [["surchod", "Make a sur-chod offering at the bonfire", "Persembahan sur-chod di api unggun"], ["enter", "Enter the Center", "Masuki gedung"], ["zhambala", "Chant the Zhambala mantra", "Lantunkan mantra Zhambala"], ["book", "Visit the Dharma bookshop", "Kunjungi toko buku Dharma"], ["refuge", "Recite the Refuge Prayer (floor 2)", "Doa Perlindungan (lantai 2)"], ["four", "Recite the 4 Immeasurables", "Doa 4 Tak Terukur"], ["ngondro", "Visit all 4 Ngondro stations (floor 4)", "Kunjungi 4 stasiun Ngondro (lantai 4)"], ["roof", "Reach the Sakyamuni altar (floor 5)", "Capai altar Sakyamuni (lantai 5)"], ["nama", "Do Namaskara (full prostration)", "Lakukan Namaskara (sujud penuh)"], ["dedication", "Recite the Aspiration & Dedication", "Doa Aspirasi & Dedikasi"]];
     var merit = parseInt(sget("kk_merit", "0"), 10) || 0, done = {}; try { done = JSON.parse(sget("kk_path2", "{}")) || {}; } catch (e) { done = {}; }
     function addMerit(n) { merit += n; sset("kk_merit", String(merit)); renderMerit(); }
     function step(id) { if (done[id]) return; done[id] = 1; sset("kk_path2", JSON.stringify(done)); addMerit(3); var s = STEPS.filter(function (x) { return x[0] === id; })[0]; toast("✓ " + t(s[1], s[2])); renderPath(); }
@@ -3865,7 +3865,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function toast(msg, ms) { var el = $h("hToast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove("on"); }, ms || 3600); }
     function renderMerit() { $h("hMerit").textContent = t("Merit", "Pahala") + " · " + merit; }
     function renderPath() { var n = 0, next = null; STEPS.forEach(function (s) { if (done[s[0]]) n++; else if (!next) next = s; }); $h("hPathN").textContent = n + "/" + STEPS.length; $h("hPathT").textContent = t("Today's path", "Jalan hari ini"); $h("hPathNext").textContent = next ? t("Next: ", "Berikutnya: ") + t(next[1], next[2]) : t("Path complete. May all beings be happy.", "Perjalanan selesai. Semoga semua makhluk berbahagia."); }
-    var FN = [["Forecourt · ERDI Karma Kagyu Center", "Halaman depan · ERDI Karma Kagyu Center"], ["Floor 1 · Zhambala altar, bookshop, dining", "Lantai 1 · Altar Zhambala, toko buku, makan"], ["Floor 2 · Puja Room", "Lantai 2 · Ruang Puja"], ["Floor 3 · Sangha dining, rest & Ngondro", "Lantai 3 · Makan Sangha, istirahat & Ngondro"], ["Floor 4 · Private pujas & meetings", "Lantai 4 · Puja pribadi & rapat"], ["Floor 5 · Exercise room & Sakyamuni altar", "Lantai 5 · Olahraga & altar Sakyamuni"]];
+    var FN = [["Forecourt · ERDI Karma Kagyu Center", "Halaman depan · ERDI Karma Kagyu Center"], ["Floor 1 · Zhambala altar, bookshop, dining", "Lantai 1 · Altar Zhambala, toko buku, makan"], ["Floor 2 · Puja Room", "Lantai 2 · Ruang Puja"], ["Floor 3 · Sangha dining, rest & meetings", "Lantai 3 · Makan Sangha, istirahat & rapat"], ["Floor 4 · Private pujas & Ngondro", "Lantai 4 · Puja pribadi & Ngondro"], ["Floor 5 · Exercise room & Sakyamuni altar", "Lantai 5 · Olahraga & altar Sakyamuni"]];
     function renderTop() {
       $h("hBack").textContent = "← " + t("Overview", "Ringkasan"); $h("hLift").textContent = "🛗 " + t("Lift", "Lift");
       $h("hSnd").textContent = muted ? "🔇" : "🔊"; $h("hSnd").title = muted ? t("Sound on", "Suara nyala") : t("Sound off", "Suara mati");
@@ -4109,7 +4109,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function chantKhyenno() {
       var s = nearest(); if (W.cur === 2) faceTo(0, -25); else if (s && s.fx != null) faceTo(s.fx, s.fz);
       toast(t("Chanting Karmapa Khyenno, 21 times. Move to stop.", "Melafalkan Karmapa Khyenno 21 kali. Bergerak untuk berhenti."), 4200);
-      chantFloat(["Karmapa Khyenno"], 21, 2200, "#ffe9a8", function () { if (W.cur === 3) markNg(4); else addMerit(5); sparkle(me.x, me.y + 2.4, me.z, 22, 1.0, 1.8, 0xffe08a); toast(t("Karmapa Khyenno · 21 ✓", "Karmapa Khyenno · 21 ✓"), 4200); }, t("Karmapa Khyenno", "Karmapa Khyenno"));
+      chantFloat(["Karmapa Khyenno"], 21, 2200, "#ffe9a8", function () { if (W.cur === 4) markNg(4); else addMerit(5); sparkle(me.x, me.y + 2.4, me.z, 22, 1.0, 1.8, 0xffe08a); toast(t("Karmapa Khyenno · 21 ✓", "Karmapa Khyenno · 21 ✓"), 4200); }, t("Karmapa Khyenno", "Karmapa Khyenno"));
     }
     function openAspire() {
       var slot = -1, bd = 1e9; W.lamps.forEach(function (lp, k) { if (!lp.lit) { var d = Math.abs(lp.wx - me.x); if (d < bd) { bd = d; slot = k; } } }); if (slot < 0) slot = Math.floor(Math.random() * W.lamps.length);
