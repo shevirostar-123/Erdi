@@ -209,6 +209,7 @@ site: {
   whatsapp: "",
   address: { en: "Add your center's address in the admin panel.", id: "Tambahkan alamat pusat Dharma Anda di panel admin." },
   instagram: "", youtube: "", facebook: "",
+  contacts: [],
   footerNote: {
     en: "This website is an introduction to the Karma Kagyu tradition. For practice instructions, please receive teachings from a qualified teacher.",
     id: "Situs ini adalah pengantar tradisi Karma Kagyu. Untuk instruksi praktik, mohon menerima ajaran dari guru yang berkualifikasi."
@@ -698,6 +699,17 @@ window.KK_UI = {
       f("whatsapp", "WhatsApp number with country code", "text", { help: "Example: 628123456789 (no + or spaces)." }),
       f("address", "Address", "i18n"),
       f("instagram", "Instagram link (full address)"), f("youtube", "YouTube link"), f("facebook", "Facebook link"),
+      f("contacts", "More contacts and QR codes (shown at the bottom of the site)", "list", {
+        help: "Add as many as you like: a link, WhatsApp, email, phone, plain text, or a QR code picture. Use the arrows to change the order, Delete to remove one.",
+        itemLabel: function (it) { return (T(it.label) || "(new)") + " · " + ({ link: "Link", whatsapp: "WhatsApp", email: "Email", phone: "Phone", text: "Text", qr: "QR code" }[it.type] || ""); },
+        blank: function () { return { type: "link", label: bi(), value: "", image: "", note: bi() }; },
+        fields: [
+          f("type", "Kind", "select", { options: [["link", "Link (website, Instagram, TikTok, Line, Telegram…)"], ["whatsapp", "WhatsApp number"], ["email", "Email address"], ["phone", "Phone number"], ["text", "Plain text (no link)"], ["qr", "QR code picture"]] }),
+          f("label", "Name shown on the website (e.g. TikTok, Office phone, WeChat QR)", "i18n"),
+          f("value", "Link, number, email or text", "text", { help: "Link: full address starting with https://. WhatsApp or phone: digits with country code, e.g. 628123456789. For a QR code you can leave this empty, or put the address the QR opens." }),
+          f("image", "QR code picture (only for the kind “QR code picture”)", "image", { max: 800, help: "Upload the QR image exactly as given by the app." }),
+          f("note", "Small note under it (optional)", "i18n")
+        ] }),
       f("footerNote", "Note at the bottom of the site", "i18nlong")
     ],
     about: [

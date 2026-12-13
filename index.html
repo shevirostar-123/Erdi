@@ -247,6 +247,15 @@ dialog::backdrop { background: rgba(10, 6, 12, .75); }
 .f-name { margin: 0; font-family: var(--display); font-size: 1.6rem; color: var(--parch); }
 .f-tib { margin: 0 0 .5rem; color: var(--gold-2); font-size: 1.3rem; }
 .f-links a { color: var(--gold-2); }
+.f-extra { display: flex; flex-wrap: wrap; gap: 1.2rem 2rem; align-items: flex-start; margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid rgba(217, 164, 65, .25); }
+.f-ct { display: flex; flex-direction: column; gap: .15rem; }
+.f-ct a, .f-ct b { color: var(--gold-2); }
+.f-ct b { font-weight: 600; }
+.f-val { opacity: .85; }
+.f-ct small, .f-qr small { display: block; opacity: .75; font-size: .82rem; }
+.f-qr { margin: 0; text-align: center; max-width: 170px; }
+.f-qr img { display: block; width: 150px; height: 150px; object-fit: contain; background: #fff; padding: 6px; border-radius: 6px; margin: 0 auto .4rem; }
+.f-qr figcaption { color: var(--parch); font-size: .95rem; }
 .f-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(217, 164, 65, .25); font-size: .92rem; }
 .f-bottom a { color: var(--gold-2); }
 
@@ -656,6 +665,7 @@ site: {
   whatsapp: "",
   address: { en: "Add your center's address in the admin panel.", id: "Tambahkan alamat pusat Dharma Anda di panel admin." },
   instagram: "", youtube: "", facebook: "",
+  contacts: [],
   footerNote: {
     en: "This website is an introduction to the Karma Kagyu tradition. For practice instructions, please receive teachings from a qualified teacher.",
     id: "Situs ini adalah pengantar tradisi Karma Kagyu. Untuk instruksi praktik, mohon menerima ajaran dari guru yang berkualifikasi."
@@ -6680,8 +6690,25 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     if (s.youtube) links.push('<a href="' + esc(s.youtube) + '" rel="noopener" target="_blank">YouTube</a>');
     if (s.facebook) links.push('<a href="' + esc(s.facebook) + '" rel="noopener" target="_blank">Facebook</a>');
     if (s.whatsapp) links.push('<a href="https://wa.me/' + esc(String(s.whatsapp).replace(/\D/g, "")) + '" rel="noopener" target="_blank">WhatsApp</a>');
+    var extra = (Array.isArray(s.contacts) ? s.contacts : []).map(function (c) {
+      if (!c) return ""; var lab = esc(T(c.label)), v = String(c.value || "").trim(), note = T(c.note) ? '<small>' + esc(T(c.note)) + "</small>" : "", href = "";
+      if (c.type === "qr") {
+        if (!c.image) return ""; var im = '<img src="' + esc(c.image) + '" alt="' + (lab || "QR") + '" loading="lazy">';
+        if (/^https?:\/\//i.test(v)) im = '<a href="' + esc(v) + '" rel="noopener" target="_blank">' + im + "</a>"; else im = '<a href="' + esc(c.image) + '" rel="noopener" target="_blank">' + im + "</a>";
+        return '<figure class="f-qr">' + im + (lab ? "<figcaption>" + lab + "</figcaption>" : "") + note + "</figure>";
+      }
+      if (!v && !lab) return "";
+      if (c.type === "whatsapp") href = "https://wa.me/" + v.replace(/\D/g, "");
+      else if (c.type === "email") href = "mailto:" + v;
+      else if (c.type === "phone") href = "tel:" + v.replace(/[^\d+]/g, "");
+      else if (c.type === "link") href = /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : "https://" + v;
+      if (/^\s*(javascript|data|vbscript):/i.test(href)) href = "";
+      var shown = c.type === "link" || c.type === "text" || !lab ? (lab || v) : lab, tail = c.type === "text" ? (lab && v ? " " + esc(v) : "") : (c.type !== "link" && lab && v ? ' <span class="f-val">' + esc(v) + "</span>" : "");
+      var main = href ? '<a href="' + esc(href) + '" rel="noopener" target="_blank">' + esc(shown) + "</a>" : "<b>" + esc(shown) + "</b>";
+      return '<div class="f-ct">' + main + tail + note + "</div>";
+    }).join("");
     $("#footer").innerHTML = '<div class="wrap f-grid"><div><p class="f-name">' + esc(s.name) + '</p><p lang="bo" class="f-tib">' + esc(s.tibetan) + "</p><p>" + esc(T(s.footerNote)) + "</p></div>" +
-      "<div><p>" + (s.email ? '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + "</a><br>" : "") + esc(T(s.address)) + "</p><p class='f-links'>" + links.join(" · ") + "</p></div></div>" +
+      "<div><p>" + (s.email ? '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + "</a><br>" : "") + esc(T(s.address)) + "</p><p class='f-links'>" + links.join(" · ") + "</p></div></div>" + (extra ? '<div class="wrap f-extra">' + extra + "</div>" : "") +
       '<div class="wrap f-bottom"><span>' + esc(T(s.dedication)) + '</span><span><a href="#top">' + esc(ui().back) + '</a> · <a href="admin.html" rel="nofollow">' + esc(ui().admin) + "</a></span></div>";
   }
 
