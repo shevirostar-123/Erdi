@@ -5997,7 +5997,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     /* vehicles may use the street and the pavement only: never the yard behind the gate, and never the building */
     function blocked(x, z) {
       if (W.blocked(x, z)) return true;
-      if (me.ride && W.cur === 0 && x < 60 && x > -60 && z < W.FL + 0.35 + (me.ride.rad || 0.8) && z <= me.z + 1e-6) { me.yardNo = performance.now(); return true; }
+      if (me.ride && W.cur === 0 && z < W.FL + 0.35 + (me.ride.rad || 0.8) && z <= me.z + 1e-6) { me.yardNo = performance.now(); return true; }
       return false;
     }
     function pushOut(p, rad, cols) {
