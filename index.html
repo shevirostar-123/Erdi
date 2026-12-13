@@ -584,6 +584,14 @@ body.home3d .nav:not(.solid) { background: linear-gradient(rgba(8, 6, 22, .72), 
 .hud.kk-medmode .hb, .hud.kk-medmode .hud-bar button, .hud.kk-medmode .hud-chips button { pointer-events: none !important; }
 @media (prefers-reduced-motion: reduce) { #kkMed { animation: none; } }
 
+/* loading cover while the 3D center opens */
+#load3d { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, #2b1a3a, #0e0a1c 75%); color: #f3e3c0; transition: opacity .6s ease; }
+#load3d.off { opacity: 0; pointer-events: none; }
+#load3d > div { text-align: center; font-size: 1.1rem; letter-spacing: .04em; }
+#load3d i { display: block; width: 46px; height: 46px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid rgba(243, 227, 192, .25); border-top-color: #e0b552; animation: kkSpin 1s linear infinite; }
+@keyframes kkSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #load3d i { animation-duration: 3s; } }
+
 </style>
 </head>
 <body>
@@ -2591,7 +2599,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       noOff(); var L = -IX + 0.04, R = IX - 0.04, hp = Math.PI / 2, B = -IZ + 0.1;
       function tk(f, key, wall, pos, w, h, y) { var x = wall === "L" ? L : wall === "R" ? R : pos, z = wall === "B" ? B : wall === "F" ? -0.04 : pos, ry = wall === "L" ? hp : wall === "R" ? -hp : wall === "F" ? Math.PI : 0; thangka(f, key, x, y || 2.55, z, ry, w, h, 1.15); }
       // floor 1
-      tk(1, "medicine", "L", -14, 1.9, 2.6); tk(1, "whitetara", "L", -19.0, 1.9, 2.6); tk(1, "amitabha", "L", -23.5, 1.3, 2.3); tk(1, "greentara", "R", -19, 1.9, 2.6); tk(1, "chenrezig", "B", 3.0, 1.3, 2.3); tk(1, "maitreya", "F", -3.0, 1.4, 2.2); tk(1, "vajrapani", "F", 3.0, 1.4, 2.2);
+      tk(1, "medicine", "L", -14, 1.9, 2.6); tk(1, "whitetara", "L", -19.0, 1.9, 2.6); tk(1, "amitabha", "L", -23.5, 1.3, 2.3); tk(1, "greentara", "R", -19, 1.9, 2.6); tk(1, "chenrezig", "L", -9.0, 1.3, 2.3); tk(1, "maitreya", "F", -3.0, 1.4, 2.2); tk(1, "vajrapani", "F", 3.0, 1.4, 2.2);
       // floor 3
       tk(3, "sakyamuni", "B", -3.0, 1.4, 2.2); tk(3, "mahakala", "L", -19.0, 1.9, 2.6); tk(3, "guru", "L", -8.2, 1.3, 2.3); tk(3, "greentara", "L", -23.7, 1.3, 2.3); tk(3, "whitetara", "B", 5.6, 1.5, 2.3);
       // floor 4
@@ -3433,6 +3441,60 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         }
         W.reWear(p);
       };
+      /* ---------- smartphone in the hand with a live screen (feed, chat, selfie) ---------- */
+      W.phoneActive = [];
+      W.phoneUse = function (p, mode) {
+        var P = p.phoneUse;
+        if (!P) {
+          var g = new THREE.Group(), cn = document.createElement("canvas"); cn.width = 96; cn.height = 192;
+          var tx = new THREE.CanvasTexture(cn); tx.colorSpace = THREE.SRGBColorSpace;
+          g.add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.205, 0.013), new THREE.MeshStandardMaterial({ color: 0x14161c, metalness: 0.6, roughness: 0.3 })));
+          var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.19), new THREE.MeshBasicMaterial({ map: tx, fog: false })); scr.position.z = 0.0072; g.add(scr);
+          var gl = additive(texWarm, 0.55, 0.55, 0.0); gl.material.color.setHex(0xbcd8ff); gl.position.set(0, 0, 0.12); g.add(gl);
+          g.position.set(0, -0.5, 0.17); g.rotation.set(Math.PI * 0.75, Math.PI, 0); g.scale.setScalar(2.1); g.visible = false; p.arms[1].add(g);
+          P = p.phoneUse = { g: g, cn: cn, cx: cn.getContext("2d"), tx: tx, gl: gl, mode: null, t: 0, flash: 0, acc: 9, seed: Math.random() * 9 };
+        }
+        var ix = W.phoneActive.indexOf(P);
+        if (!mode) { P.g.visible = false; P.mode = null; p.phoneMode = null; if (ix >= 0) W.phoneActive.splice(ix, 1); if (p.worn && p.worn.phone) p.worn.phone.forEach(function (o) { o.visible = true; }); return; }
+        if (p.worn && p.worn.phone) p.worn.phone.forEach(function (o) { o.visible = false; });
+        P.mode = mode; p.phoneMode = mode; P.t = 0; P.flash = 0; P.acc = 9; P.g.visible = true; if (ix < 0) W.phoneActive.push(P);
+      };
+      W.phoneFlash = function (p) { if (p.phoneUse) p.phoneUse.flash = 1; };
+      function phoneDraw(P) {
+        var q = P.cx, w = 96, h = 192, t = P.t, m = P.mode, i;
+        q.fillStyle = "#0c0f18"; q.fillRect(0, 0, w, h);
+        if (m === "scroll") {
+          var pg = t / 1.7, k = Math.floor(pg), fr = pg - k, es = fr < 0.35 ? fr / 0.35 : 1; es = es * es * (3 - 2 * es); var off = (k + es) * 150;
+          for (i = k - 1; i <= k + 2; i++) {
+            var y0 = i * 150 - off + 18, hu = ((i * 67 + P.seed * 40) % 360 + 360) % 360;
+            var gr = q.createLinearGradient(0, y0, 0, y0 + 110); gr.addColorStop(0, "hsl(" + hu + ",70%,58%)"); gr.addColorStop(1, "hsl(" + (hu + 50) + ",65%,28%)"); q.fillStyle = gr; q.fillRect(4, y0, 88, 110);
+            q.fillStyle = "rgba(255,255,255,.85)"; q.beginPath(); q.arc(48, y0 + 44, 17, 0, 6.3); q.fill(); q.fillRect(30, y0 + 64, 36, 30);
+            q.fillStyle = "#fff"; q.fillRect(8, y0 + 118, 46, 5); q.fillStyle = "#8a93a8"; q.fillRect(8, y0 + 128, 70, 4);
+            q.fillStyle = "#ff4d6d"; q.font = "bold 16px Arial"; q.fillText("♥", 74, y0 + 124);
+          }
+          if (fr > 0.55 && fr < 0.85 && k % 2 === 0) { q.globalAlpha = 1 - (fr - 0.55) / 0.3; q.fillStyle = "#ff4d6d"; q.font = "bold 46px Arial"; q.textAlign = "center"; q.fillText("♥", 48, 100); q.textAlign = "left"; q.globalAlpha = 1; }
+        } else if (m === "chat") {
+          q.fillStyle = "#1f6f5c"; q.fillRect(0, 0, w, 24); q.fillStyle = "#e8f5ee"; q.beginPath(); q.arc(12, 12, 7, 0, 6.3); q.fill(); q.fillRect(24, 8, 40, 5);
+          var n = Math.floor(t / 1.0), lens = [44, 60, 34, 52, 26, 58, 40, 48];
+          for (i = Math.max(0, n - 6); i <= n; i++) { var me2 = i % 2 === 1, ln = lens[i % lens.length], y = 34 + (i - Math.max(0, n - 6)) * 24; if (n > 6) y -= 0; q.fillStyle = me2 ? "#2f8f5f" : "#2a3142"; var bx0 = me2 ? 90 - ln - 4 : 6; q.fillRect(bx0, y, ln + 4, 17); q.fillStyle = me2 ? "#d9f7e4" : "#9aa5bd"; q.fillRect(bx0 + 4, y + 6, ln - 4, 3); }
+          var dot = Math.floor(t * 4) % 3; q.fillStyle = "#2a3142"; q.fillRect(6, 168, 30, 16); q.fillStyle = "#9aa5bd"; for (i = 0; i <= dot; i++) { q.beginPath(); q.arc(13 + i * 8, 176, 2.4, 0, 6.3); q.fill(); }
+        } else {
+          var gr2 = q.createLinearGradient(0, 0, 0, h); gr2.addColorStop(0, "#3a4258"); gr2.addColorStop(1, "#1b2030"); q.fillStyle = gr2; q.fillRect(0, 0, w, h);
+          q.fillStyle = "#e9b894"; q.beginPath(); q.arc(48, 78, 28, 0, 6.3); q.fill(); q.fillStyle = "#17110f"; q.beginPath(); q.arc(48, 66, 29, 3.3, 6.1); q.fill(); q.fillStyle = "#c83a3a"; q.fillRect(22, 118, 52, 44);
+          q.fillStyle = "#17110f"; q.fillRect(38, 80, 4, 4); q.fillRect(54, 80, 4, 4); q.strokeStyle = "#8a2f2a"; q.lineWidth = 2; q.beginPath(); q.arc(48, 92, 7, 0.2, 2.9); q.stroke();
+          q.strokeStyle = "rgba(255,255,255,.35)"; q.lineWidth = 1; q.strokeRect(10, 30, 76, 100);
+          q.strokeStyle = "#fff"; q.lineWidth = 3; q.beginPath(); q.arc(48, 172, 10, 0, 6.3); q.stroke(); q.fillStyle = "#fff"; q.beginPath(); q.arc(48, 172, 6.5, 0, 6.3); q.fill();
+        }
+        if (P.flash > 0) { q.fillStyle = "rgba(255,255,255," + Math.min(1, P.flash * 1.3) + ")"; q.fillRect(0, 0, w, h); }
+        q.fillStyle = "rgba(255,255,255,.55)"; q.fillRect(34, 2, 28, 3);
+        P.tx.needsUpdate = true;
+      }
+      W.tick.push(function (dt, tt) {
+        var L = W.phoneActive; for (var i = 0; i < L.length; i++) {
+          var P = L[i]; P.t += dt; P.flash = Math.max(0, P.flash - dt * 2.6); P.acc += dt; P.gl.material.opacity = 0.22 + 0.1 * Math.sin(tt * 7) + P.flash * 0.6;
+          if (P.acc >= 0.083 || P.flash > 0) { P.acc = 0; phoneDraw(P); }
+        }
+      });
       W.reWear = function (p) { var s = p.worn && p.worn.shirt && p.worn.shirt.length; if (s) { p.sash.visible = p.cross.visible = false; } else if (p.look) { p.sash.visible = p.cross.visible = p.look.outfit === "robe"; } };
       W.tick.push(function (dt, t) { W.twk.forEach(function (m) { m.emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 3.2 + m.userData.ph); }); });
       /* a gifted car gets its own reserved parking bay on the road row in front of the gate: ambient vehicles that overlap the bay are moved away, so it is always reachable */
@@ -3934,7 +3996,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     /* ---------- HUD ---------- */
     var hud = document.createElement("div"); hud.className = "hud";
     hud.innerHTML = '<div class="hud-tl"><div class="hud-place" id="hPlace"></div><div class="hud-path" role="button" tabindex="0" id="hPathBox"><i id="hPathN"></i><div><small id="hPathT"></small><span id="hPathNext"></span></div></div></div>' +
-      '<div class="hud-tr"><button type="button" class="hb" id="hBack"></button><button type="button" class="hb ic" id="hSnd"></button><button type="button" class="hb ic" id="hDay"></button><button type="button" class="hb ic" id="hRain"></button><button type="button" class="hb" id="hLift"></button><button type="button" class="hb" id="hName"></button><button type="button" class="hb" id="hLook"></button><button type="button" class="hb" id="hChat"></button><span class="hb merit" id="hMerit"></span></div>' +
+      '<div class="hud-tr"><button type="button" class="hb" id="hBack"></button><button type="button" class="hb ic" id="hSnd"></button><button type="button" class="hb ic" id="hDay"></button><button type="button" class="hb ic" id="hRain"></button><button type="button" class="hb" id="hLift"></button><button type="button" class="hb" id="hName"></button><button type="button" class="hb" id="hLook"></button><button type="button" class="hb" id="hPhone"></button><button type="button" class="hb" id="hChat"></button><span class="hb merit" id="hMerit"></span></div>' +
       '<div class="hud-toast" id="hToast" role="status" aria-live="polite"></div><div class="hud-chips" id="hChips"></div><div class="hud-bar" id="hBar"></div><button type="button" class="hb ic hud-eye" id="hHide"></button>';
     host.appendChild(hud);
     var fade = document.createElement("div"); fade.className = "hud-fade"; host.appendChild(fade);
@@ -4004,7 +4066,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       $h("hBack").textContent = "← " + t("Overview", "Ringkasan"); $h("hLift").textContent = "🛗 " + t("Lift", "Lift");
       $h("hSnd").textContent = muted ? "🔇" : "🔊"; $h("hSnd").title = muted ? t("Sound on", "Suara nyala") : t("Sound off", "Suara mati");
       var rm = W.rainMode || "auto"; $h("hRain").textContent = rm === "rain" ? "🌧️" : rm === "dry" ? "🌤️" : "🌦️"; $h("hRain").title = t("Weather: ", "Cuaca: ") + (rm === "rain" ? t("rain", "hujan") : rm === "dry" ? t("dry", "kering") : t("auto (rainy season)", "otomatis (musim hujan)")); var day = state.todGoal > 0.5; $h("hDay").textContent = day ? "🌙" : "☀️"; $h("hDay").title = day ? t("Switch to night", "Ganti ke malam") : t("Switch to day", "Ganti ke siang");
-      $h("hLook").textContent = "🧍 " + t("Look", "Tampilan"); $h("hChat").textContent = "💬 " + t("Chat", "Chat"); $h("hName").textContent = "✎ " + (myName || t("Your name", "Nama Anda")); var pn = W.cur === 0 && atTergar() ? ["Tergar Meditation Center · Jakarta", "Tergar Meditation Center · Jakarta"] : FN[W.cur]; $h("hPlace").textContent = t(pn[0], pn[1]);
+      $h("hLook").textContent = "🧍 " + t("Look", "Tampilan"); $h("hPhone").textContent = "📱 " + t("Phone", "Ponsel"); $h("hChat").textContent = "💬 " + t("Chat", "Chat"); $h("hName").textContent = "✎ " + (myName || t("Your name", "Nama Anda")); var pn = W.cur === 0 && atTergar() ? ["Tergar Meditation Center · Jakarta", "Tergar Meditation Center · Jakarta"] : FN[W.cur]; $h("hPlace").textContent = t(pn[0], pn[1]);
     }
     var BAR = [["pray", "🙏", "Pray", "Berdoa"], ["bow", "🙇", "Bow", "Sujud"], ["nama", "🧎", "Namaskara", "Namaskara"], ["meditate", "🧘", "Meditate", "Meditasi"], ["mantra", "🎵", "Mantra", "Mantra"], ["prayers", "📜", "Prayers", "Doa"]];
     function renderBar() { $h("hBar").innerHTML = BAR.map(function (x) { return '<button type="button" data-a="' + x[0] + '"><span>' + x[1] + "</span><em>" + t(x[2], x[3]) + "</em></button>"; }).join(""); }
@@ -4020,6 +4082,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       else if (b.id === "hLift") openLift();
       else if (b.id === "hName") askName(true);
       else if (b.id === "hLook") openLook();
+      else if (b.id === "hPhone") openPhone();
       else if (b.id === "hChat") { if (chatBar.hidden) openChat(); else closeChat(); }
     });
     /* menu visibility: 0 = full, 1 = compact (icons only, no side panels), 2 = hidden (only the eye button stays) */
@@ -4153,7 +4216,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function faceTo(x, z) { me.rot = Math.atan2(x - me.x, z - me.z); player.g.rotation.y = me.rot; }
     var gearProps = [], barProp = null, gT = 0, gRep = 0, _v0 = null, _v1 = null;
     function clearProps() { gearProps.forEach(function (o) { if (o.parent) o.parent.remove(o); }); gearProps = []; barProp = null; }
-    function unseat() { if (med) medEnd(false); var sg = me.seated && me.seated.gear; if (sg) { sg.active = false; if (sg.bar) sg.bar.visible = true; } clearProps(); player.force = 0; me.seated = null; me.sitY = 0; c.setSit(player, false); player.g.rotation.x = 0; if (nameSp) nameSp.position.set(0, 2.55, 0); }
+    function unseat() { if (med) medEnd(false); if (ph) phEnd(false); var sg = me.seated && me.seated.gear; if (sg) { sg.active = false; if (sg.bar) sg.bar.visible = true; } clearProps(); player.force = 0; me.seated = null; me.sitY = 0; c.setSit(player, false); player.g.rotation.x = 0; if (nameSp) nameSp.position.set(0, 2.55, 0); }
     function nearGear() { if (me.seated) return null; var best = null, bd = 1.5; (W.gears || []).forEach(function (gr) { if (gr.floor !== W.cur || gearTaken(gr)) return; var d = Math.hypot(me.x - gr.ax, me.z - gr.az); if (d < bd) { bd = d; best = gr; } }); return best; }
     function mkBarbell() { var b = new THREE.Group(), mm = new THREE.MeshStandardMaterial({ color: 0x9a9aa4, metalness: 0.8, roughness: 0.35 }), pm = new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.6 }), rm = new THREE.MeshStandardMaterial({ color: 0xb02a36, roughness: 0.5 }); var r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.9, 8), mm); r.rotation.z = Math.PI / 2; b.add(r); [-1, 1].forEach(function (sd) { [0, 1].forEach(function (k) { var p = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.07, 18), k ? rm : pm); p.rotation.z = Math.PI / 2; p.position.x = sd * (0.78 - k * 0.09); b.add(p); }); }); return b; }
     function mkDumbbell() { var b = new THREE.Group(), mm = new THREE.MeshStandardMaterial({ color: 0x9a9aa4, metalness: 0.8, roughness: 0.35 }), pm = new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.6 }); var r = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.4, 8), mm); r.rotation.z = Math.PI / 2; b.add(r); [-1, 1].forEach(function (sd) { var p = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.09, 14), pm); p.rotation.z = Math.PI / 2; p.position.x = sd * 0.2; b.add(p); }); return b; }
@@ -4229,6 +4292,16 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }
     var chantT = 0, actAnchor = null, panelAnchor = null, panelKeep = false;
     /* merit comes from practice done in a sacred place: before a statue, a thangka, in a puja, or in the Ngondro */
+    /* a full prostration needs a clean, open, sacred place: in front of an altar, statue or thangka. Never on a vehicle, on a seat, near the fire, in the street or just anywhere. */
+    function namaOk(s) {
+      var no = function (en, id) { toast(t(en, id), 3800); return false; };
+      if (me.ride) return no("Get off the vehicle first. A prostration is not done on a vehicle.", "Turun dari kendaraan dulu. Sujud penuh tidak dilakukan di atas kendaraan.");
+      if (me.seated) return no("Stand up first, then prostrate.", "Berdiri dulu, lalu bersujud.");
+      if (W.cur === 0 && W.fire && Math.hypot(me.x - W.fire.x, me.z - W.fire.z) < 4.6) return no("Too close to the fire. Step back, it would burn you!", "Terlalu dekat api. Mundur, nanti terbakar!");
+      if (W.cur === 0 && me.z > W.FL - 0.5) return no("Not in the street. Prostrate in front of an altar, statue or thangka.", "Jangan di jalan. Bersujudlah di depan altar, arca atau thangka.");
+      if (!(s && /^(tk_|ngondro[1-4]$|rem[1-4]$|priv[12]$|zhambala$|altar2$|deities$|shelf2$|sak$|tg_altar$|tg_guru$)/.test(s.id))) return no("Namaskara is done in a clean, open place in front of an altar, statue or thangka, not here.", "Namaskara dilakukan di tempat bersih dan lapang di depan altar, arca atau thangka, bukan di sini.");
+      return true;
+    }
     function sacredOk() { if (pj && pj.on) return true; var s = nearest(); return !!(s && /^(tk_|ngondro[1-4]$|rem[1-4]$|priv[12]$|zhambala$|altar2$|deities$|shelf2$|sak$|bonfire$|tg_altar$|tg_guru$)/.test(s.id)); }
     function meritHere(n) { if (sacredOk()) { addMerit(n); return true; } toast(t("No merit here. Bow, pray and chant in front of a statue, a thangka, or in a puja.", "Tidak ada pahala di sini. Bersujud, berdoa dan melafal di depan arca, thangka, atau saat puja."), 4800); return false; }
     function anchorHere() { actAnchor = { x: me.x, z: me.z, f: W.cur }; }
@@ -4251,6 +4324,16 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         mantraText(line, me.x, me.y + 2.5, me.z, "#fff6cc"); purify(me.x, me.y, me.z, (k - 1) % lines.length === 0); setTimeout(one, typeof gap === "function" ? gap(line) : gap);
       })();
     }
+    /* words rise from the head line by line (used for the candle aspiration and the dedication chant) */
+    function wrapWords(txt, n) { var out = [], cur = ""; String(txt || "").replace(/\s+/g, " ").trim().split(" ").forEach(function (w) { if (cur && (cur + " " + w).length > n) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w; }); if (cur) out.push(cur); return out; }
+    function riseLines(lines, gap, col, until, pz) {
+      if (!lines.length) return; var tok = ++zTok, k = 0; if (!pz) c.setPose(player, "chant", lines.length * 3.5 + 6);
+      (function one() {
+        if (tok !== zTok) return; if (until ? !until() : k >= lines.length) { if (!pz && !until) { c.setPose(player, "pray", 2.4); sfx.bell(); } return; }
+        var line = lines[k % lines.length]; k++; mantraText(line, me.x, me.y + 2.5, me.z, col || "#fff6cc"); purify(me.x, me.y, me.z, false); setTimeout(one, gap ? gap(line) : 1800 + line.length * 55);
+      })();
+    }
+    function prayerLinesOf(id) { var it = prayerItems().filter(function (p) { return p.id === id; })[0]; return it ? String(tr(it.text) || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean) : []; }
     function chantVajra() {
       var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz); var it = prayerItems().filter(function (p) { return p.id === "vajrasattva"; })[0], ls = String(it ? tr(it.text) : "Om Vajrasattva Samaya Manupalaya").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
       toast(t("Reciting the Vajrasattva 100-syllable mantra, 3 rounds. Move to stop.", "Melafalkan mantra 100 suku kata Vajrasattva, 3 putaran. Bergerak untuk berhenti."), 4600);
@@ -4283,6 +4366,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         ev.preventDefault(); var nm = w.querySelector(".kk-n").value.trim(), ws = wi.value.trim(); closePanel(); c.setPose(player, "pray", 3.2); sfx.bowl(); addMerit(2);
         if (opts.onLight) opts.onLight(slot, nm, ws); else if (opts.onLamp) opts.onLamp(slot);
         step("zhambala"); toast(t("The candle is lit with your aspiration. 🙏", "Lilin menyala dengan aspirasi Anda. 🙏"), 4200);
+        var al = []; if (nm) al.push("🪔 " + nm); wrapWords(ws || t("May all beings be happy and free from suffering.", "Semoga semua makhluk bahagia dan bebas dari penderitaan."), 34).forEach(function (l) { al.push(l); }); riseLines(al.slice(0, 6), function (l) { return 1900 + l.length * 50; }, "#ffe9a8");
       });
     }
     var ACT = {
@@ -4306,7 +4390,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       ng4t: ["📜", function () { return t("Mantra text", "Teks mantra"); }, function () { openPrayer("guruyoga"); }],
       lie: ["🛏", function () { return t("Lie down & sleep", "Berbaring & tidur"); }, function () { var b = nearBed(); if (b) E.lie(b.i); }],
       getup: ["🧍", function () { return t("Get up", "Bangun"); }, function () { E.stand(); }],
-      nama: ["🧎", function () { return "Namaskara"; }, function () { var s = nearest(); if (s && s.id === "zhambala") faceTo(0, -24); else if (s && s.fx != null) faceTo(s.fx, s.fz); else if (W.cur === 0 && Math.hypot(me.x - W.fire.x, me.z - W.fire.z) < 8) faceTo(0, -2); prostrations(3, function () { meritHere(3); step("nama"); sparkle(me.x, me.y + 1.8, me.z, 10, 0.6, 1.2); }); }],
+      nama: ["🧎", function () { return "Namaskara"; }, function () { var s = nearest(); if (!namaOk(s)) return; if (s && s.id === "zhambala") faceTo(0, -24); else if (s && s.fx != null) faceTo(s.fx, s.fz); else if (W.cur === 0 && Math.hypot(me.x - W.fire.x, me.z - W.fire.z) < 8) faceTo(0, -2); prostrations(3, function () { meritHere(3); step("nama"); sparkle(me.x, me.y + 1.8, me.z, 10, 0.6, 1.2); }); }],
       pray: ["🙏", function () { return t("Pray", "Berdoa"); }, function () { var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz); c.setPose(player, "pray", 3.4); sfx.bowl(); if (meritHere(1)) toast(t("May all beings be happy.", "Semoga semua makhluk berbahagia.")); sparkle(me.x, me.y + 1.8, me.z, 10, 0.5); if (s && s.id === "sak") { W.beamBoost = 1; sparkle(me.x, me.y + 2, me.z - 2, 16, 1.2, 2.4); } }],
       bow: ["🙇", function () { return t("Bow", "Sujud"); }, function () { var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz); c.setPose(player, "bow", 2.6); setTimeout(sfx.thud, 700); if (meritHere(1)) toast(t("You bow with respect.", "Anda bersujud dengan hormat.")); }],
       mantra: ["🎵", function () { return "Mantra"; }, function () { var s = nearest(); if (s && s.id === "zhambala") { zChant(); return; } if (s && /^ngondro[1234]$/.test(s.id)) { ngChant(+s.id.slice(-1)); return; } if (W.cur === 2) { chantKhyenno(); return; } if (chantT > 0) { chantT = 0; sfx.chant(false); c.setPose(player, "idle"); return; } chantT = 24; c.setPose(player, "chant", 24); sfx.chant(true); sfx.bowl(196); meritHere(2); mantraText("Om Mani Padme Hum", me.x, me.y + 2.5, me.z, "#fff6cc"); purify(me.x, me.y, me.z, true); }],
@@ -4450,7 +4534,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         var wait = function (n) { if (pj.recited || n >= 45 || !pjHere()) { enjoy(); } else pjAt(1000, function () { wait(n + 1); }); }; pjAt(12000, function () { wait(12); });
       });
       function enjoy() { if (pj.phase !== "mantra") return; pj.phase = "enjoy"; W.pjPhase("enjoy"); sfx.bowl(); pjRefresh(); toast(pj.recited || !pjHere() ? t("Now everyone enjoys the Kalpe 😋", "Sekarang semua menikmati Kalpe 😋") : t("Everyone enjoys the Kalpe. Recite the mantra first, then you may too.", "Semua menikmati Kalpe. Bacalah mantra dulu, lalu Anda boleh menikmatinya."), 5000); var a = seatedCrew(); a.slice(0, 4).forEach(function (p, i) { setTimeout(function () { if (pj.on) say(p, "😋", 2200); }, 2000 + i * 2500 * E.pujaK); }); pjAt(32000, function () { if (pj.phase === "enjoy") toChant2(); }); }
-      function toChant2() { if (pj.phase === "chant2" || !pj.on) return; pj.phase = "chant2"; W.pjPhase("chant2"); W.pjTake(player); sfx.chant(true); toast(t("Dedication chanting 🙏  Dedicate the merit to all beings.", "Lantunan dedikasi 🙏  Dedikasikan kebajikan untuk semua makhluk."), 5000); pjRefresh(); pjAt(40000, function () { E.pujaEnd(false); }); }
+      function toChant2() { if (pj.phase === "chant2" || !pj.on) return; pj.phase = "chant2"; W.pjPhase("chant2"); W.pjTake(player); sfx.chant(true); toast(t("Dedication chanting 🙏  Dedicate the merit to all beings.", "Lantunan dedikasi 🙏  Dedikasikan kebajikan untuk semua makhluk."), 5000); pjRefresh(); try { riseLines(prayerLinesOf("dedication"), function (l) { return 2600 + l.length * 40; }, "#ffe9a8", function () { return pj.on && pj.phase === "chant2"; }, true); } catch (e) {} pjAt(40000, function () { E.pujaEnd(false); }); }
       pj.toChant2 = toChant2;
     };
     E.kalpeToggle = function () {
@@ -4863,12 +4947,47 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     };
     /* ---------- dharma talks, thangka details, candle notes ---------- */
     var dtLast = -1;
-    function dharmaTalk(who, low) {
-      var D = KK_TEACH.DT, k; do { k = (Math.random() * D.length) | 0; } while (k === dtLast && D.length > 1); dtLast = k; var d = D[k], thanked = false;
+    function dharmaTalk(who, low, idx) {
+      var D = KK_TEACH.DT, k = idx; if (k == null) { do { k = (Math.random() * D.length) | 0; } while (k === dtLast && D.length > 1); } dtLast = k; var d = D[k], thanked = false;
       var w = openCard("<h3>📿 " + t("A Dharma talk", "Ceramah Dharma") + (who ? " · " + esc(who) : "") + '</h3><p class="kk-mean">' + esc(d[0]) + '</p><div class="kk-lines"><p>' + esc(t(d[1], d[2])) + "</p></div>" + (low ? "<p><b>" + esc(t("Your merit is low. Take a small step today: a candle, a mantra, a bow, a kind word.", "Pahala Anda masih rendah. Ambil satu langkah kecil hari ini: lilin, mantra, sujud, atau kata ramah.")) + "</b></p>" : "") + '<div class="kk-btns"><button type="button" class="kk-go" data-d="thx">🙏 ' + t("Thank you", "Terima kasih") + '</button><button type="button" data-d="more">' + t("Another teaching", "Ajaran lain") + '</button><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>");
       w.querySelector('[data-d="thx"]').addEventListener("click", function () { if (!thanked) { thanked = true; addMerit(2); sfx.bell(); sparkle(me.x, me.y + 2.2, me.z, 10, 0.6, 1.2); toast(t("Merit +2 for listening 🙏", "Pahala +2 karena mendengarkan 🙏"), 2600); } closePanel(); });
       w.querySelector('[data-d="more"]').addEventListener("click", function () { dharmaTalk(who, low); });
       w.querySelector(".kk-x").addEventListener("click", closePanel);
+    }
+
+
+    /* ---------- using the smartphone: scroll a feed, message a friend, take a selfie ---------- */
+    var ph = null;
+    var PH_TXT = { scroll: ["Scrolling the feed…", "Menggulir beranda…"], chat: ["Messaging a friend…", "Mengirim pesan ke teman…"], selfie: ["Selfie time!", "Waktunya selfie!"] };
+    function openPhone() {
+      if (ph) { phEnd(false); return; }
+      if (me.ride) { toast(t("Not while riding! Park first and get off.", "Jangan sambil berkendara! Parkir dan turun dulu."), 3400); return; }
+      if (pj && pj.on) { toast(t("Please keep the phone away during the puja 🙏", "Mohon simpan ponsel selama puja 🙏"), 3600); return; }
+      if (sacredOk()) { toast(t("Please keep the phone away in front of the altar, statue or thangka 🙏", "Mohon simpan ponsel di depan altar, arca atau thangka 🙏"), 3800); return; }
+      if (me.seated && (me.seated.gear || me.seated.lying)) { toast(t("Get up first.", "Berdiri dulu."), 2600); return; }
+      if (med) return;
+      var w = openCard("<h3>📱 " + t("Smartphone", "Ponsel") + '</h3><p class="kk-mean">' + esc(t("Take out your phone. Move to put it away.", "Keluarkan ponsel Anda. Bergerak untuk menyimpannya.")) + '</p><div class="kk-btns kk-med-row"><button type="button" data-m="scroll">📱 ' + t("Scroll the feed", "Gulir beranda") + '</button><button type="button" data-m="chat">💬 ' + t("Message a friend", "Kirim pesan") + '</button><button type="button" data-m="selfie">🤳 ' + t("Take a selfie", "Selfie") + '</button></div><div class="kk-btns"><button type="button" data-no="1">' + t("Not now", "Nanti") + '</button></div><button type="button" class="kk-x" aria-label="Close">×</button>');
+      w.querySelectorAll("[data-m]").forEach(function (b) { b.addEventListener("click", function () { startPhone(b.getAttribute("data-m")); }); });
+      w.querySelector("[data-no]").addEventListener("click", closePanel); w.querySelector(".kk-x").addEventListener("click", closePanel);
+    }
+    E.phone = openPhone;
+    function startPhone(mode) {
+      closePanel(); E.cancel(); player.phoneMode = mode; W.phoneUse(player, mode); c.setPose(player, "phone", 0); player.phoneMode = mode;
+      ph = { mode: mode, t: 0, n: 0, dur: mode === "selfie" ? 13 : 12 };
+      var tx = PH_TXT[mode]; floatText("📱 " + t(tx[0], tx[1]), me.x, me.y + 2.9, me.z, "#cfe3ff"); sfx.tick();
+    }
+    function phEnd(done) {
+      var p0 = ph; if (!p0) return; ph = null; W.phoneUse(player, null); player.phoneMode = null; if (player.pose === "phone") c.setPose(player, "idle", 0);
+      if (done) toast(p0.mode === "selfie" ? t("📸 Nice selfie! Phone away.", "📸 Selfie bagus! Ponsel disimpan.") : t("Phone away 🙏", "Ponsel disimpan 🙏"), 2800);
+    }
+    E.phoneEnd = function () { phEnd(false); };
+    function phUpdate(dt) {
+      var p0 = ph; if (!p0) return; p0.t += dt; var tt2 = p0.t;
+      if (p0.mode === "scroll") { var k = Math.floor(tt2 / 1.7); if (k > p0.n) { p0.n = k; sfx.tick(); if (k % 3 === 0) floatText("♥", me.x + rnd(-0.4, 0.4), me.y + 2.4, me.z, "#ff6b86"); } }
+      else if (p0.mode === "chat") { var k2 = Math.floor(tt2 / 1.0); if (k2 > p0.n) { p0.n = k2; sfx.tick(); if (k2 % 2 === 1) say(player, pick(["😄", "Tashi Delek 🙏", "On my way!", "👍", "Thank you!", "See you soon 😊", "Haha 😂"]), 1800); } }
+      else { if (p0.n === 0 && tt2 > 2.6) { p0.n = 1; floatText("3 · 2 · 1", me.x, me.y + 2.8, me.z, "#fff"); } if (p0.n === 1 && tt2 > 4.6) { p0.n = 2; W.phoneFlash(player); sfx.tick(); setTimeout(sfx.slide, 80); sparkle(me.x, me.y + 2.0, me.z - 0.4, 10, 0.5, 0.6, 0xffffff); floatText("📸", me.x, me.y + 2.9, me.z, "#fff"); }
+        if (p0.n === 2 && tt2 > 8.4) { p0.n = 3; W.phoneFlash(player); sfx.tick(); setTimeout(sfx.slide, 80); sparkle(me.x, me.y + 2.0, me.z - 0.4, 10, 0.5, 0.6, 0xffffff); floatText("📸 ✌️", me.x, me.y + 2.9, me.z, "#fff"); } }
+      if (tt2 >= p0.dur) phEnd(true);
     }
 
     /* ---------- meditation: sit on the spot, breathe with the light, earn merit ---------- */
@@ -4996,21 +5115,26 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     };
     /* ---------- speech bubbles, talking to people, chat ---------- */
     var bubbles = [];
-    function killBubble(b) { b.p.g.remove(b.sp); b.sp.material.map.dispose(); b.sp.material.dispose(); }
-    function say(p, text, ms) {
-      if (!p || !p.g || !text) return; text = String(text).replace(/\s+/g, " ").trim().slice(0, 90); if (!text) return;
+    E.bubMeshes = [];
+    E.rideNo = function () { toast(t("Vehicles can't enter the yard or the building. Park here and walk in 🙏", "Kendaraan tidak boleh masuk halaman atau gedung. Parkir di sini dan masuk dengan berjalan 🙏"), 4200); };
+    E.bubClick = function (sp) { var b = sp && sp.userData && sp.userData.bub; if (!b || !b.tap) return; var f = b.tap; b.t = 0.01; f(); };
+    function killBubble(b) { var bi = E.bubMeshes.indexOf(b.sp); if (bi >= 0) E.bubMeshes.splice(bi, 1); b.p.g.remove(b.sp); b.sp.material.map.dispose(); b.sp.material.dispose(); }
+    function say(p, text, ms, opt) {
+      if (!p || !p.g || !text) return; text = String(text).replace(/\s+/g, " ").trim(); opt = opt || {}; var cut = false, lim = opt.max || 90, maxL = opt.lines || 4;
+      if (text.length > lim) { text = text.slice(0, lim); text = text.replace(/\s+\S*$/, "") + "…"; cut = true; } if (!text) return;
       for (var i = bubbles.length - 1; i >= 0; i--) if (bubbles[i].p === p) { killBubble(bubbles[i]); bubbles.splice(i, 1); }
       var cn = document.createElement("canvas"), g = cn.getContext("2d"), fs = 34, maxW = 400; g.font = "600 " + fs + "px system-ui, sans-serif";
       var words = text.split(" "), lines = [], cur = "";
-      words.forEach(function (w) { var tryL = cur ? cur + " " + w : w; if (g.measureText(tryL).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tryL; }); if (cur) lines.push(cur); lines = lines.slice(0, 4);
+      words.forEach(function (w) { var tryL = cur ? cur + " " + w : w; if (g.measureText(tryL).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tryL; }); if (cur) lines.push(cur); if (lines.length > maxL) { lines = lines.slice(0, maxL); cut = true; var ll = lines[maxL - 1]; lines[maxL - 1] = ll.replace(/[….\s]+$/, "") + "…"; }
+      if (opt.hint) lines.push(opt.hint);
       var tw = 0; lines.forEach(function (l) { tw = Math.max(tw, g.measureText(l).width); });
-      var W2 = Math.ceil(tw + 44), H2 = lines.length * 44 + 40, TH = 20; cn.width = W2 + 8; cn.height = H2 + TH + 8; g = cn.getContext("2d");
+      var W2 = Math.ceil(tw + 44), H2 = lines.length * 44 + 40, TH = 20, NL = lines.length; cn.width = W2 + 8; cn.height = H2 + TH + 8; g = cn.getContext("2d");
       g.fillStyle = "rgba(255,251,240,.97)"; g.strokeStyle = "#b8862b"; g.lineWidth = 4; g.beginPath(); if (g.roundRect) g.roundRect(4, 4, W2, H2, 20); else g.rect(4, 4, W2, H2); g.fill(); g.stroke();
       g.beginPath(); g.moveTo(cn.width / 2 - 12, H2 + 3); g.lineTo(cn.width / 2, H2 + TH + 3); g.lineTo(cn.width / 2 + 12, H2 + 3); g.closePath(); g.fillStyle = "rgba(255,251,240,.97)"; g.fill(); g.stroke(); g.fillStyle = "rgba(255,251,240,.97)"; g.fillRect(cn.width / 2 - 11, H2 + 1, 22, 5);
-      g.font = "600 " + fs + "px system-ui, sans-serif"; g.fillStyle = "#3a2214"; g.textAlign = "center"; lines.forEach(function (l, k) { g.fillText(l, cn.width / 2, 48 + k * 44); });
+      g.font = "600 " + fs + "px system-ui, sans-serif"; g.fillStyle = "#3a2214"; g.textAlign = "center"; lines.forEach(function (l, k) { if (opt.hint && k === NL - 1) { g.font = "600 " + (fs - 6) + "px system-ui, sans-serif"; g.fillStyle = "#a0651a"; } g.fillText(l, cn.width / 2, 48 + k * 44); });
       var tx = new THREE.CanvasTexture(cn); tx.colorSpace = THREE.SRGBColorSpace; var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false, depthWrite: false, fog: false })); sp.renderOrder = 30;
       var sc = p.g.scale.y || 1, wu = cn.width / 170, hu = cn.height / 170; sp.scale.set(wu / sc, hu / sc, 1); p.g.add(sp);
-      bubbles.push({ p: p, sp: sp, t: (ms || 4500) / 1000, hu: hu, sc: sc });
+      var bo = { p: p, sp: sp, t: (ms || 4500) / 1000, hu: hu, sc: sc, tap: opt.tap || null }; bubbles.push(bo); if (bo.tap) { sp.userData.bub = bo; E.bubMeshes.push(sp); }
     }
     function bubbleTick(dt) {
       for (var i = bubbles.length - 1; i >= 0; i--) {
@@ -5020,6 +5144,12 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       }
     }
     function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+    /* a sangha member teaches in a speech bubble; if it does not all fit, tap the bubble to read it in a window */
+    function sanghaTeach(p, who, low) {
+      var D = KK_TEACH.DT, k; do { k = (Math.random() * D.length) | 0; } while (k === dtLast && D.length > 1); dtLast = k; var d = D[k], body = t(d[1], d[2]);
+      var full = "📿 " + d[0] + ": " + body, long = full.length > 150;
+      say(p, full, long ? 16000 : 12000, { max: 150, lines: 5, hint: "👆 " + (long ? t("tap to read all", "ketuk untuk baca semua") : t("tap to open", "ketuk untuk membuka")), tap: function () { if (!panelOpenNow() && !E.busy) dharmaTalk(who, low, k); } });
+    }
     var talkUntil = 0;
     function turnTo(p, x, z) { var a = Math.atan2(x - p.g.position.x, z - p.g.position.z); p.g.rotation.y = a; if (p.rot != null) p.rot = a; }
     function pose(p, name, dur) { c.setPose(p, name, dur); if (p !== player) setTimeout(function () { try { c.setPose(p, p.pr || "idle", 0); } catch (e) {} }, dur * 1000 + 250); }
@@ -5032,7 +5162,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         if (window.KK_TEACH && !panelOpenNow()) at(2600, function () {
           if (panelOpenNow() || E.busy) return; var low = merit < 50;
           if (low) { var ng = KK_TEACH.NUDGE[(Math.random() * KK_TEACH.NUDGE.length) | 0]; say(p, "🙏 " + t(ng[0], ng[1]), 6500); }
-          if (low || Math.random() < 0.5) at(low ? 2200 : 600, function () { if (!panelOpenNow() && !E.busy) dharmaTalk(nm || (p && p.name) || "", low); });
+          at(low ? 2400 : 300, function () { if (panelOpenNow() || E.busy) return; sanghaTeach(p, nm || (p && p.name) || "", low); });
         });
       } else if (kind === "helper") {
         helperExtra(p, nm, at);
@@ -5193,7 +5323,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     buildAd();
 
     E.dbgPose = function (n, g) { seqTok++; proneAct = g != null; proneSeen = true; proneGoal = g || 0; pr = g || 0; c.setPose(player, n, 0); };
-    E.cancel = function () { if (med) medEnd(false); seqTok++; zTok++; actAnchor = null; sfx.chant(false); if (surT > 0) { surT = 0; sfx.chant(false); if (W.fire) W.fire.goal = 1; } proneGoal = 0; proneK = 4; if (player.pose === "prone" || player.pose === "proneB" || player.pose === "proneC") c.setPose(player, "pray", 0); if (pr < 0.03) { proneAct = false; pr = 0; } if (chantT > 0) { chantT = 0; sfx.chant(false); } if (prayRunning) stopPrayer(); };
+    E.cancel = function () { if (med) medEnd(false); if (ph) phEnd(false); seqTok++; zTok++; actAnchor = null; sfx.chant(false); if (surT > 0) { surT = 0; sfx.chant(false); if (W.fire) W.fire.goal = 1; } proneGoal = 0; proneK = 4; if (player.pose === "prone" || player.pose === "proneB" || player.pose === "proneC") c.setPose(player, "pray", 0); if (pr < 0.03) { proneAct = false; pr = 0; } if (chantT > 0) { chantT = 0; sfx.chant(false); } if (prayRunning) stopPrayer(); };
     E.key = function (k) { var m = { p: "pray", b: "bow", n: "nama", m: "mantra", o: "prayers", l: "lift", c: "chat", h: "hud" }[k]; if (m === "hud") { setHudMode(hudMode + 1); return true; } if (!m) { if (k === "Escape") { closePanel(); return true; } return false; } if (m === "lift") { openLift(); return true; } if (m === "chat") { openChat(); return true; } E.do(m); return true; };
     /* Enter / E = main action, Space = secondary action (the first and second buttons on screen) */
     E.act = function (level) { var ids = actionIds(), a = ids[(level || 1) - 1]; if (!a) return false; E.do(a); return true; };
@@ -5253,7 +5383,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
     /* ---------- per frame ---------- */
     var nT = 0, mT = 0;
-    E.update = function (dt, tt) { adUpdate(dt, tt); bubbleTick(dt); medUpdate(dt);
+    E.update = function (dt, tt) { adUpdate(dt, tt); bubbleTick(dt); medUpdate(dt); phUpdate(dt);
       if (actAnchor && !E.busy && (actAnchor.f !== W.cur || Math.hypot(me.x - actAnchor.x, me.z - actAnchor.z) > 0.9)) { E.cancel(); c.setPose(player, "idle"); }
       if (panel && panelAnchor && !panelKeep && (panelAnchor.f !== W.cur || Math.hypot(me.x - panelAnchor.x, me.z - panelAnchor.z) > 2.4)) { closePanel(); } rideUpdate(dt);
       var k;
@@ -5695,6 +5825,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       carry: { ax0: -1.3, ax1: -1.3, az0: 0.32, az1: -0.32, lean: 0.03, hx: 0.04 },
       lift: { ax0: -1.0, ax1: -1.0, az0: 0.1, az1: -0.1, lean: 0, hx: 0 },
       showwatch: { ax0: -1.5, ax1: -0.1, az0: 0.28, az1: -0.07, lean: 0.03, hx: 0.2 },
+      phone: { ax0: -0.15, ax1: -1.25, az0: 0.07, az1: -0.3, lean: 0.04, hx: 0.3 },
       usephone: { ax0: -0.1, ax1: -1.55, az0: 0.07, az1: -0.3, lean: 0.04, hx: 0.28 },
       showbag: { ax0: -0.75, ax1: -0.05, az0: -0.15, az1: -0.07, lean: 0, hx: 0.05 },
       touchear: { ax0: -0.05, ax1: -3.0, az1: -1.0, az0: 0.07, lean: 0, hx: 0 },
@@ -5723,6 +5854,12 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       else if (w.pose === "eat") { ax1 = -1.8 - 0.55 * Math.sin(w.eatPh || 0); ax0 = -0.6; }
       else if (w.pose === "showbag") { ax0 = -0.75 + Math.sin(t * 6) * 0.22; }
       else if (w.pose === "touchear") { az1 = -1.0 + Math.sin(t * 5) * 0.08; hx = 0.0; }
+      else if (w.pose === "phone") {
+        var pm = w.phoneMode;
+        if (pm === "chat") { ax0 = -1.42 + Math.sin(t * 13) * 0.04; az0 = 0.62; ax1 = -1.5 + Math.sin(t * 11 + 1) * 0.04; az1 = -0.5; hx = 0.4; }
+        else if (pm === "selfie") { ax1 = -1.62 + Math.sin(t * 1.3) * 0.04; az1 = -0.3; ax0 = -0.1; az0 = 0.07; hx = -0.04; lean = -0.03; sway = Math.sin(t * 0.9) * 0.05; }
+        else { var fl = Math.pow(Math.max(0, Math.sin(t * 3.7)), 6); ax1 = -1.25 + fl * 0.07; az1 = -0.3; hx = 0.36; }
+      }
       else if (w.pose === "usephone") { ax1 = -1.55 + Math.sin(t * 2.2) * 0.06; }
       if (w.worn && w.worn.watch && w.worn.watch[0]) { var wt = w.pose === "showwatch" ? 1.5708 : 0; w.wTw = (w.wTw || 0) + (wt - (w.wTw || 0)) * (1 - Math.exp(-dt * 7)); w.worn.watch[0].rotation.y = w.wTw; }
       var k = 1 - Math.exp(-dt * (w.pose === "bow" ? 6 : 8));
@@ -5791,6 +5928,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function adHit(ev) { if (!E.adMeshes || !E.adMeshes.length) return false; ndc(ev); var hh = ray.intersectObjects(E.adMeshes, false); return hh.length > 0; }
     function onTap(ev) {
       if (E.busy) return; if (adHit(ev)) { E.adClick(); return; }
+      if (E.bubMeshes && E.bubMeshes.length) { ndc(ev); var bh = ray.intersectObjects(E.bubMeshes, false); if (bh.length) { E.bubClick(bh[0].object); return; } }
       if (state.mode !== "temple") return;
       var h = pickAt(ev); if (h && h.seat != null) { E.tapSeat(h.seat); return; } if (h && h.bed != null) { E.tapBed(h.bed); return; } if (h && h.gear != null) { E.tapGear(h.gear); return; } if (h && h.lamp != null) { E.tapLamp(h.lamp); return; } if (h && h.npc != null) { E.tapNpc(h.npc); return; } if (h && h.anon != null) { E.tapAnon(h.anon); return; } if (h && h.veh != null) { E.tapVeh(h.veh); return; } if (h && h.rack != null) { E.tapRack(h.rack); return; } if (h && h.st) { E.tap(h.st); return; }
       var g = groundAt(ev);
@@ -5856,7 +5994,12 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function pulse(slot) { var lp = W.lamps[slot]; if (!lp) return; lp.flash = 1; lp.lit = true; var wp = new THREE.Vector3(); lp.g.getWorldPosition(wp); E.sparkle(wp.x, wp.y + 0.8, wp.z, 14, 0.5, 1.8); E.floatText && E.floatText(opts.getContent ? ((opts.getContent("site") || {}).dedication ? "🙏" : "🙏") : "🙏", wp.x, wp.y + 2.2, wp.z); }
 
     /* ---------- movement ---------- */
-    function blocked(x, z) { return W.blocked(x, z); }
+    /* vehicles may use the street and the pavement only: never the yard behind the gate, and never the building */
+    function blocked(x, z) {
+      if (W.blocked(x, z)) return true;
+      if (me.ride && W.cur === 0 && x < 60 && x > -60 && z < W.FL + 0.35 + (me.ride.rad || 0.8) && z <= me.z + 1e-6) { me.yardNo = performance.now(); return true; }
+      return false;
+    }
     function pushOut(p, rad, cols) {
       cols = cols || W.cols[W.cur];
       for (var i = 0; i < cols.length; i++) {
@@ -5890,6 +6033,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       me.vx += (wishX * spd - me.vx) * k; me.vz += (wishZ * spd - me.vz) * k;
       var p = { x: me.x + me.vx * dt, z: me.z + me.vz * dt };
       if (blocked(p.x, p.z)) { if (!blocked(p.x, me.z)) p.z = me.z; else if (!blocked(me.x, p.z)) p.x = me.x; else { p.x = me.x; p.z = me.z; me.vx = me.vz = 0; if (me.target) { me.target = null; me.after = null; } } }
+      if (me.ride && me.yardNo && performance.now() - me.yardNo < 150 && performance.now() - (me.yardMsg || 0) > 7000) { me.yardMsg = performance.now(); E.rideNo && E.rideNo(); }
       pushOut(p, me.ride ? me.ride.rad : 0.42);
       if (blocked(p.x, p.z)) { p.x = me.x; p.z = me.z; }
       me.x = p.x; me.z = p.z;
@@ -5944,10 +6088,12 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     /* ---------- distance culling of small props ----------
        Hundreds of tiny meshes (books, cups, buttons) far from the camera cost a draw call each and are only a few pixels wide.
        They are moved to a hidden layer when far away and back when near; "visible" stays untouched so scripts are not affected. */
-    var cuList = [], cuNext = 0, cuIdx = 0;
-    function cuCollect() { scene.traverse(function (o) { if (!o.isMesh || o.userData.cuS || !o.geometry) return; o.userData.cuS = 1; for (var k in o.userData) { if (k !== "cuS") return; } if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere && o.geometry.boundingSphere.radius < 0.9) cuList.push(o); }); }
+    var cuList = [], cuNext = 0, cuIdx = 0, cuHid = false;
+    function cuCollect() { (W.vehicles || []).forEach(function (v) { v.g.traverse(function (o) { if (o.isMesh) o.userData.cuS = 1; }); });   // vehicles (wheels, seats, lamps) are never culled
+      scene.traverse(function (o) { if (!o.isMesh || o.userData.cuS || !o.geometry) return; o.userData.cuS = 1; for (var k in o.userData) { if (k !== "cuS") return; } if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere && o.geometry.boundingSphere.radius < 0.9) cuList.push(o); }); }
     function cuUpdate() {
       if (state.t >= cuNext) { cuNext = state.t + 4; cuCollect(); }
+      if (state.mode !== "temple") { if (cuHid) { cuHid = false; cuList.forEach(function (m) { m.layers.mask = 1; }); } return; } cuHid = true;   // the far overview shows everything
       var n = cuList.length; if (!n) return; var cp = camera.position, end = Math.min(n, cuIdx + 700);
       for (var i = cuIdx; i < end; i++) {
         var m = cuList[i], e = m.matrixWorld.elements, sc = Math.sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]), r = m.geometry.boundingSphere.radius * sc, lim = r < 0.15 ? 12 : r < 0.5 ? 21 : 0; if (!lim) continue;
@@ -7048,7 +7194,12 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     });
   }
   function stop3D() { if (window.KK3D) KK3D.stop(); hero.classList.remove("has3d", "temple"); hero.classList.add("no3d", "can3d"); setMode("hero"); renderShell(); syncHome3D(); }
-  $("#enterBtn").addEventListener("click", function () { setMode("temple"); });
+  /* "Enter the Center" works from the 2D page too: it switches to 3D, remembers that choice and walks straight in */
+  $("#enterBtn").addEventListener("click", function () {
+    if (hero.classList.contains("has3d")) { setMode("temple"); return; }
+    try { localStorage.setItem("kk_view", "3d"); } catch (e) {}
+    start3D().then(function (ok) { if (ok) setMode("temple"); });
+  });
   if ($("#back3d")) $("#back3d").addEventListener("click", function () { location.hash = "#top"; });
   $("#backBtn").addEventListener("click", function () { setMode("hero"); });
   $("#modeBtn").addEventListener("click", function () {
@@ -7057,14 +7208,14 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     if (on) stop3D(); else start3D();
   });
   function want3D() {
-    var pref = null; try { pref = localStorage.getItem("kk_view"); } catch (e) {}
+    var pref = null; try { if (!localStorage.getItem("kk_view_v")) { localStorage.setItem("kk_view_v", "21"); localStorage.removeItem("kk_view"); } pref = localStorage.getItem("kk_view"); } catch (e) {}   // one-time reset: 3D is the default again
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     return !(pref === "2d" || (reduce && pref !== "3d"));
   }
   function initView() {
-    if (!want3D()) { hero.classList.add("no3d", "can3d"); renderShell(); return; }
-    if (current !== "top") { hero.classList.add("no3d", "can3d"); suspended3D = true; renderShell(); return; }  // opened on a sub-page: start the 3D world when Home is opened
-    var pr = start3D(); if (window.KK_MODE === "tergar") { try { document.title = "Tergar Meditation Center Jakarta"; } catch (e) {} pr.then(function (ok) { if (ok) setMode("temple"); }); }
+    if (!want3D()) { hero.classList.add("no3d", "can3d"); renderShell(); uncover(); return; }
+    if (current !== "top") { hero.classList.add("no3d", "can3d"); suspended3D = true; renderShell(); uncover(); return; }  // opened on a sub-page: start the 3D world when Home is opened
+    var pr = start3D(); pr.then(uncover, uncover); if (window.KK_MODE === "tergar") { try { document.title = "Tergar Meditation Center Jakarta"; } catch (e) {} pr.then(function (ok) { if (ok) setMode("temple"); }); }
     else if (window.KKIntro && KKIntro.active) KKIntro.attach(pr, function () { setMode("temple"); });
   }
   window.addEventListener("scroll", function () { $("#nav").classList.toggle("solid", current !== "top" || window.scrollY > 60); }, { passive: true });
@@ -7082,6 +7233,16 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     return want3D();
   }
   if (wantIntro()) KKIntro.start();
+
+  /* while the 3D world loads, cover the 2D page with a short loading screen (so the 2D page is not seen first) */
+  var load3d = null;
+  function uncover() { if (!load3d) return; var el = load3d; load3d = null; el.classList.add("off"); setTimeout(function () { el.remove(); }, 700); }
+  (function () {
+    var h = location.hash.replace("#", "");
+    if (window.KKIntro && KKIntro.active) return; if (h && h !== "top") return; if (!want3D() || !window.KK3D) return;
+    load3d = document.createElement("div"); load3d.id = "load3d"; load3d.setAttribute("role", "status");
+    load3d.innerHTML = '<div><i></i><p>' + (document.documentElement.lang === "id" ? "Membuka pusat 3D…" : "Opening the 3D center…") + "</p></div>"; document.body.appendChild(load3d); setTimeout(uncover, 25000);
+  })();
 
   (async function init() {
     state = await KK.loadAll();
