@@ -1251,7 +1251,43 @@ window.KK_UI = {
     function st(f, id, x, z, r, fx, fz) { var s = { id: id, floor: f, x: x + OFF.x, z: z + OFF.z, r: r, fx: fx == null ? fx : fx + OFF.x, fz: fz == null ? fz : fz + OFF.z }; W.stations.push(s); return s; }
 
     var mWall = M(0xf1e9da), mWallW = M(0xf6f3ec, { r: 0.95 }), mGreen = M(0x2c8a5c, { r: 0.7 }), mGlassOut = M(0x86a9bd, { r: 0.2, m: 0.3, e: 0.25, ec: 0xaed4ee }), mGoldI = M(0xe0ac45, { r: 0.35, m: 0.7, e: 0.55, ec: 0xc08a2a }), mRedI = M(0x9a1f2d, { e: 0.25 }), mWoodD = M(0x4b2e1c, { r: 0.7 }), mWoodL = M(0x9a6b3e, { r: 0.75 }), mCloth = M(0xf4efe4), mBlack = M(0x1b1b1f, { r: 0.6 }), mSaffron = M(0xd98a1e, { e: 0.2 }), mYellow = M(0xf0c53a, { e: 0.3 });
-    var mWinIn = decal(new THREE.MeshBasicMaterial({ color: 0xcfe6f6 })); W.mWinIn = mWinIn;
+    /* windows: a view of the city (sky, clouds, buildings, houses, trees) behind real glass; the rain runs down the glass */
+    function viewTex(seed, night) {
+      var w0 = 256, h0 = 240, cn = document.createElement("canvas"); cn.width = w0; cn.height = h0; var g = cn.getContext("2d"), r = seed * 7919 + 13;
+      function rnd() { r = (r * 1664525 + 1013904223) >>> 0; return r / 4294967296; }
+      var sk = g.createLinearGradient(0, 0, 0, h0); if (!night) { sk.addColorStop(0, "#4f9fe6"); sk.addColorStop(0.65, "#b9dcf4"); sk.addColorStop(1, "#e6f3fa"); } else { sk.addColorStop(0, "#080c28"); sk.addColorStop(0.7, "#1a2450"); sk.addColorStop(1, "#38406a"); }
+      g.fillStyle = sk; g.fillRect(0, 0, w0, h0); var i, j, x;
+      if (night) { for (i = 0; i < 45; i++) { g.fillStyle = "rgba(255,255,255," + (0.35 + rnd() * 0.5) + ")"; g.fillRect(rnd() * w0, rnd() * h0 * 0.55, 1.5, 1.5); } g.fillStyle = "#f4efd2"; g.beginPath(); g.arc(30 + rnd() * 190, 30 + rnd() * 30, 9, 0, 6.3); g.fill(); }
+      else { g.fillStyle = "rgba(255,244,200,.55)"; g.beginPath(); g.arc(30 + rnd() * 190, 26 + rnd() * 20, 18, 0, 6.3); g.fill(); }
+      for (i = 0; i < 6; i++) { var cx = rnd() * w0, cyy = 14 + rnd() * 90, sc = 0.6 + rnd() * 1.0; g.fillStyle = night ? "rgba(60,70,110,.6)" : "rgba(255,255,255,.93)"; for (j = 0; j < 5; j++) { g.beginPath(); g.arc(cx + (j - 2) * 13 * sc, cyy + Math.sin(j * 1.9) * 5 * sc, (9 + rnd() * 8) * sc, 0, 6.3); g.fill(); } }
+      g.fillStyle = night ? "#17283a" : "#8db4c8"; g.beginPath(); g.moveTo(0, h0); for (x = 0; x <= w0; x += 12) g.lineTo(x, 142 + Math.sin(x * 0.035 + seed) * 14 + rnd() * 5); g.lineTo(w0, h0); g.fill();
+      for (var ly = 0; ly < 2; ly++) { var base = 158 + ly * 22; x = -8; while (x < w0) { var bw = 14 + rnd() * 24, bh = 24 + rnd() * (ly ? 38 : 74); g.fillStyle = ly ? (night ? "#1b2342" : "#5d7a98") : (night ? "#262f50" : "#86a0ba"); g.fillRect(x, base - bh, bw, h0); if (rnd() < 0.25) g.fillRect(x + bw * 0.4, base - bh - 10, 2, 10);
+          for (var wy = base - bh + 5; wy < base - 4; wy += 7) for (var wx = x + 3; wx < x + bw - 3; wx += 6) { if (night) { if (rnd() < 0.4) { g.fillStyle = "#ffd98a"; g.fillRect(wx, wy, 3, 3); } } else if (rnd() < 0.55) { g.fillStyle = "rgba(210,235,250,.6)"; g.fillRect(wx, wy, 3, 3); } }
+          x += bw + 1 + rnd() * 4; } }
+      x = -6; var roofs = night ? ["#3a2024", "#2a3a58", "#3a3022"] : ["#b4452c", "#c8642e", "#3f6fa8", "#a8382e"], walls = night ? ["#3a3a4a", "#44404a"] : ["#f3e8d0", "#e8dcc0", "#d8e4d0", "#f6d9b8"];
+      while (x < w0) { var hw = 26 + rnd() * 14, hh = 16 + rnd() * 8, top = 206 - hh - rnd() * 6; g.fillStyle = walls[(rnd() * walls.length) | 0]; g.fillRect(x, top, hw, h0); g.fillStyle = roofs[(rnd() * roofs.length) | 0]; g.beginPath(); g.moveTo(x - 4, top + 1); g.lineTo(x + hw / 2, top - 13); g.lineTo(x + hw + 4, top + 1); g.fill();
+        g.fillStyle = night ? "#ffd98a" : "#5a7a96"; g.fillRect(x + 4, top + 6, 6, 6); g.fillRect(x + hw - 10, top + 6, 6, 6); g.fillStyle = night ? "#2a1a14" : "#6a4426"; g.fillRect(x + hw / 2 - 3, top + 10, 6, h0);
+        if (rnd() < 0.7) { var tx = x + hw + 2; g.fillStyle = night ? "#3a2a1c" : "#7a5a38"; g.fillRect(tx, top - 8, 3, 30); g.fillStyle = night ? "#123222" : "#3f9a4a"; for (j = 0; j < 6; j++) { g.save(); g.translate(tx + 1.5, top - 8); g.rotate(-1.2 + j * 0.5); g.fillRect(0, -1.5, 16, 3); g.restore(); } }
+        x += hw + 8 + rnd() * 10; }
+      g.fillStyle = night ? "#1e2a30" : "#566468"; g.fillRect(0, 226, w0, 14);
+      var tx2 = new THREE.CanvasTexture(cn); tx2.colorSpace = THREE.SRGBColorSpace; return tx2;
+    }
+    var viewDay = [1, 2, 3].map(function (k) { return viewTex(k, false); }), viewNight = [1, 2, 3].map(function (k) { return viewTex(k, true); });
+    var winViews = viewDay.map(function (tx) { return decal(new THREE.MeshBasicMaterial({ map: tx, color: 0xffffff })); }), winCount = 0;
+    var mWinIn = winViews[0]; W.mWinIn = mWinIn;
+    var rainTex = (function () { var cn = document.createElement("canvas"); cn.width = 128; cn.height = 256; var g = cn.getContext("2d"), i; g.clearRect(0, 0, 128, 256); for (i = 0; i < 46; i++) { var x = Math.random() * 128, y = Math.random() * 256, l = 20 + Math.random() * 60; var gr = g.createLinearGradient(x, y, x, y + l); gr.addColorStop(0, "rgba(220,235,255,0)"); gr.addColorStop(1, "rgba(235,245,255,.75)"); g.strokeStyle = gr; g.lineWidth = 1 + Math.random() * 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 2, y + l); g.stroke(); }
+      for (i = 0; i < 30; i++) { g.fillStyle = "rgba(235,245,255," + (0.4 + Math.random() * 0.4) + ")"; g.beginPath(); g.arc(Math.random() * 128, Math.random() * 256, 1.2 + Math.random() * 2, 0, 6.3); g.fill(); }
+      var tx = new THREE.CanvasTexture(cn); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; return tx; })();
+    var mRainWin = decal(new THREE.MeshBasicMaterial({ map: rainTex, transparent: true, opacity: 0, depthWrite: false }));
+    var glassTex = (function () { var cn = document.createElement("canvas"); cn.width = cn.height = 128; var g = cn.getContext("2d"); g.fillStyle = "rgba(210,235,255,.10)"; g.fillRect(0, 0, 128, 128); g.fillStyle = "rgba(255,255,255,.22)"; g.beginPath(); g.moveTo(10, 128); g.lineTo(48, 0); g.lineTo(66, 0); g.lineTo(28, 128); g.fill(); g.beginPath(); g.moveTo(80, 128); g.lineTo(104, 40); g.lineTo(112, 40); g.lineTo(88, 128); g.fill(); var tx = new THREE.CanvasTexture(cn); tx.colorSpace = THREE.SRGBColorSpace; return tx; })();
+    var mGlassIn = decal(new THREE.MeshBasicMaterial({ map: glassTex, transparent: true, depthWrite: false }));
+    function winIn(g, w, h, x, y, z, ry) {
+      var wg = new THREE.Group(); wg.position.set(x, y, z); wg.rotation.y = ry; g.add(wg);
+      pl(wg, w, h, 0, 0, 0, winViews[winCount++ % winViews.length]); pl(wg, w, h, 0, 0, 0.004, mRainWin); pl(wg, w, h, 0, 0, 0.008, mGlassIn);
+      var fm = M(0x5a3a22, { r: 0.7 }); bx(wg, w + 0.16, 0.07, 0.07, 0, h / 2 + 0.03, 0.03, fm); bx(wg, w + 0.16, 0.07, 0.07, 0, -h / 2 - 0.03, 0.03, fm); bx(wg, 0.07, h, 0.07, -w / 2 - 0.03, 0, 0.03, fm); bx(wg, 0.07, h, 0.07, w / 2 + 0.03, 0, 0.03, fm); bx(wg, 0.045, h, 0.05, 0, 0, 0.03, fm); bx(wg, w, 0.045, 0.05, 0, 0.05, 0.03, fm); bx(wg, w + 0.3, 0.05, 0.16, 0, -h / 2 - 0.08, 0.09, fm);
+      return wg;
+    }
+    W.rainK = 0; W.rainGoal = 0; W.rainMode = "auto"; W.rainDirty = false;
     var glassMats = [mGlassOut];
 
     /* =========================================================== EXTERIOR */
@@ -1405,7 +1441,9 @@ window.KK_UI = {
         v.x = x; v.z = z; v.rot = rot; v.g.position.set(x, 0, z); v.g.rotation.y = rot; var f = [Math.sin(rot), Math.cos(rot)], q = [Math.cos(rot), -Math.sin(rot)];
         v.hull.forEach(function (h, k) { var cl = v.cols[k]; cl.x = x + q[0] * h[0] + f[0] * h[1]; cl.z = z + q[1] * h[0] + f[1] * h[1]; });
       }
+      var vCount = 0, vFree = false;
       function add(type, col, x, z, rot, en, idn, o) {
+        if (!vFree && (++vCount % 5 === 0)) return null;   // 20% fewer vehicles: the forecourt was overcrowded
         var m = mk(type, col, o || {}), v = { i: W.vehicles.length, type: type, g: m.g, wheels: m.wh, seatY: m.seat, hull: m.hull, spd: m.spd, rad: m.rad, mr: m.mr, en: en, id: idn, cols: [], riding: false };
         v.hull.forEach(function (h) { var cl = { t: "c", x: 0, z: 0, r: h[2] }; v.cols.push(cl); W.cols[0].push(cl); });
         OUT.add(m.g); park(v, x, z, rot); W.vehicles.push(v);
@@ -1413,6 +1451,7 @@ window.KK_UI = {
         return v;
       }
       W.vehPark = park;
+      W.vehAdd = function () { vFree = true; var v = add.apply(null, arguments); vFree = false; return v; };
       var RC = Math.PI / 2;
       // on the road, parked along the kerb
       add("car", 0xc83030, -19, FL + 5.6, RC, "Red car", "Mobil merah", { len: 3.6 });
@@ -1490,7 +1529,7 @@ window.KK_UI = {
         for (var pz = -0.4; pz > -TZ; pz -= 1) { bx(g, 0.07, 1.1, 0.07, -(IX - 0.15), 0.55, pz, mBlack); bx(g, 0.07, 1.1, 0.07, IX - 0.15, 0.55, pz, mBlack); }
         bx(g, 0.1, 0.08, TZ - 0.4, -(IX - 0.15), 1.1, -(TZ + 0.4) / 2, mGoldI); bx(g, 0.1, 0.08, TZ - 0.4, IX - 0.15, 1.1, -(TZ + 0.4) / 2, mGoldI);
       }
-      else { bx(g, 2 * IX + 0.6, H, 0.3, 0, H / 2, 0.15, mWall); [-5.2, -1.7, 1.7, 5.2].forEach(function (x) { pl(g, 1.8, 1.7, x, 2.4, -0.02, mWinIn, Math.PI); bx(g, 2.0, 0.08, 0.12, x, 1.52, -0.05, mWoodD); }); }
+      else { bx(g, 2 * IX + 0.6, H, 0.3, 0, H / 2, 0.15, mWall); [-5.2, -1.7, 1.7, 5.2].forEach(function (x) { winIn(g, 1.8, 1.7, x, 2.4, -0.02, Math.PI); }); }
       if (f < 5) W.fronts[f] = g.children.slice(nFront);
       var nCeil = g.children.length;
       if (f === 5) { // open-air front; roof only over the back part
@@ -1504,8 +1543,8 @@ window.KK_UI = {
         [-5, -11.5, -18, -23].forEach(function (z) { bx(g, 0.5, 0.06, 2.4, -3.7, H - 0.01, z, new THREE.MeshBasicMaterial({ color: 0xfff1d0 })); bx(g, 0.5, 0.06, 2.4, 3.7, H - 0.01, z, new THREE.MeshBasicMaterial({ color: 0xfff1d0 })); });
       }
       W.ceils[f] = g.children.slice(nCeil);
-      [-11.5, -16.5, -21.5].forEach(function (z) { pl(g, 1.6, 1.5, -(IX - 0.02), 2.5, z, mWinIn, Math.PI / 2); pl(g, 1.6, 1.5, IX - 0.02, 2.5, z, mWinIn, -Math.PI / 2); });
-      pl(g, 1.6, 1.5, IX - 0.02, 2.5, -6, mWinIn, -Math.PI / 2);
+      [-11.5, -16.5, -21.5].forEach(function (z) { winIn(g, 1.6, 1.5, -(IX - 0.02), 2.5, z, Math.PI / 2); winIn(g, 1.6, 1.5, IX - 0.02, 2.5, z, -Math.PI / 2); });
+      winIn(g, 1.6, 1.5, IX - 0.02, 2.5, -6, -Math.PI / 2);
       (f === 5 ? [-6, -15, -21.5] : [-5, -12.5, -20]).forEach(function (z) { lightAt(g, -3.8, H - 0.6, z, f === 5 ? 20 : 22, 15); lightAt(g, 3.8, H - 0.6, z, f === 5 ? 20 : 22, 15); });
       rc(f, -(IX + 1), -(IX - 0.1), -IZ - 1, 1); rc(f, IX - 0.1, IX + 1, -IZ - 1, 1); rc(f, -(IX + 1), IX + 1, -IZ - 1, -(IZ - 0.1)); rc(f, -(IX + 1), IX + 1, f === 5 ? -0.9 : 0.1, 1.2);
       return g;
@@ -1953,7 +1992,7 @@ window.KK_UI = {
     /* ---------------- FLOOR 2 : Puja room ---------------- */
     W.f2cols = [1.6, 2.4, 3.2, 4.0, 4.8, 5.6, 6.4, 7.2];
     /* floor-2 mats: the whole right half, and the left half from row 5 on (z <= -9.3) so the lift/stairs landing stays clear */
-    W.f2seats = []; W.f2cols.forEach(function (cx) { for (var row = 0; row < 11; row++) W.f2seats.push({ x: cx, z: -3.6 - row * 1.15 }); });
+    W.f2seats = []; W.f2cols.forEach(function (cx) { if (cx === 4.8) return; for (var row = 0; row < 11; row++) W.f2seats.push({ x: cx, z: -3.6 - row * 1.15 }); });   // x 4.8 stays free: it is the aisle
     W.f2cols.forEach(function (cx) { for (var row = 5; row < 11; row++) W.f2seats.push({ x: -cx, z: -3.6 - row * 1.15 }); });
     makeRoom(2); lift_stairs(2);
     (function () {
@@ -2189,6 +2228,67 @@ window.KK_UI = {
         bx(g, 0.8, 1.9, 0.9, KX, 0.95, FZ2, mFr); bx(g, 0.012, 0.02, 0.9, KX + 0.4, 1.35, FZ2, mGr); bx(g, 0.04, 0.5, 0.04, KX + 0.42, 1.6, FZ2 - 0.34, mSteel); bx(g, 0.04, 0.7, 0.04, KX + 0.42, 0.95, FZ2 - 0.34, mSteel);
         bx(g, 0.012, 0.1, 0.12, KX + 0.41, 1.75, FZ2 + 0.1, new THREE.MeshBasicMaterial({ color: 0xe0b552 })); bx(g, 0.012, 0.12, 0.09, KX + 0.41, 1.5, FZ2 + 0.25, new THREE.MeshBasicMaterial({ color: 0xc83030 })); bx(g, 0.012, 0.025, 0.025, KX + 0.41, 1.85, FZ2 - 0.3, new THREE.MeshBasicMaterial({ color: 0x66ff99 }));
         rc(3, KX - 0.5, KX + 0.5, FZ2 - 0.5, FZ2 + 0.5); rc(3, -4.9, -3.9, -13.4, -9.8);
+      })();
+      /* ---- dish area on the lift-core wall beside the kitchen: sink, drying rack, drawers for utensils, plates and cups, wall cabinets ---- */
+      (function () {
+        var mW = M(0x9a6a3e, { r: 0.7 }), mWD = M(0x6a4428, { r: 0.7 }), mTop = M(0xe6e1d6, { r: 0.4 }), mSt = M(0xc9ced2, { m: 0.8, r: 0.3 }), mStD = M(0x6c757c, { m: 0.7, r: 0.4 }), mWh = M(0xf6f4ee, { r: 0.3 }), mBl = M(0x2f5fa8, { r: 0.4 }), mGd = M(0xd9a441, { m: 0.8, r: 0.3 }), mGr2 = M(0x2a2a30, { r: 0.5 });
+        var Z0 = -8.45, D = 0.62, CZ = Z0 - D / 2, FZ = Z0 - D, XA = -3.1, XB = -2.05, XC = -1.05;
+        bx(g, 3.2, 0.86, D, -2.1, 0.43, CZ, mW); bx(g, 3.24, 0.045, D + 0.04, -2.1, 0.9, CZ, mTop); bx(g, 3.2, 0.1, D - 0.06, -2.1, 0.05, CZ + 0.03, mWD);
+        // sink unit: two basins, a gooseneck tap, doors below
+        bx(g, 1.0, 0.012, 0.46, XA, 0.926, CZ, mSt); [-0.25, 0.25].forEach(function (dx) { bx(g, 0.44, 0.014, 0.34, XA + dx, 0.934, CZ, mStD); cy(g, 0.022, 0.022, 0.016, XA + dx, 0.943, CZ, mGr2, 10); });
+        cy(g, 0.03, 0.035, 0.06, XA, 0.95, Z0 - 0.08, mSt, 10); cy(g, 0.016, 0.016, 0.3, XA, 1.1, Z0 - 0.08, mSt, 8); var sp2 = cy(g, 0.016, 0.016, 0.26, XA, 1.25, Z0 - 0.2, mSt, 8); sp2.rotation.x = Math.PI / 2;
+        [-0.12, 0.12].forEach(function (dx) { cy(g, 0.012, 0.012, 0.05, XA + dx, 0.99, Z0 - 0.1, mGd, 6); });
+        var stream = cy(g, 0.011, 0.011, 0.3, XA, 1.09, Z0 - 0.33, new THREE.MeshStandardMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.6, roughness: 0.1 }), 6); stream.visible = false;
+        var ripple = tor(g, 0.07, 0.008, XA, 0.945, Z0 - 0.33, new THREE.MeshBasicMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0.7 }), Math.PI / 2); ripple.visible = false;
+        [-0.3, 0.3].forEach(function (dx) { bx(g, 0.56, 0.7, 0.02, XA + dx, 0.45, FZ - 0.008, mWD); bx(g, 0.03, 0.12, 0.025, XA + dx * 0.25, 0.62, FZ - 0.03, mGd); });
+        // drying rack with plates and upturned cups
+        bx(g, 0.86, 0.016, 0.4, XB, 0.93, CZ, mSt); [-0.4, 0.4].forEach(function (dx) { bx(g, 0.012, 0.12, 0.4, XB + dx, 0.99, CZ, mSt); }); bx(g, 0.86, 0.012, 0.012, XB, 1.04, CZ - 0.19, mSt); bx(g, 0.86, 0.012, 0.012, XB, 1.04, CZ + 0.19, mSt);
+        for (var k = 0; k < 7; k++) { var pl2 = cy(g, 0.15, 0.15, 0.012, XB - 0.36 + k * 0.12, 1.06, CZ + 0.02, k % 2 ? mBl : mWh, 20); pl2.rotation.z = Math.PI / 2; }
+        [-0.25, -0.08, 0.1, 0.27].forEach(function (dx) { var cu = cy(g, 0.036, 0.03, 0.075, XB + dx, 0.975, CZ - 0.13, mWh, 12); });
+        bx(g, 0.86, 0.7, 0.02, XB, 0.45, FZ - 0.008, mWD); bx(g, 0.03, 0.12, 0.025, XB, 0.62, FZ - 0.03, mGd);
+        // drawers: 0 utensils, 1 plates and bowls, 2 cups and cookware
+        W.dish = { dr: [], tap: 0, tapGoal: 0, stream: stream, ripple: ripple };
+        [[0.74, "u"], [0.49, "p"], [0.23, "c"]].forEach(function (q, i) {
+          var dg = new THREE.Group(); dg.position.set(XC, q[0], FZ); g.add(dg);
+          bx(dg, 1.06, 0.22, 0.03, 0, 0, -0.016, mWD); bx(dg, 0.3, 0.03, 0.035, 0, 0.02, -0.05, mGd);
+          bx(dg, 1.0, 0.02, 0.5, 0, -0.1, 0.25, mW); [-0.5, 0.5].forEach(function (sx) { bx(dg, 0.02, 0.14, 0.5, sx, -0.04, 0.25, mW); }); bx(dg, 1.0, 0.14, 0.02, 0, -0.04, 0.5, mW);
+          if (q[1] === "u") { for (var a = 0; a < 9; a++) { bx(dg, 0.022, 0.012, 0.22, -0.4 + a * 0.1, -0.08, 0.22 + (a % 2) * 0.04, mSt); sp(dg, 0.028, -0.4 + a * 0.1, -0.075, 0.33 + (a % 2) * 0.04, mSt, 0.8, 0.25, 1.2); } }
+          else if (q[1] === "p") { [-0.27, 0.0, 0.27].forEach(function (px, j) { for (var a = 0; a < 5; a++) cy(dg, 0.14, 0.14, 0.014, px, -0.085 + a * 0.016, 0.26, a % 2 ? mBl : mWh, 18); }); }
+          else { for (var a = 0; a < 3; a++) for (var b = 0; b < 2; b++) cy(dg, 0.04, 0.034, 0.08, -0.4 + a * 0.11, -0.05, 0.12 + b * 0.14, mWh, 10); cy(dg, 0.13, 0.12, 0.1, 0.22, -0.04, 0.26, mSt, 14); cy(dg, 0.135, 0.135, 0.016, 0.22, 0.015, 0.26, mStD, 14); }
+          W.dish.dr.push({ g: dg, z0: FZ, open: 0, goal: 0 });
+        });
+        // wall cabinets and an open shelf over the rack, a hanging rail with kitchen tools
+        [[-3.1, 1.2], [-1.05, 1.1]].forEach(function (q) { bx(g, q[1], 0.8, 0.34, q[0], 2.05, Z0 - 0.17, mW); [-0.25, 0.25].forEach(function (dx) { bx(g, q[1] / 2 - 0.04, 0.74, 0.02, q[0] + dx * q[1] / 0.5 * 0.5, 2.05, Z0 - 0.35, mWD); }); [-0.03, 0.03].forEach(function (dx) { bx(g, 0.025, 0.14, 0.025, q[0] + dx, 1.72, Z0 - 0.37, mGd); }); });
+        [1.72, 2.2].forEach(function (y) { bx(g, 0.9, 0.03, 0.3, XB, y, Z0 - 0.15, mW); });
+        [-0.3, -0.1, 0.1].forEach(function (dx) { for (var a = 0; a < 4; a++) { var bw = sp(g, 0.1 - a * 0.012, XB + dx, 1.8 + a * 0.05, Z0 - 0.15, mWh, 1, 0.55, 1); } });
+        [0.2, 0.3, 0.4].forEach(function (dx) { cy(g, 0.036, 0.03, 0.075, XB + dx - 0.05, 1.77, Z0 - 0.15, mWh, 10); }); cy(g, 0.12, 0.11, 0.1, XB - 0.2, 2.28, Z0 - 0.15, mSt, 12); cy(g, 0.125, 0.125, 0.015, XB - 0.2, 2.345, Z0 - 0.15, mStD, 12); cy(g, 0.14, 0.14, 0.02, XB + 0.2, 2.25, Z0 - 0.15, mGr2, 14);
+        var rail = cy(g, 0.012, 0.012, 3.0, -2.1, 1.42, Z0 - 0.06, mSt, 6); rail.rotation.z = Math.PI / 2;
+        for (var h2 = 0; h2 < 9; h2++) { var hx = -3.55 + h2 * 0.33, hk = h2 % 3; cy(g, 0.008, 0.008, 0.2, hx, 1.3, Z0 - 0.06, mStD, 5); if (hk === 0) sp(g, 0.045, hx, 1.16, Z0 - 0.06, mStD, 1, 0.7, 0.4); else if (hk === 1) bx(g, 0.07, 0.12, 0.012, hx, 1.14, Z0 - 0.06, mWD); else cy(g, 0.1, 0.1, 0.012, hx, 1.14, Z0 - 0.06, mGr2, 14).rotation.x = Math.PI / 2; }
+        // stacked cookware on the counter
+        [[-0.74, 0.2], [-0.74, 0.16], [-0.74, 0.13]].forEach(function (q, i) { cy(g, q[1], q[1] + 0.01, 0.12, q[0] + 0.0, 0.98 + i * 0.12, CZ - 0.02, i % 2 ? mStD : mSt, 16); });
+        var texDish = cvTex(256, 64, function (q, w, h) { q.fillStyle = "#4a1018"; q.fillRect(0, 0, w, h); q.fillStyle = "#f3d98b"; q.textAlign = "center"; q.font = "bold 26px Georgia"; q.fillText("Cuci & Alat Makan", w / 2, 28); q.font = "18px Georgia"; q.fillText("Dishes · Plates · Cups", w / 2, 52); });
+        pl(g, 1.6, 0.4, -2.1, 2.72, Z0 - 0.03, new THREE.MeshBasicMaterial({ map: texDish }), Math.PI);
+        rc(3, -3.72, -0.48, FZ - 0.04, Z0);
+        st(3, "sink", XA, FZ - 0.55, 0.95, XA, CZ); hit(g, 3, "sink", 1.2, 1.5, 0.8, XA, 0.8, CZ); st(3, "dishes", XC - 0.45, FZ - 0.55, 1.45, XC - 0.45, CZ); hit(g, 3, "dishes", 2.1, 1.5, 0.8, -1.55, 0.8, CZ);
+        // water, drawers
+        W.dishOpen = function (i, goal) { var d = W.dish.dr[i]; if (d) d.goal = goal; };
+        W.dishTap = function (on) { W.dish.tapGoal = on ? 1 : 0; };
+        W.tick.push(function (dt, t) {
+          var D2 = W.dish; D2.dr.forEach(function (d) { d.open += (d.goal - d.open) * (1 - Math.exp(-dt * 7)); d.g.position.z = d.z0 - d.open * 0.38; });
+          D2.tap += (D2.tapGoal - D2.tap) * (1 - Math.exp(-dt * 10)); var on = D2.tap > 0.5; D2.stream.visible = on; D2.ripple.visible = on; if (on) { D2.stream.scale.set(1 + 0.25 * Math.sin(t * 40), 1, 1 + 0.25 * Math.cos(t * 37)); var rs = 0.6 + ((t * 2) % 1) * 0.8; D2.ripple.scale.set(rs, rs, rs); D2.ripple.material.opacity = 0.7 * (1 - ((t * 2) % 1)); }
+        });
+        // things held in the hand
+        function mkDish(kind) {
+          var o = new THREE.Group();
+          if (kind === "plate") { cy(o, 0.17, 0.12, 0.022, 0, 0, 0, mWh, 20); tor(o, 0.165, 0.012, 0, 0.012, 0, mBl, Math.PI / 2); }
+          else if (kind === "bowl") { var bw = sp(o, 0.12, 0, 0, 0, mWh, 1, 0.8, 1); tor(o, 0.115, 0.01, 0, 0.07, 0, mBl, Math.PI / 2); }
+          else if (kind === "cup") { cy(o, 0.05, 0.04, 0.1, 0, 0, 0, mWh, 12); tor(o, 0.03, 0.01, 0.06, 0.0, 0, mWh, 0); cy(o, 0.043, 0.043, 0.006, 0, 0.045, 0, M(0x6a4a2a), 12); }
+          else if (kind === "utens") { bx(o, 0.02, 0.012, 0.26, -0.03, 0, 0, mSt); sp(o, 0.032, -0.03, 0, 0.14, mSt, 0.8, 0.25, 1.3); bx(o, 0.02, 0.012, 0.26, 0.03, 0, 0, mSt); for (var q = -1; q <= 1; q++) bx(o, 0.006, 0.008, 0.06, 0.03 + q * 0.01, 0, 0.16, mSt); }
+          else { cy(o, 0.13, 0.12, 0.11, 0, 0, 0, mSt, 16); cy(o, 0.135, 0.135, 0.016, 0, 0.065, 0, mStD, 16); sp(o, 0.02, 0, 0.09, 0, mGr2); bx(o, 0.12, 0.02, 0.02, -0.17, 0.02, 0, mGr2); bx(o, 0.12, 0.02, 0.02, 0.17, 0.02, 0, mGr2); }
+          return o;
+        }
+        W.dishHold = function (p, kind) { W.dishDrop(p); var hand = p.arms[1].children[1], o = mkDish(kind); o.position.set(0, -0.02, 0.13); o.rotation.x = kind === "plate" || kind === "bowl" ? -0.5 : 0.2; hand.add(o); p.dishG = o; };
+        W.dishDrop = function (p) { if (p.dishG) { p.dishG.parent && p.dishG.parent.remove(p.dishG); p.dishG = null; } };
       })();
       // rest rooms (right strip)
       g = sub(3, IX - 5, 0);
@@ -2486,7 +2586,7 @@ window.KK_UI = {
     (function () { var rd = lay(2, 5.4, -1.4, { wander: [1.0, 5.6, -1.3, -1.9], rot: Math.PI }, 777, "f", { hair: "ponytail" }); if (W.mkPecha && rd.arms) rd.arms[1].children[1].add(W.mkPecha(0xd9a441)); ; })();
     var RED = [0x8a2b2b, 0x7a1a28, 0xc7782a, 0x6c2a3a], SASH = [0xe0b552, 0xd9a441, 0xf0d58a];
     // floor 2: a seated Sangha, left and right
-    for (var rr = 0; rr < 7; rr++) [[6.4, 7.2], [1.6, 3.2, 4.8]].forEach(function (xs, k) { xs.forEach(function (nx, cl) { if ((rr + cl + k) % 3 === 0) return; var zz = -3.6 - rr * 1.15, q = (rr + cl + k) % 3 === 1 ? npc(2, nx, zz, { robe: RED[(rr + cl + k) % 4], sash: SASH[rr % 3], sit: true, rot: Math.PI, hair: "bald", skin: (rr + k) % 4 }) : lay(2, nx, zz, { sit: true, rot: Math.PI }, rr * 10 + cl * 3 + k + 1); q.pr = "sit"; }); });
+    for (var rr = 0; rr < 7; rr++) [[6.4, 7.2], [1.6, 3.2]].forEach(function (xs, k) { xs.forEach(function (nx, cl) { if ((rr + cl + k) % 3 === 0) return; var zz = -3.6 - rr * 1.15, q = (rr + cl + k) % 3 === 1 ? npc(2, nx, zz, { robe: RED[(rr + cl + k) % 4], sash: SASH[rr % 3], sit: true, rot: Math.PI, hair: "bald", skin: (rr + k) % 4 }) : lay(2, nx, zz, { sit: true, rot: Math.PI }, rr * 10 + cl * 3 + k + 1); q.pr = "sit"; }); });
     for (var rl = 5; rl < 10; rl++) [-2.4, -4.0, -5.6].forEach(function (nx, cl) { if ((rl + cl) % 3 === 0) return; var zl = -3.6 - rl * 1.15, ql = (rl + cl) % 3 === 1 ? npc(2, nx, zl, { robe: RED[(rl + cl) % 4], sash: SASH[rl % 3], sit: true, rot: Math.PI, hair: "bald", skin: (rl + cl) % 4 }) : lay(2, nx, zl, { sit: true, rot: Math.PI }, 800 + rl * 10 + cl); ql.pr = "sit"; });
     lay(2, 5.6, -3.6, { sit: true, rot: Math.PI }, 101, "f", { hair: "bun", outfit: "dress", top: 0x2f6e7a });
     // floor 2: puja leader and the Sangha seats beside the aisle
@@ -2537,7 +2637,7 @@ window.KK_UI = {
       W.lamps.forEach(function (lp, i) { var d = m[i]; lp.lit = !!d; if (lp.label) { lp.g.remove(lp.label); lp.label = null; } if (d && d.name) { lp.label = c.label(String(d.name).slice(0, 16)); lp.label.position.y = 1.0; lp.label.scale.set(2.2, 0.55, 1); lp.g.add(lp.label); } });
     };
     W.tod = function (t) {
-      var night = 1 - t; mWinIn.color.setRGB(0.81 - 0.68 * night, 0.9 - 0.72 * night, 0.96 - 0.62 * night);
+      var night = 1 - t, rk = W.rainK || 0; winViews.forEach(function (m, i) { var nm = night > 0.5; if (m.map !== (nm ? viewNight[i] : viewDay[i])) { m.map = nm ? viewNight[i] : viewDay[i]; m.needsUpdate = true; } var f0 = nm ? 1 : 1 - night * 0.5; m.color.setRGB(f0 * (1 - 0.34 * rk), f0 * (1 - 0.28 * rk), f0 * (1 - 0.1 * rk)); }); mRainWin.opacity = 0.85 * rk;
       glassMats.forEach(function (m) { m.emissiveIntensity = 0.25 + night * 1.2; m.emissive.setRGB(0.68 + 0.3 * night, 0.82 - 0.1 * night, 0.92 - 0.45 * night).multiplyScalar(0.4); });
       doorGlow.material.opacity = 0.6 + night * 0.35; lampLight.intensity = 30 * night + 2; lampHead.material.color.setHex(night > 0.4 ? 0xffe2a0 : 0xb8b0a0);
     };
@@ -2577,12 +2677,24 @@ window.KK_UI = {
       else c.setPose(h, s.pose || "idle", 0);
       if (h.tray) h.tray.visible = !!s.tray;
     }
+    /* the Sangha's real dress: deep maroon robe and shawl, darker maroon lower robe, and the yellow inner shirt showing at the chest and neck */
+    function monkLook(p, rich) {
+      var mc = rich ? 0x86202d : 0x7a1a26;
+      p.mR.color.setHex(mc); p.mR.emissive.setHex(mc).multiplyScalar(0.18);
+      p.mB.color.setHex(0x55131f); p.mB.emissive.setHex(0x55131f).multiplyScalar(0.15);
+      p.mS.color.setHex(0x5e1421); p.mS.emissive.setHex(0x5e1421).multiplyScalar(0.15);
+      var my = new THREE.MeshStandardMaterial({ color: 0xe9b62a, roughness: 0.7 }); my.emissive = new THREE.Color(0xe9b62a).multiplyScalar(0.25);
+      var ch = new THREE.Mesh(new THREE.CylinderGeometry(0.314, 0.362, 0.3, 20, 1, true, -0.8, 1.6), my); ch.material.side = THREE.DoubleSide; ch.position.y = 0.62; p.upper.add(ch);
+      var co = new THREE.Mesh(new THREE.TorusGeometry(0.292, 0.04, 8, 22), my); co.rotation.x = Math.PI / 2; co.position.y = 0.78; p.upper.add(co);
+      [-1, 1].forEach(function (sd) { var sh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), my); sh.position.set(sd * 0.3, 0.72, 0.02); sh.scale.set(1, 0.7, 1); p.upper.add(sh); });
+    }
     function crew(name, kind, f, o, en, idn, stops) {
       // helpers never stand at the altar or the throne of the puja hall: only the Sangha lead or sit there
       if (kind !== "sangha") stops.forEach(function (q) { if (q.f === 2 && q.z != null && q.z < -15 && !q.keep) q.z = -14.0; });
       var blue = 0x2a5aa8, first = resolve(stops[0]), sangha = kind === "sangha";
       var p = npc(first.f != null ? first.f : f, first.x, first.z, sangha ? { robe: o.robe, sash: o.sash, hair: "bald", hat: o.hat, skin: o.skin, scale: o.scale, rot: first.rot || 0 } : { robe: blue, sash: blue, hair: o.hair, skin: o.skin, hairC: o.hairC, scale: o.scale, rot: 0 });
       p.g.rotation.order = "YXZ";
+      if (sangha) monkLook(p, name === "Rinpoche");
       if (o.glasses) { var mGl = new THREE.MeshStandardMaterial({ color: 0x15151a, roughness: 0.4 }); [-1, 1].forEach(function (sd) { var l = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.018, 8, 18), mGl); l.position.set(sd * 0.19, -0.03, 0.47); p.head.add(l); var s2 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.4), mGl); s2.position.set(sd * 0.32, -0.01, 0.28); p.head.add(s2); }); var br = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 0.02), mGl); br.position.set(0, -0.01, 0.49); p.head.add(br); }
       if (!sangha) {
         var pants = new THREE.MeshStandardMaterial({ color: o.pants || 0x232a3a, roughness: 0.8 }); p.skirt.material = pants; p.legs.forEach(function (l) { l.children[0].material = pants; });
@@ -2598,10 +2710,10 @@ window.KK_UI = {
     }
     var PK = FL, ST_ENTRY = { x: -6.0, z: -8.0 };
     // Sangha: they roam where they are needed. d = daytime stop, n = night stop (eat and rest)
-    crew("Umze Tashi", "sangha", 2, { robe: 0xe0a020, sash: 0x8a1c28, hat: "cone", skin: 1 }, "Umze: chants with the Sangha beside the teachers in the main puja hall, also helps on floors 1, 2 and 4.", "Umze: melantun bersama Sangha di samping para guru di ruang puja utama, juga membantu di lantai 1, 2 dan 4.", [
+    crew("Umze Tashi", "sangha", 2, { skin: 1 }, "Umze: chants with the Sangha beside the teachers in the main puja hall, also helps on floors 1, 2 and 4.", "Umze: melantun bersama Sangha di samping para guru di ruang puja utama, juga membantu di lantai 1, 2 dan 4.", [
       { f: 2, x: -3.9, z: -19.4, rot: Math.PI / 2, t: 55, sit: true, pose: "chant", w: "d" }, { f: 4, x: 3.2, z: -9.6, rot: Math.PI, t: 40, pose: "lift", w: "d" }, { f: 1, x: 1.8, z: -14, rot: Math.PI, t: 20, w: "d" }, { f: 2, x: -3.9, z: -19.4, rot: Math.PI / 2, t: 55, sit: true, pose: "chant", w: "d" },
       { f: 3, x: 0.8, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { bed: 0, t: 70, lie: true, w: "n" }, { f: 4, x: -0.4, z: -17.6, rot: -Math.PI / 2, t: 35, sit: true, w: "n" }]);
-    crew("Umze Tshering", "sangha", 0, { robe: 0xe0a020, sash: 0x8a1c28, hat: "cone", skin: 2 }, "Umze: chants with the Sangha around the bonfire (the puja is led by Khenpo Norbu or Rinpoche).", "Umze: melantun bersama Sangha di sekitar api unggun (puja dipimpin Khenpo Norbu atau Rinpoche).", [
+    crew("Khenpo Tshering", "sangha", 0, { skin: 2 }, "Khenpo: a senior member of the Sangha who chants around the bonfire (the puja is led by Khenpo Norbu or Rinpoche).", "Khenpo: anggota senior Sangha yang melantun di sekitar api unggun (puja dipimpin Khenpo Norbu atau Rinpoche).", [
       { f: 0, fs: { kind: "sangha", k: 1 }, t: 60, sit: true, pose: "chant", w: "d" }, { f: 1, x: 0.6, z: -20.4, rot: Math.PI, t: 20, pose: "pray", w: "d" }, { f: 4, x: -0.4, z: -21.2, rot: -Math.PI / 2, t: 40, sit: true, w: "d" },
       { f: 3, x: 1.9, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { bed: 1, t: 70, lie: true, w: "n" }, { f: 4, x: 5.9, z: -13.1, rot: Math.PI / 2, t: 40, sit: true, pose: "chant", w: "n" }]);
     crew("Khenpo Norbu", "sangha", 2, { robe: 0x7a1a28, sash: 0xe0b552, skin: 1 }, "Leader of the Vihara. With Rinpoche he is one of the two who lead the pujas: the sur-chod puja at the bonfire and beside Rinpoche in the main hall.", "Pemimpin Vihara. Bersama Rinpoche, ia satu dari dua yang memimpin puja: puja sur-chod di api unggun dan di samping Rinpoche di ruang utama.", [
@@ -2628,7 +2740,7 @@ window.KK_UI = {
       { f: 1, x: 4.6, z: -14.5, t: 12, rot: Math.PI }, { f: 3, x: 5.0, z: -3.2, t: 12, rot: Math.PI }, { f: 2, x: -5.4, z: -10, t: 12, rot: Math.PI / 2 }]);
     crew("Ibu Masak Anna", "helper", 3, { hair: "bun", skin: 2, hairC: 0x8a8a92, scale: 0.97, pants: 0x1f2f55, apron: true }, "Cook: cooks on floor 3, serves food on floors 1 and 3 and clears the dirty plates.", "Juru masak: memasak di lantai 3, menyajikan makanan di lantai 1 dan 3 dan membereskan piring kotor.", [
       { f: 3, x: -6.9, z: -11.6, t: 22, rot: -Math.PI / 2, pose: "wheel" }, { f: 3, x: -0.4, z: -4.4, t: 11, rot: 0, pose: "carry", tray: true }, { f: 3, x: -6.9, z: -14.35, t: 8, rot: -Math.PI / 2, pose: "lift" }, { f: 3, x: -6.9, z: -10.8, t: 16, rot: -Math.PI / 2, pose: "wheel" }, { f: 1, x: -4.6, z: -12.2, t: 11, rot: Math.PI / 2, pose: "carry", tray: true },
-      { f: 1, x: -4.6, z: -9.8, t: 10, rot: Math.PI / 2, pose: "carry", tray: true }, { f: 3, x: 3.0, z: -6.8, t: 10, rot: 0, pose: "carry", tray: true }]);
+      { f: 1, x: -4.6, z: -9.8, t: 10, rot: Math.PI / 2, pose: "carry", tray: true }, { f: 3, x: 3.0, z: -6.8, t: 10, rot: 0, pose: "carry", tray: true }, { f: 3, x: -6.6, z: -9.6, t: 14, rot: 0, pose: "reach" }, { f: 3, x: -4.55, z: -9.6, t: 8, rot: 0, pose: "lift" }]);
     crew("Pijen", "helper", 2, { hair: "short", skin: 2, scale: 1.0, pants: 0x232a3a }, "Translator: usually sits on the 2nd floor beside the Sangha and translates the Puja Leader's teachings and speeches (Tibetan/English into Indonesian).", "Penerjemah: biasanya duduk di lantai 2 di samping Sangha dan menerjemahkan ucapan serta ajaran Pemimpin Puja (Tibet/Inggris ke bahasa Indonesia).", [
       { f: 2, x: 3.9, z: -18.4, rot: -Math.PI / 2, t: 80, sit: true, pose: "chant", keep: true, w: "d" }, { f: 2, x: 5.0, z: -11.0, rot: Math.PI, t: 12, w: "d" }, { f: 1, x: 4.6, z: -14.0, rot: Math.PI, t: 12, w: "d" },
       { f: 2, x: 3.9, z: -18.4, rot: -Math.PI / 2, t: 80, sit: true, pose: "chant", keep: true, w: "d" }, { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: -0.4, z: -18.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
@@ -2681,7 +2793,28 @@ window.KK_UI = {
       }
       W.tick.push(dutyTick);
     })();
+    /* =========================================================== ONE SEAT, ONE PERSON: the single rule for every chair, stool, mat and cushion */
+    W.slotBusy = function (f, x, z, self, r) {
+      r = r || 0.6; var i, p;
+      if (W.playerSpot && W.playerSpot.floor === f && Math.hypot(W.playerSpot.x - x, W.playerSpot.z - z) < r) return "player";
+      for (i = 0; i < W.npcs.length; i++) {
+        p = W.npcs[i]; if (!p || p === self || !p.g || p.floor !== f || p.g.visible === false || !p.sit) continue;
+        if (p.pj || (p.pjent && W.pj && W.pj.on)) continue;   // puja people are accounted for by their reserved slots
+        if (Math.hypot(p.g.position.x - x, p.g.position.z - z) < r) return p;
+      }
+      if (W.pj && W.pj.on && W.pj.floor === f) for (i = 0; i < W.pj.ents.length; i++) { var e = W.pj.ents[i]; if (e.p === self || e.st === "done" || e.st === "gone" || !e.pl) continue; if (Math.hypot(e.pl.x - x, e.pl.z - z) < r) return e; }
+      return null;
+    };
+    /* the nearest free seat of the same kind (mat, sangha seat, bonfire seat) */
+    W.altSeat = function (f, x, z, h, zone, self) {
+      var best = null, bd = 16, list = [];
+      if (f === 0) W.fireSeats.forEach(function (q) { if ((zone === "sangha") === (q.kind === "sangha") && q.kind !== "leader") list.push(q); });
+      else W.seats.forEach(function (q) { if (q.floor === f && Math.abs(q.h - h) < 0.02 && (f !== 2 || ((q.z <= -15.6) === (zone === "sangha")))) list.push(q); });
+      list.forEach(function (q) { var d = Math.hypot(q.x - x, q.z - z); if (d < bd && !W.slotBusy(f, q.x, q.z, self)) { bd = d; best = q; } });
+      return best;
+    };
     /* =========================================================== PUJA: gathering, chanting, Kalpe service */
+    W.pjEvicted = [];
     var PJ = W.pj = { on: false, venue: 2, phase: "", chantAll: false, eatNow: false, ents: [], ext: {}, ready: 0 };
     (function () {
       var PI = Math.PI, mCup = M(0xf4f1ea, { r: 0.5 }), mTea = M(0xa8642a, { r: 0.6 }), mBun = M(0xe9c27a, { r: 0.8 }), mFruit = M(0xe0602a, { r: 0.6 });
@@ -2712,7 +2845,7 @@ window.KK_UI = {
       // ---- venue plans
       var HELPERS = ["Erwin", "Kusnin", "Ibu Masak Anna", "Asan", "Nelly", "Rina", "Pijen", "Herni"];
       function planF2() {
-        var cr = { "Rinpoche": { x: 0, z: -19.5, rot: 0, y: 0.48 }, "Khenpo Norbu": { x: 2.6, z: -19.4, rot: -PI / 2 }, "Umze Tashi": { x: -3.9, z: -19.4, rot: PI / 2 }, "Lama Kota": { x: -2.6, z: -19.4, rot: PI / 2 }, "Lama Tashi": { x: -3.9, z: -18.4, rot: PI / 2 }, "Tjipa La": { x: 3.9, z: -19.4, rot: -PI / 2 }, "Umze Tshering": { x: 3.9, z: -16.4, rot: -PI / 2 }, "Pijen": { x: 3.9, z: -18.4, rot: -PI / 2 },
+        var cr = { "Rinpoche": { x: 0, z: -19.5, rot: 0, y: 0.48 }, "Khenpo Norbu": { x: 2.6, z: -19.4, rot: -PI / 2 }, "Umze Tashi": { x: -3.9, z: -19.4, rot: PI / 2 }, "Lama Kota": { x: -2.6, z: -19.4, rot: PI / 2 }, "Lama Tashi": { x: -3.9, z: -18.4, rot: PI / 2 }, "Tjipa La": { x: 3.9, z: -19.4, rot: -PI / 2 }, "Khenpo Tshering": { x: 3.9, z: -16.4, rot: -PI / 2 }, "Pijen": { x: 3.9, z: -18.4, rot: -PI / 2 },
           "Erwin": { x: 5.6, z: -4.75, rot: PI }, "Kusnin": { x: 5.6, z: -5.9, rot: PI }, "Ibu Masak Anna": { x: 5.6, z: -7.05, rot: PI }, "Asan": { x: 5.6, z: -8.2, rot: PI }, "Nelly": { x: 4.0, z: -4.75, rot: PI }, "Rina": { x: 4.0, z: -5.9, rot: PI }, "Herni": { x: 4.0, z: -7.05, rot: PI }, "Jangpo": { x: -3.9, z: -17.4, rot: PI / 2 } };
         var ex = []; for (var r = 3; r <= 8; r++) ex.push({ x: 4.0, z: -3.6 - r * 1.15, rot: PI }); for (r = 5; r <= 10; r++) ex.push({ x: 5.6, z: -3.6 - r * 1.15, rot: PI }); [-1.6, -3.2, -4.8].forEach(function (lx) { for (r = 6; r <= 10; r++) ex.push({ x: lx, z: -3.6 - r * 1.15, rot: PI }); });
         return { f: 2, crew: cr, ext: ex, arrive: [{ x: -3.2, z: -8 }, { x: -3.2, z: -2.4 }, { x: 4.8, z: -2.4 }], spawn: { x: -6.0, z: -8.0 }, lane: 4.8 };
@@ -2720,7 +2853,7 @@ window.KK_UI = {
       function planF0() {
         var sa = W.fireSeats.filter(function (q) { return q.kind === "sangha"; }), de = W.fireSeats.filter(function (q) { return q.kind === "devotee"; }), ld = W.fireSeats.filter(function (q) { return q.kind === "leader"; })[0];
         function at(q, y) { return { x: q.x, z: q.z, rot: q.rot, y: y }; }
-        var cr = { "Khenpo Norbu": { x: ld.x, z: ld.z, rot: 0, y: 0.38 }, "Umze Tashi": at(sa[1], 0.18), "Lama Kota": at(sa[2], 0.18), "Lama Tashi": at(sa[3], 0.18), "Tjipa La": at(sa[4], 0.18), "Jangpo": at(sa[5], 0.18), "Rinpoche": { x: -1.7, z: ld.z + 0.2, rot: 0, y: 0.18 }, "Umze Tshering": { x: 1.7, z: ld.z + 0.2, rot: 0, y: 0.18 } };
+        var cr = { "Khenpo Norbu": { x: ld.x, z: ld.z, rot: 0, y: 0.38 }, "Umze Tashi": at(sa[1], 0.18), "Lama Kota": at(sa[2], 0.18), "Lama Tashi": at(sa[3], 0.18), "Tjipa La": at(sa[4], 0.18), "Jangpo": at(sa[5], 0.18), "Rinpoche": { x: -1.7, z: ld.z + 0.2, rot: 0, y: 0.18 }, "Khenpo Tshering": { x: 1.7, z: ld.z + 0.2, rot: 0, y: 0.18 } };
         [0, 3, 4, 7, 8, 11, 12, 15].forEach(function (k, i) { cr[HELPERS[i]] = at(de[k], 0.18); });
         var ex = [at(de[16], 0.18), at(de[17], 0.18)];
         [[-125, 1], [125, 1], [-138, 1], [138, 1], [-151, 1], [151, 1], [-164, 1], [164, 1]].map(function (a) { return [FX + 3.7 * Math.sin(a[0] * Math.PI / 180), FZ - 3.7 * Math.cos(a[0] * Math.PI / 180)]; }).forEach(function (q) { ex.push({ x: q[0], z: q[1], rot: Math.atan2(FX - q[0], FZ - q[1]), y: 0.18 }); });
@@ -2731,13 +2864,14 @@ window.KK_UI = {
         while (arr.length < n) { var i = arr.length, p = lay(f, 0, 0, { rot: 0 }, 900 + i * 7 + f * 3, i % 2 ? "f" : "m"); p.mode = "helper"; p.hspd = 0; reparent(p, -1); arr.push(p); }
         return arr;
       }
-      function mkEnt(p, pl, kind) { return { p: p, pl: pl, kind: kind, st: "idle", delay: 0, route: [], ri: 0, stuck: 0, srv: null, pau: 0 }; }
+      function mkEnt(p, pl, kind) { p.pjent = true; return { p: p, pl: pl, kind: kind, st: "idle", delay: 0, route: [], ri: 0, stuck: 0, srv: null, pau: 0 }; }
       // ---- start / phases
       W.pjStart = function (venue) {
         if (PJ.on) return false; var P = PJ.plan = venue === 0 ? planF0() : planF2(); PJ.on = true; PJ.venue = venue; PJ.floor = P.f; PJ.phase = "gather"; PJ.chantAll = false; PJ.eatNow = false; PJ.ents = []; PJ.t = 0;
         var k = 0;
         W.helpers.forEach(function (h) { var pl = P.crew[h.crewName]; if (!pl) return; var e = mkEnt(h, pl, h.crewKind === "sangha" ? "sangha" : "helper"); e.delay = 1 + k * 1.4 + Math.random() * 2; k++; e.name = h.crewName; h.pj = e; PJ.ents.push(e); if (Math.abs(h.g.rotation.x) > 0.5) { standUp(h); } });
         var ex = pool(P.f, P.ext.length); P.ext.forEach(function (pl, i) { var e = mkEnt(ex[i], pl, "ext"); e.delay = 3 + i * 1.3 + Math.random() * 2; e.name = "ext" + i; PJ.ents.push(e); });
+        PJ.ents.forEach(function (e) { fixSlot(e, P); });
         return true;
       };
       W.pjPhase = function (ph) {
@@ -2767,6 +2901,7 @@ window.KK_UI = {
           if (e.kind === "ext") { if (e.st === "gone") return; if (e.p.sit) standUp(e.p); var P = PJ.plan; e.route = P.f === 2 ? [{ x: 4.8, z: e.pl.z }, { x: 4.8, z: -2.4 }, { x: -3.2, z: -2.4 }, { x: -3.2, z: -8 }, P.spawn] : [{ x: e.pl.x * 1.2, z: 26 }, PJ.plan.extSpawn]; e.ri = 0; e.st = "leave"; }
           else { var p = e.p; if (e.st === "sit" || e.st === "stand" || e.st === "walk") { if (p.sit) standUp(p); p.pj = null; p.arrived = true; p.hwait = 0.5 + Math.random() * 3; p.hspd = 0; if (p.tray) p.tray.visible = false; e.st = "done"; } else { p.pj = null; p.arrived = true; p.hwait = 1; e.st = "done"; } }
         });
+        W.pjEvicted.forEach(function (q) { q.evicted = false; q.g.visible = true; [q.hit, q.hitA].forEach(function (ht) { if (ht && c.hitTargets.indexOf(ht) < 0) c.hitTargets.push(ht); }); }); W.pjEvicted = [];
         setTimeout(function () { PJ.on = false; }, 100);
       };
       // ---- per frame
@@ -2778,6 +2913,18 @@ window.KK_UI = {
       function wantPose(e) {
         var p = e.p, w = PJ.eatNow && p.kal ? "eat" : PJ.chantAll ? "chant" : "idle"; if (p.pose !== w) c.setPose(p, w, 0);
       }
+      function fixSlot(e, P) {   // nobody may be given a seat that somebody else (the player, a regular visitor, another puja guest) already holds
+        P = P || PJ.plan; if (e.p.sit && e.st === "sit") return; var pl = e.pl; if (e.kind !== "ext" && pl.y != null && pl.y > 0.3) return;   // the throne and the leader's seat are never moved
+        if (!W.slotBusy(P.f, pl.x, pl.z, e.p)) return;
+        var bl = W.slotBusy(P.f, pl.x, pl.z, e.p);
+        var al = W.altSeat(P.f, pl.x, pl.z, 0.17, e.kind === "sangha" ? "sangha" : "mat", e.p);
+        if (al) e.pl = { x: al.x, z: al.z, rot: al.rot == null ? pl.rot : al.rot, y: pl.y };
+        else if (e.kind === "ext") e.st = "gone";
+        else if (bl && bl !== "player" && bl.g && !bl.pjent) {   // no free seat anywhere: the regular visitor who sits on this place makes room and leaves for the puja
+          bl.g.visible = false; bl.evicted = true; [bl.hit, bl.hitA].forEach(function (ht) { var hi = ht ? c.hitTargets.indexOf(ht) : -1; if (hi >= 0) c.hitTargets.splice(hi, 1); }); W.pjEvicted.push(bl);
+        }
+      }
+      function seatEnt(e) { fixSlot(e); sitDown(e.p, e.pl); }
       function tickEnt(e, dt) {
         var p = e.p, P = PJ.plan, near = P.f === W.cur;
         if (e.st === "idle") { e.delay -= dt; if (e.delay > 0) return; e.st = "start"; }
@@ -2792,14 +2939,14 @@ window.KK_UI = {
         }
         if (e.st === "walk" || e.st === "leave" || e.st === "stand") {
           if (!near && e.st !== "stand") { // out of sight: jump
-            if (e.st === "walk") { sitDown(p, e.pl); e.st = "sit"; } else if (e.st === "leave") { e.st = "gone"; reparent(p, -1); } return; }
-          if (!near && e.st === "stand") { e.st = "walk"; e.route = [{ x: e.pl.x, z: e.pl.z }]; e.ri = 0; p.x = e.pl.x; p.z = e.pl.z; sitDown(p, e.pl); e.st = "sit"; if (p.tray) p.tray.visible = false; return; }
-          var w = e.route[e.ri]; if (!w) { if (e.st === "leave") { e.st = "gone"; reparent(p, -1); p.hspd = 0; } else if (e.st === "stand") { e.st = "walk"; e.route = [{ x: e.pl.x, z: e.pl.z }]; e.ri = 0; } else { sitDown(p, e.pl); e.st = "sit"; } return; }
+            if (e.st === "walk") { seatEnt(e); e.st = "sit"; } else if (e.st === "leave") { e.st = "gone"; reparent(p, -1); } return; }
+          if (!near && e.st === "stand") { e.st = "walk"; e.route = [{ x: e.pl.x, z: e.pl.z }]; e.ri = 0; p.x = e.pl.x; p.z = e.pl.z; seatEnt(e); e.st = "sit"; if (p.tray) p.tray.visible = false; return; }
+          var w = e.route[e.ri]; if (!w) { if (e.st === "leave") { e.st = "gone"; reparent(p, -1); p.hspd = 0; } else if (e.st === "stand") { e.st = "walk"; e.route = [{ x: e.pl.x, z: e.pl.z }]; e.ri = 0; } else { seatEnt(e); e.st = "sit"; } return; }
           if (e.pau > 0) { e.pau -= dt; p.hspd = 0; return; }
           if (e.st === "stand") { c.setPose(p, "carry", 0); if (p.tray) p.tray.visible = true; }
           else if (p.pose !== "idle" && e.st !== "walk") c.setPose(p, "idle", 0);
           if (walk(e, w.x, w.z, dt, e.st === "leave" ? 1.7 : 1.6)) { if (w.pau) e.pau = w.pau; e.ri++; if (e.st === "walk" && e.ri >= e.route.length) { /* final: seat */ } }
-          if (e.st === "walk" && !e.route[e.ri]) { sitDown(p, e.pl); e.st = "sit"; }
+          if (e.st === "walk" && !e.route[e.ri]) { seatEnt(e); e.st = "sit"; }
           return;
         }
         if (e.st === "sit") { wantPose(e); }
@@ -2877,6 +3024,14 @@ window.KK_UI = {
       W.pjFind = function (name) { var r = null; PJ.ents.forEach(function (e) { if (e.name === name) r = e; }); return r; };
     })();
 
+    (function () {   // regular seated visitors never share a seat either
+      var keep = [];
+      W.npcs.slice().forEach(function (p) {
+        if (p.mode !== "sit" || !p.sit) return;
+        var dup = keep.some(function (q) { return q.floor === p.floor && Math.hypot(q.g.position.x - p.g.position.x, q.g.position.z - p.g.position.z) < 0.55; });
+        if (dup) { p.g.visible = false; p.g.parent && p.g.parent.remove(p.g); var k = W.npcs.indexOf(p); if (k >= 0) W.npcs.splice(k, 1); var h = c.hitTargets.indexOf(p.hitA); if (h >= 0) c.hitTargets.splice(h, 1); } else keep.push(p);
+      });
+    })();
     /* two helpers must never share one seat: whoever comes second takes a free seat of the same kind nearby, or skips that stop */
     function sitBusy(h, x, z, f) {
       var hi = W.helpers.indexOf(h), i;
@@ -2972,7 +3127,62 @@ window.KK_UI = {
         else { cy(tmp, 0.05, 0.05, 0.012, 0, 0, 0, mGold, 14); tor(tmp, 0.05, 0.008, 0, 0, 0, mRed, Math.PI / 2); sp(tmp, 0.025, 0, 0.012, 0, mRed); }
         tmp.position.set(0, -0.05, 0.12); hand.add(tmp); setTimeout(function () { hand.remove(tmp); }, ms || 3000); return tmp;
       };
+      /* ---- merit exchange: light beams, coin rain, rings of the six realms, orbs, things shown in the hand, a gifted car ---- */
+      var fxs = [], fxHalo = new THREE.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      function fxAdd(par, m, dur, upd) { par.add(m); fxs.push({ m: m, par: par, t: 0, dur: dur, upd: upd }); return m; }
+      function addMat(col) { return new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); }
+      W.fxBeam = function (x, z, col, dur, par, wide) {
+        par = par || parentOf(W.cur); var g = new THREE.Group(), r = wide ? 1.6 : 0.85, m1 = addMat(col || 0xffd36a), m2 = addMat(0xfff4cf);
+        var a = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.05, 7, 24, 1, true), m1); a.position.y = 3.5; g.add(a);
+        var b = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.45, r * 0.5, 7, 16, 1, true), m2); b.position.y = 3.5; g.add(b);
+        var d = new THREE.Mesh(new THREE.CircleGeometry(r * 1.5, 28), addMat(col || 0xffd36a)); d.rotation.x = -Math.PI / 2; d.position.y = 0.05; g.add(d);
+        g.position.set(x, 0, z);
+        return fxAdd(par, g, dur || 4, function (u, dt, m) { var k = Math.sin(Math.PI * Math.min(1, u * 1.15)); m1.opacity = 0.16 * k; m2.opacity = 0.14 * k; d.material.opacity = 0.28 * k; g.rotation.y += dt * 0.8; });
+      };
+      W.fxCoins = function (x, y, z, n, dur, par) {
+        par = par || parentOf(W.cur); var g = new THREE.Group(), cm = FM(0xf2c230, { m: 0.8, r: 0.25 }); g.position.set(x, y, z);
+        for (var i = 0; i < n; i++) { var c0 = cy(g, 0.07, 0.07, 0.012, (Math.random() - 0.5) * 2.6, 3.2 + Math.random() * 1.8, (Math.random() - 0.5) * 2.6, cm, 14); c0.userData = { vy: -1 - Math.random() * 1.5, sp: (Math.random() - 0.5) * 9, sy: 0, dl: Math.random() * 1.4 }; c0.visible = false; c0.rotation.x = Math.random() * 3; }
+        return fxAdd(par, g, dur || 4, function (u, dt, m) { var tt = u * (dur || 4); m.children.forEach(function (c1) { var d = c1.userData; if (tt < d.dl) return; c1.visible = true; if (c1.position.y > 0.06) { d.vy -= 5 * dt; c1.position.y = Math.max(0.06, c1.position.y + d.vy * dt); c1.rotation.x += d.sp * dt; } else { c1.rotation.x = Math.PI / 2; } }); });
+      };
+      W.fxRings = function (x, y, z, cols, dur, par) {
+        par = par || parentOf(W.cur); var g = new THREE.Group(); g.position.set(x, y, z); var rs = cols.map(function (col, i) { var mt = addMat(col), r = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 8, 40), mt); r.rotation.x = Math.PI / 2; g.add(r); return { r: r, mt: mt, dl: i * 0.45 }; });
+        return fxAdd(par, g, dur || 6, function (u, dt, m) { var tt = u * (dur || 6); rs.forEach(function (o) { var k = Math.max(0, Math.min(1, (tt - o.dl) / 3.6)); o.r.scale.setScalar(0.3 + k * 9); o.mt.opacity = k > 0 && k < 1 ? 0.8 * (1 - k) * Math.min(1, k * 8) : 0; }); });
+      };
+      W.fxOrbs = function (x, y, z, n, dur, cols, mode, par) {
+        par = par || parentOf(W.cur); var g = new THREE.Group(), out = [];
+        for (var i = 0; i < n; i++) { var mt = addMat(cols[i % cols.length]), o = new THREE.Mesh(new THREE.SphereGeometry(0.09 + Math.random() * 0.07, 8, 6), mt), an = Math.random() * 6.28, rd = 0.5 + Math.random() * 6; o.userData = { mt: mt, an: an, rd: rd, y0: Math.random() * 1.5, dl: Math.random() * (dur || 6) * 0.45 }; out.push(o); g.add(o); }
+        g.position.set(x, y, z);
+        return fxAdd(par, g, dur || 6, function (u, dt, m) { var tt = u * (dur || 6); out.forEach(function (o) { var d = o.userData, k = Math.max(0, Math.min(1, (tt - d.dl) / ((dur || 6) * 0.5))), kk = mode === "in" ? 1 - k : k, rr = d.rd * (mode === "in" ? 1 - k * 0.92 : 0.6 + k * 0.8); o.position.set(Math.cos(d.an + k * 2) * rr, mode === "in" ? 0.2 + (d.y0 + 3.5) * (1 - k) : d.y0 + k * 6.5, Math.sin(d.an + k * 2) * rr); d.mt.opacity = k > 0 && k < 1 ? 0.85 * Math.sin(Math.PI * k) : 0; }); });
+      };
+      var mDia = new THREE.MeshStandardMaterial({ color: 0xe8f6ff, metalness: 0.2, roughness: 0.05, emissive: 0x9fd8ff, emissiveIntensity: 0.9 });
+      function mkGood(kind) {
+        var o = new THREE.Group(), mG = FM(0xf2c230, { m: 0.85, r: 0.22 });
+        if (kind === "money") { for (var i = 0; i < 4; i++) bx(o, 0.19, 0.012, 0.095, 0, i * 0.013, 0, FM(i % 2 ? 0xc8423c : 0xd8584c, { r: 0.7 })); bx(o, 0.04, 0.06, 0.1, 0, 0.026, 0, mG); }
+        else if (kind === "phone") { bx(o, 0.075, 0.15, 0.009, 0, 0, 0, FM(0x1a1c22, { m: 0.6, r: 0.3 })); bx(o, 0.066, 0.135, 0.002, 0, 0, 0.0055, new THREE.MeshBasicMaterial({ color: 0x6ab4ff })); sp(o, 0.01, 0, 0.065, -0.006, FM(0x0a0a0a)); }
+        else if (kind === "shirt") { var sc = FM(0x2f6fb8, { r: 0.8 }); bx(o, 0.17, 0.2, 0.012, 0, 0, 0, sc); [-1, 1].forEach(function (sx) { var sl = bx(o, 0.1, 0.07, 0.012, sx * 0.12, 0.085, 0, sc); sl.rotation.z = sx * -0.5; }); cy(o, 0.035, 0.035, 0.014, 0, 0.1, 0.002, FM(0xfafafa, { r: 0.8 }), 12); }
+        else if (kind === "bag") { bx(o, 0.24, 0.16, 0.09, 0, 0, 0, FM(0x6b3f22, { r: 0.45 })); bx(o, 0.24, 0.025, 0.093, 0, 0.04, 0, FM(0x8a5430, { r: 0.4 })); bx(o, 0.04, 0.04, 0.01, 0, 0.02, 0.05, mG); var hd = tor(o, 0.07, 0.01, 0, 0.08, 0, mG, 0); hd.scale.set(1, 0.7, 1); for (var q = 0; q < 6; q++) bx(o, 0.018, 0.018, 0.004, -0.09 + q * 0.036, -0.03 + (q % 2) * 0.05, 0.047, FM(0xd9a441, { m: 0.6, r: 0.4 })); }
+        else if (kind === "watch") { tor(o, 0.045, 0.012, 0, 0, 0, FM(0x3a3a3e, { m: 0.8, r: 0.3 }), Math.PI / 2); tor(o, 0.035, 0.01, 0, 0.0, 0.0, mG, Math.PI / 2); cy(o, 0.038, 0.038, 0.012, 0, 0.0, 0, mG, 20); cy(o, 0.03, 0.03, 0.014, 0, 0.001, 0, FM(0x0d3b2a, { r: 0.3 }), 20); bx(o, 0.004, 0.026, 0.016, 0, 0.0, 0, mG); }
+        else if (kind === "necklace") { for (var n2 = 0; n2 < 18; n2++) { var an = n2 / 18 * Math.PI * 1.9 - Math.PI * 0.95; var gm = new THREE.Mesh(new THREE.IcosahedronGeometry(n2 === 9 ? 0.03 : 0.014, 0), mDia); gm.position.set(Math.sin(an) * 0.1, -Math.cos(an) * 0.1 + 0.05, 0); o.add(gm); } tor(o, 0.1, 0.004, 0, 0.05, 0, mG, 0); }
+        else if (kind === "earrings") { [-1, 1].forEach(function (sx) { tor(o, 0.025, 0.005, sx * 0.05, 0.015, 0, mG, 0); var gm = new THREE.Mesh(new THREE.IcosahedronGeometry(0.016, 0), mDia); gm.position.set(sx * 0.05, -0.02, 0); o.add(gm); }); }
+        else { var kg = new THREE.Group(); tor(kg, 0.03, 0.008, 0, 0.07, 0, mG, 0); cy(kg, 0.007, 0.007, 0.15, 0, -0.01, 0, mG, 8); bx(kg, 0.03, 0.012, 0.008, 0.016, -0.065, 0, mG); bx(kg, 0.022, 0.012, 0.008, 0.013, -0.045, 0, mG); o.add(kg); }
+        return o;
+      }
+      W.holdGood = function (p, kind, ms) {
+        var hand = p.arms[1].children[1], o = mkGood(kind); o.position.set(0, 0.02, 0.15); o.scale.setScalar(1.35); o.rotation.set(-0.5, 0.4, 0); hand.add(o);
+        var t0 = 0; fxs.push({ m: o, par: hand, t: 0, dur: (ms || 5000) / 1000, upd: function (u, dt, m) { m.rotation.y += dt * 1.6; m.position.y = 0.02 + Math.sin(u * 20) * 0.01; } });
+        return o;
+      };
+      /* a gifted car appears in the forecourt, beside the others */
+      W.giftCar = function (kind, silent) {
+        if (!W.vehAdd) return null; var lux = kind === "luxcar", rowZ = FL + 5.6, bestX = null, k, i, ok;
+        for (k = 0; k < 60 && bestX == null; k++) { var cx = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 1.0 * 1.2 + 8; ok = true; for (i = 0; i < W.vehicles.length; i++) { var v = W.vehicles[i]; if (Math.abs(v.z - rowZ) < 3.5 && Math.abs(v.x - cx) < 6.2) { ok = false; break; } } if (ok && Math.abs(cx) < 38) bestX = cx; }
+        if (bestX == null) { bestX = 0; rowZ = FL + 22; }
+        var v2 = lux ? W.vehAdd("car", 0x0e0e14, bestX, rowZ, Math.PI / 2, "Your luxury car", "Mobil mewah Anda", { len: 5.3, stripe: 0xe8b830, taxi: false }) : W.vehAdd("car", 0x2e9ab0, bestX, rowZ, Math.PI / 2, "Your new car", "Mobil baru Anda", { len: 4.4 });
+        if (v2 && !silent) { W.fxBeam(bestX, rowZ, 0xffd36a, 5, OUT, true); W.fxCoins(bestX, 0, rowZ, 24, 4, OUT); }
+        return v2;
+      };
       W.tick.push(function (dt) {
+        for (var fi = fxs.length - 1; fi >= 0; fi--) { var fx0 = fxs[fi]; fx0.t += dt; var fu = Math.min(1, fx0.t / fx0.dur); fx0.upd(fu, dt, fx0.m); if (fu >= 1) { fx0.par.remove(fx0.m); fxs.splice(fi, 1); } }
         for (var q = flying.length - 1; q >= 0; q--) {
           var f = flying[q]; f.t += dt; var u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u);
           f.hand.updateWorldMatrix(true, false); f.hand.getWorldPosition(vv); f.par.worldToLocal(vv);
@@ -2988,6 +3198,101 @@ window.KK_UI = {
           h.hspd = 1.8; h.rot += c.angDiff(h.rot, Math.atan2(dx, dz)) * (1 - Math.exp(-dt * 6)); var q2 = { x: h.x + Math.sin(h.rot) * h.hspd * dt, z: h.z + Math.cos(h.rot) * h.hspd * dt }, ox = q2.x, oz = q2.z;
           c.pushOut(q2, 0.4, W.cols[h.floor]); if (Math.hypot(q2.x - ox, q2.z - oz) > 0.02) b.stuck += dt; else b.stuck = Math.max(0, b.stuck - dt); h.x = q2.x; h.z = q2.z;
         });
+      });
+    })();
+    /* =========================================================== WEATHER (rainy season), UMBRELLAS, CCTV */
+    (function () {
+      var N = 1700, rp = new Float32Array(N * 3), pos = new Float32Array(N * 6), geo = new THREE.BufferGeometry(), i;
+      for (i = 0; i < N; i++) { rp[i * 3] = Math.random() * 46; rp[i * 3 + 1] = Math.random() * 15; rp[i * 3 + 2] = Math.random() * 46; }
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      var rmat = new THREE.LineBasicMaterial({ color: 0xcfe0ff, transparent: true, opacity: 0.4, depthWrite: false, fog: false }), rainL = new THREE.LineSegments(geo, rmat); rainL.frustumCulled = false; rainL.visible = false; scene.add(rainL);
+      var timer = 120 + Math.random() * 90, lastK = -1;
+      W.setRainMode = function (m) { W.rainMode = m; if (m === "rain") W.rainGoal = 1; else if (m === "dry") W.rainGoal = 0; else timer = 4; };
+      W.tick.push(function (dt, t) {
+        if (W.rainMode === "auto") { timer -= dt; if (timer <= 0) { W.rainGoal = W.rainGoal > 0.5 ? 0 : 1; timer = W.rainGoal ? 80 + Math.random() * 70 : 150 + Math.random() * 150; } }
+        var d = W.rainGoal - W.rainK; if (Math.abs(d) > 0.0005) { W.rainK += Math.sign(d) * Math.min(Math.abs(d), dt * 0.15); }
+        if (Math.abs(W.rainK - lastK) > 0.004) { lastK = W.rainK; W.rainDirty = true; }
+        var k = W.rainK; rainTex.offset.y += dt * (0.5 + k * 0.5); rainTex.offset.x = Math.sin(t * 0.4) * 0.02;
+        var show = k > 0.02 && W.cur === 0; rainL.visible = show; if (!show) return;
+        var cp = c.camera.position, cx = cp.x, cz = cp.z; rmat.opacity = 0.18 + 0.3 * k;
+        var cnt = Math.max(60, Math.floor(N * k)); geo.setDrawRange(0, cnt * 2);
+        for (i = 0; i < cnt; i++) {
+          var y = rp[i * 3 + 1] - dt * 16; if (y < 0) { y += 15; rp[i * 3] = Math.random() * 46; rp[i * 3 + 2] = Math.random() * 46; } rp[i * 3 + 1] = y;
+          var x = ((rp[i * 3] - cx) % 46 + 69) % 46 - 23 + cx, z = ((rp[i * 3 + 2] - cz) % 46 + 69) % 46 - 23 + cz, o = i * 6;
+          pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; pos[o + 3] = x + 0.07; pos[o + 4] = y + 0.75; pos[o + 5] = z;
+        }
+        geo.attributes.position.needsUpdate = true;
+      });
+      /* ---- umbrellas ---- */
+      var UC = [0xc83030, 0x2a5aa8, 0x2a8a5a, 0xe0a020, 0x6a3a9a, 0x222a38, 0xd04a7a], mHandle = M(0x3a2a1c, { r: 0.6 }), mRib = M(0xb8bcc4, { m: 0.7, r: 0.3 });
+      function mkUmb(col, open) {
+        var g = new THREE.Group(), mc = new THREE.MeshStandardMaterial({ color: col, roughness: 0.55, side: THREE.DoubleSide });
+        cy(g, 0.012, 0.012, open ? 1.15 : 0.95, 0, open ? 0.575 : 0.475, 0, mRib, 6); tor(g, 0.05, 0.012, 0.05, 0.0, 0, mHandle, 0).rotation.x = 0; g.children[g.children.length - 1].position.set(0.05, 0.02, 0); g.children[g.children.length - 1].rotation.set(0, 0, Math.PI);
+        if (open) { var cn = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.34, 16, 1, true), mc); cn.position.y = 1.2; g.add(cn); sp(g, 0.025, 0, 1.4, 0, mRib); }
+        else { var cl = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.62, 8), mc); cl.position.y = 0.72; g.add(cl); }
+        return g;
+      }
+      W.umbSet = function (p, col, open) {
+        if (p.umb && (p.umb.open === open && p.umb.col === col)) return;
+        if (p.umb) { p.g.remove(p.umb.g); p.umb = null; } if (col == null) return;
+        var u = mkUmb(col, open); if (open) { u.position.set(0.32, 0.8, 0.04); } else { u.position.set(0.44, 0.62, 0.1); u.rotation.z = -0.12; u.rotation.x = 0.1; }
+        p.g.add(u); p.umb = { g: u, open: open, col: col };
+      };
+      W.umbStands = []; W.umbSlots = []; var OUTg = OUT;
+      [[-2.3, 1.7], [2.3, 1.7]].forEach(function (q, si) {
+        var g = new THREE.Group(); g.position.set(q[0], 0, q[1]); OUTg.add(g); var mBin = M(0x2a2a30, { r: 0.5, m: 0.4 });
+        cy(g, 0.34, 0.3, 0.62, 0, 0.31, 0, mBin, 20); tor(g, 0.34, 0.025, 0, 0.62, 0, M(0xc9a64a, { m: 0.7, r: 0.3 }), Math.PI / 2); cy(g, 0.3, 0.3, 0.02, 0, 0.02, 0, M(0x6a6a70), 20);
+        for (var k = 0; k < 6; k++) { var a = k / 6 * 6.283, um = mkUmb(UC[(si * 6 + k) % UC.length], false); um.position.set(Math.cos(a) * 0.16, 0.2, Math.sin(a) * 0.16); um.rotation.set(Math.sin(a) * 0.14, 0, -Math.cos(a) * 0.14); g.add(um); W.umbSlots.push({ g: um, taken: false, col: UC[(si * 6 + k) % UC.length] }); }
+        W.cols[0].push({ t: "c", x: q[0], z: q[1], r: 0.42 }); noOff(); st(0, "umbrellas", q[0], q[1] + 1.15, 1.7, q[0], q[1]);
+        var ht = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.3, 0.9), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); ht.position.set(q[0], 0.65, q[1]); ht.userData = { st: "umbrellas", floor: 0 }; OUTg.add(ht); c.hitTargets.push(ht);
+      });
+      W.umbTake = function () { var fr = W.umbSlots.filter(function (u) { return !u.taken; }); if (!fr.length) return null; var u = fr[(Math.random() * fr.length) | 0]; u.taken = true; u.g.visible = false; return u; };
+      W.umbBack = function (col) { var sl = W.umbSlots.filter(function (u) { return u.taken; }); if (!sl.length) return; var u = sl.filter(function (x) { return x.col === col; })[0] || sl[0]; u.taken = false; u.g.visible = true; };
+      var uT = 0;
+      W.tick.push(function (dt) {
+        uT -= dt; if (uT > 0) return; uT = 0.7; var k = W.rainK, k0 = 0;
+        W.npcs.concat(W.helpers).forEach(function (p, n) { if (!p || !p.g || p === c.player) return; var out = p.floor === 0 && !p.sit && p.g.visible !== false && Math.abs(p.g.rotation.x) < 1 && !p.pj && !(p.pjent && W.pj && W.pj.on && W.pj.venue === 0); if (out && k > 0.4) W.umbSet(p, UC[(n * 3) % UC.length], true); else if (p.umb && (k < 0.15 || !out)) W.umbSet(p, null, false); });
+      });
+      /* ---- CCTV: a camera on every floor and a monitoring wall on the 3rd floor ---- */
+      var cams = [
+        { f: 0, x: 5.6, y: 3.7, z: 0.5, tx: -3, ty: 0.4, tz: 13, nm: ["Forecourt", "Halaman depan"] },
+        { f: 1, x: IX - 0.6, y: FH - 0.5, z: -0.7, tx: -3, ty: 1.0, tz: -14, nm: ["Floor 1 · Zhambala", "Lantai 1 · Zhambala"] },
+        { f: 2, x: IX - 0.6, y: FH - 0.5, z: -0.7, tx: -2, ty: 1.0, tz: -14, nm: ["Floor 2 · Puja room", "Lantai 2 · Ruang puja"] },
+        { f: 3, x: IX - 0.6, y: FH - 0.5, z: -0.7, tx: -3, ty: 1.0, tz: -14, nm: ["Floor 3 · Dining", "Lantai 3 · Makan"] },
+        { f: 4, x: IX - 0.6, y: FH - 0.5, z: -0.7, tx: -3, ty: 1.0, tz: -14, nm: ["Floor 4 · Practice", "Lantai 4 · Latihan"] },
+        { f: 5, x: IX - 0.6, y: FH - 0.5, z: -(TZ + 0.5), tx: -2, ty: 0.8, tz: -3, nm: ["Floor 5 · Roof", "Lantai 5 · Atap"] }];
+      var mCamW = M(0xe8e8ec, { r: 0.5 }), mCamD = M(0x15151a, { r: 0.3, m: 0.5 }), mLed = new THREE.MeshBasicMaterial({ color: 0xff2a2a });
+      cams.forEach(function (cd, ci) {
+        var par = cd.f === 0 ? OUT : rooms[cd.f], g = new THREE.Group(); g.position.set(cd.x, cd.y, cd.z); par.add(g);
+        var dx = cd.tx - cd.x, dy = cd.ty - cd.y, dz = cd.tz - cd.z; g.rotation.order = "YXZ"; g.rotation.set(-Math.atan2(dy, Math.hypot(dx, dz)), Math.atan2(dx, dz), 0);
+        bx(g, 0.2, 0.15, 0.36, 0, 0, 0.12, mCamW); cy(g, 0.075, 0.075, 0.08, 0, 0, 0.32, mCamD, 14).rotation.x = Math.PI / 2; bx(g, 0.24, 0.02, 0.4, 0, 0.09, 0.14, mCamW); sp(g, 0.018, 0.06, 0.04, 0.3, mLed);
+        var arm = bx(par, 0.06, 0.06, 0.24, cd.x, cd.y + 0.12, cd.z, mCamD); arm.rotation.y = Math.atan2(dx, dz) * 0; bx(par, 0.14, 0.14, 0.03, cd.x, cd.y + 0.2, cd.z - 0.02, mCamD);
+        cd.led = g.children[g.children.length - 1]; cd.cam = new THREE.PerspectiveCamera(72, 16 / 9, 0.1, 160); var oy = cd.f ? HY : 0; cd.cam.position.set(cd.x, cd.y + oy, cd.z); cd.cam.lookAt(cd.tx, cd.ty + oy, cd.tz);
+        cd.rt = new THREE.WebGLRenderTarget(224, 126); cd.par = par;
+      });
+      var tvG = new THREE.Group(); tvG.position.set(-4.4, 2.55, -24.74); tvG.scale.setScalar(0.86); rooms[3].add(tvG); var cellMats = [];
+      bx(tvG, 2.66, 1.16, 0.08, 0, 0, 0.02, M(0x0c0c10, { r: 0.4, m: 0.4 })); bx(tvG, 2.7, 0.04, 0.1, 0, 0.6, 0.03, mGoldI); bx(tvG, 2.7, 0.04, 0.1, 0, -0.6, 0.03, mGoldI);
+      cams.forEach(function (cd, ci) {
+        var col = ci % 3, row = (ci / 3) | 0, cxp = -0.85 + col * 0.85, cyp = 0.28 - row * 0.56, m = new THREE.MeshBasicMaterial({ map: cd.rt.texture, toneMapped: false }); cellMats.push(m);
+        pl(tvG, 0.8, 0.45, cxp, cyp, 0.065, m);
+        var lb = cvTex(256, 40, function (q, w, h) { q.fillStyle = "rgba(0,0,0,.55)"; q.fillRect(0, 0, w, h); q.fillStyle = "#fff"; q.font = "bold 22px system-ui, sans-serif"; q.fillText("CAM " + (ci + 1) + " · " + cd.nm[0], 12, 28); });
+        pl(tvG, 0.8, 0.125, cxp, cyp - 0.162, 0.068, new THREE.MeshBasicMaterial({ map: lb, transparent: true })); cd.dot = sp(tvG, 0.016, cxp + 0.36, cyp + 0.19, 0.07, mLed);
+      });
+      var tlb = cvTex(256, 48, function (q, w, h) { q.fillStyle = "#14141a"; q.fillRect(0, 0, w, h); q.fillStyle = "#ffe3a0"; q.font = "bold 26px Georgia, serif"; q.textAlign = "center"; q.fillText("CCTV · Pemantauan", w / 2, 33); });
+      pl(tvG, 1.5, 0.28, 0, 0.8, 0.04, new THREE.MeshBasicMaterial({ map: tlb })); bx(tvG, 0.08, 0.2, 0.05, 0, -0.69, 0.0, M(0x1a1a20)); 
+      noOff(); st(3, "cctv", -4.4, -23.4, 1.8, -4.4, -24.7); hit(rooms[3], 3, "cctv", 2.4, 1.2, 0.6, -4.4, 2.55, -24.6);
+      var cT = 0, cI = 0, blink = 0, primed = false;
+      function shootCam(cd) {
+        var rr = c.renderer; if (!rr || !cd.cam) return; var f = cd.f, sv = [], k;
+        for (k = 1; k <= 5; k++) if (rooms[k]) { sv.push([rooms[k], rooms[k].visible]); rooms[k].visible = k === f; }
+        var ex = []; (W.fronts[f] || []).concat(W.ceils[f] || []).forEach(function (m) { ex.push([m, m.visible]); m.visible = true; });
+        var prevRT = rr.getRenderTarget(); rr.setRenderTarget(cd.rt); rr.render(scene, cd.cam); rr.setRenderTarget(prevRT);
+        ex.forEach(function (q) { q[0].visible = q[1]; }); sv.forEach(function (q) { q[0].visible = q[1]; });
+      }
+      W.cctvShoot = function (i) { shootCam(cams[i]); };
+      W.tick.push(function (dt) {
+        blink += dt; var on = Math.sin(blink * 4) > 0; cams.forEach(function (cd) { if (cd.led) cd.led.visible = on; if (cd.dot) cd.dot.visible = on; });
+        if (W.cur !== 3) { primed = false; return; } if (!primed) { primed = true; cams.forEach(shootCam); cT = 0.35; return; } cT -= dt; if (cT > 0) return; cT = 0.35; shootCam(cams[cI % cams.length]); cI++;
       });
     })();
     W.update = function (dt, t) {
@@ -3034,7 +3339,9 @@ window.KK_UI = {
     var AC = null, master = null, muted = sget("kk_mute", "0") === "1", chantNodes = null;
     function ac() { if (muted) return null; if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.55; master.connect(AC.destination); } catch (e) { AC = null; } } if (AC && AC.state === "suspended") AC.resume(); return AC; }
     function tone(f, t0, dur, vol, type, f2) { var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, a.currentTime + t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, a.currentTime + t0 + dur); g.gain.setValueAtTime(0.0001, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(vol, a.currentTime + t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + dur); o.connect(g); g.connect(master); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + 0.05); }
+    var rainN = null;
     var sfx = {
+      rain: function (v) { var a = ac(); if (!a) return; if (!rainN && v > 0.03) { var n = a.sampleRate * 2, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0); for (var k = 0; k < n; k++) d[k] = Math.random() * 2 - 1; var sr = a.createBufferSource(); sr.buffer = buf; sr.loop = true; var bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2600; bp.Q.value = 0.35; var g = a.createGain(); g.gain.value = 0.0001; sr.connect(bp); bp.connect(g); g.connect(master); sr.start(); rainN = { g: g }; } if (rainN) rainN.g.gain.setTargetAtTime(Math.max(0.0001, v * 0.07), a.currentTime, 0.8); },
       bowl: function (f) { f = f || 262; [1, 2.76, 5.4].forEach(function (m, k) { tone(f * m, 0, 4.5 / (k + 1), 0.16 / (k + 1)); tone(f * m * 1.004, 0, 4.2 / (k + 1), 0.1 / (k + 1)); }); },
       honk: function (ty) { if (ty === "car") { tone(330, 0, 0.28, 0.1, "square"); tone(415, 0, 0.28, 0.1, "square"); } else if (ty === "bike") { tone(2200, 0, 0.5, 0.08); tone(3000, 0.02, 0.4, 0.05); } else { tone(620, 0, 0.14, 0.09, "square"); tone(620, 0.2, 0.14, 0.09, "square"); } },
       bell: function () { [1, 2.4, 4.1, 6.6].forEach(function (m, k) { tone(660 * m, 0, 2.4 / (k + 1), 0.12 / (k + 1)); }); },
@@ -3064,8 +3371,7 @@ window.KK_UI = {
     /* ---------- HUD ---------- */
     var hud = document.createElement("div"); hud.className = "hud";
     hud.innerHTML = '<div class="hud-tl"><div class="hud-place" id="hPlace"></div><div class="hud-path"><i id="hPathN"></i><div><small id="hPathT"></small><span id="hPathNext"></span></div></div></div>' +
-      '<div class="hud-tr"><button type="button" class="hb" id="hBack"></button><button type="button" class="hb ic" id="hSnd"></button><button type="button" class="hb ic" id="hDay"></button><button type="button" class="hb" id="hLift"></button><button type="button" class="hb" id="hName"></button><button type="button" class="hb" id="hLook"></button><button type="button" class="hb" id="hChat"></button><button type="button" class="hb" id="hMap"></button><span class="hb merit" id="hMerit"></span></div>' +
-      '<div class="hud-map" id="hMapBox"><canvas id="hMapCv" width="176" height="176"></canvas></div>' +
+      '<div class="hud-tr"><button type="button" class="hb" id="hBack"></button><button type="button" class="hb ic" id="hSnd"></button><button type="button" class="hb ic" id="hDay"></button><button type="button" class="hb ic" id="hRain"></button><button type="button" class="hb" id="hLift"></button><button type="button" class="hb" id="hName"></button><button type="button" class="hb" id="hLook"></button><button type="button" class="hb" id="hChat"></button><span class="hb merit" id="hMerit"></span></div>' +
       '<div class="hud-toast" id="hToast" role="status" aria-live="polite"></div><div class="hud-chips" id="hChips"></div><div class="hud-bar" id="hBar"></div><button type="button" class="hb ic hud-eye" id="hHide"></button>';
     host.appendChild(hud);
     var fade = document.createElement("div"); fade.className = "hud-fade"; host.appendChild(fade);
@@ -3077,9 +3383,9 @@ window.KK_UI = {
     function renderPath() { var n = 0, next = null; STEPS.forEach(function (s) { if (done[s[0]]) n++; else if (!next) next = s; }); $h("hPathN").textContent = n + "/" + STEPS.length; $h("hPathT").textContent = t("Today's path", "Jalan hari ini"); $h("hPathNext").textContent = next ? t("Next: ", "Berikutnya: ") + t(next[1], next[2]) : t("Path complete. May all beings be happy.", "Perjalanan selesai. Semoga semua makhluk berbahagia."); }
     var FN = [["Forecourt · ERDI Karma Kagyu Center", "Halaman depan · ERDI Karma Kagyu Center"], ["Floor 1 · Zhambala altar, bookshop, dining", "Lantai 1 · Altar Zhambala, toko buku, makan"], ["Floor 2 · Puja Room", "Lantai 2 · Ruang Puja"], ["Floor 3 · Sangha dining, rest & Ngondro", "Lantai 3 · Makan Sangha, istirahat & Ngondro"], ["Floor 4 · Private pujas & meetings", "Lantai 4 · Puja pribadi & rapat"], ["Floor 5 · Exercise room & Sakyamuni altar", "Lantai 5 · Olahraga & altar Sakyamuni"]];
     function renderTop() {
-      $h("hBack").textContent = "← " + t("Overview", "Ringkasan"); $h("hMap").textContent = "🗺 " + t("Map", "Peta"); $h("hLift").textContent = "🛗 " + t("Lift", "Lift");
+      $h("hBack").textContent = "← " + t("Overview", "Ringkasan"); $h("hLift").textContent = "🛗 " + t("Lift", "Lift");
       $h("hSnd").textContent = muted ? "🔇" : "🔊"; $h("hSnd").title = muted ? t("Sound on", "Suara nyala") : t("Sound off", "Suara mati");
-      var day = state.todGoal > 0.5; $h("hDay").textContent = day ? "🌙" : "☀️"; $h("hDay").title = day ? t("Switch to night", "Ganti ke malam") : t("Switch to day", "Ganti ke siang");
+      var rm = W.rainMode || "auto"; $h("hRain").textContent = rm === "rain" ? "🌧️" : rm === "dry" ? "🌤️" : "🌦️"; $h("hRain").title = t("Weather: ", "Cuaca: ") + (rm === "rain" ? t("rain", "hujan") : rm === "dry" ? t("dry", "kering") : t("auto (rainy season)", "otomatis (musim hujan)")); var day = state.todGoal > 0.5; $h("hDay").textContent = day ? "🌙" : "☀️"; $h("hDay").title = day ? t("Switch to night", "Ganti ke malam") : t("Switch to day", "Ganti ke siang");
       $h("hLook").textContent = "🧍 " + t("Look", "Tampilan"); $h("hChat").textContent = "💬 " + t("Chat", "Chat"); $h("hName").textContent = "✎ " + (myName || t("Your name", "Nama Anda")); $h("hPlace").textContent = t(FN[W.cur][0], FN[W.cur][1]);
     }
     var BAR = [["pray", "🙏", "Pray", "Berdoa"], ["bow", "🙇", "Bow", "Sujud"], ["nama", "🧎", "Namaskara", "Namaskara"], ["mantra", "🎵", "Mantra", "Mantra"], ["prayers", "📜", "Prayers", "Doa"]];
@@ -3090,15 +3396,14 @@ window.KK_UI = {
       if (a) { E.do(a); return; }
       if (b.id === "hBack") opts.onBack && opts.onBack();
       else if (b.id === "hSnd") { muted = !muted; sset("kk_mute", muted ? "1" : "0"); if (muted) sfx.chant(false); else { ac(); sfx.bell(); } renderTop(); }
+      else if (b.id === "hRain") { var rm0 = W.rainMode || "auto", nx = rm0 === "auto" ? "rain" : rm0 === "rain" ? "dry" : "auto"; W.setRainMode(nx); renderTop(); toast(nx === "rain" ? t("Weather: it rains 🌧️", "Cuaca: hujan 🌧️") : nx === "dry" ? t("Weather: dry ☀️", "Cuaca: kering ☀️") : t("Weather: automatic rainy season 🌦️", "Cuaca: musim hujan otomatis 🌦️"), 2600); }
       else if (b.id === "hDay") { var d = state.todGoal < 0.5; c.setDayGoal(d); opts.onDay && opts.onDay(d); renderTop(); }
-      else if (b.id === "hMap") hud.classList.toggle("map-on");
       else if (b.id === "hHide") setHudMode(hudMode + 1);
       else if (b.id === "hLift") openLift();
       else if (b.id === "hName") askName(true);
       else if (b.id === "hLook") openLook();
       else if (b.id === "hChat") { if (chatBar.hidden) openChat(); else closeChat(); }
     });
-    if (window.innerWidth > 900) hud.classList.add("map-on");
     /* menu visibility: 0 = full, 1 = compact (icons only, no side panels), 2 = hidden (only the eye button stays) */
     var hudMode = +sget("kk_hud", "0") || 0;
     function setHudMode(m) {
@@ -3439,7 +3744,7 @@ window.KK_UI = {
     }];
     function infoOf(id) { if (REMT[id]) return t(REMT[id][0], REMT[id][1]); var x = INFO[id]; return x ? t(x[0], x[1]) : ""; }
     var ST = {
-      door_out: ["enter", "info"], sign: ["info"], bonfire: ["surchod", "info"], door_in: ["leave"], zhambala: ["zchant", "aspire", "zmantra", "nama", "pray"], donate: ["donate"], book: ["p_lineage", "p_teach", "p_hist"], food: ["menu"],
+      door_out: ["enter", "info"], sign: ["info"], bonfire: ["surchod", "info"], door_in: ["leave"], zhambala: ["zchant", "exchange", "aspire", "zmantra", "nama", "pray"], donate: ["donate"], book: ["p_lineage", "p_teach", "p_hist"], food: ["menu"],
       lift: ["lift"], stairs: ["up", "down"], altar2: ["pr_refuge", "pr_four", "pr_ded", "nama"], throne: ["info"], deities: ["pray", "info"], shelf2: ["pray", "info"],
       rest1: ["info"], rest2: ["info"], rest3: ["info"], rest4: ["info"], rest4a: ["info"], rest4b: ["info"], ngondro1: ["ng1", "ng1c", "pr_refuge1"], ngondro2: ["ng2", "ng2t"], ngondro3: ["ng3", "ng3t"], ngondro4: ["ng4", "ng4t"], rem1: ["rem"], rem2: ["rem"], rem3: ["rem"], rem4: ["rem"],
       priv1: ["pray", "info"], priv2: ["pray", "info"], meeting: ["info"], lounge: ["info"], gym: ["info"], sak: ["sakpray", "nama", "pr_ded"]
@@ -3579,6 +3884,132 @@ window.KK_UI = {
         }
       });
     }
+    /* ---------- dish area (floor 3): plates, bowls, cups, utensils, cookware, and the sink ---------- */
+    var dishHeld = null, dishBusy = false;
+    var DISH = { plate: [1, "plate", "piring", "🍽️"], bowl: [1, "bowl", "mangkuk", "🥣"], cup: [2, "cup", "cangkir", "☕"], utens: [0, "spoon, fork and chopsticks", "sendok, garpu dan sumpit", "🥄"], pot: [2, "small cooking pot", "panci kecil", "🍲"] };
+    function takeDish(kind) {
+      var d = DISH[kind]; if (dishBusy) return;
+      if (dishHeld) { toast(t("You are already holding a " + DISH[dishHeld.kind][1] + ". Put it back first.", "Anda sedang memegang " + DISH[dishHeld.kind][2] + ". Kembalikan dulu."), 2400); return; }
+      var s = nearest(); if (s) faceTo(s.fx, s.fz); dishBusy = true; c.setPose(player, "reach", 1.4); sfx.slide && sfx.slide(); W.dishOpen(d[0], 1);
+      setTimeout(function () { W.dishHold(player, kind); dishHeld = { kind: kind, clean: true }; sfx.step && sfx.step(); toast(t("You take a clean " + d[1] + ". 🙏", "Anda mengambil " + d[2] + " yang bersih. 🙏"), 2400); }, 750);
+      setTimeout(function () { W.dishOpen(d[0], 0); sfx.slide && sfx.slide(); dishBusy = false; pjRefresh(); }, 1700);
+    }
+    function dishAct(id, kind, en, idn) { ACT[id] = [DISH[kind][3], function () { return t("Take a " + en, "Ambil " + idn); }, function () { takeDish(kind); }]; }
+    dishAct("dishplate", "plate", "plate", "piring"); dishAct("dishbowl", "bowl", "bowl", "mangkuk"); dishAct("dishcup", "cup", "drinking cup", "cangkir minum"); dishAct("dishutens", "utens", "spoon, fork and chopsticks", "sendok, garpu dan sumpit"); dishAct("dishpot", "pot", "small cooking pot", "panci kecil");
+    ACT.dishput = ["🗄️", function () { return t("Put it back in the drawer", "Kembalikan ke laci"); }, function () {
+      if (dishBusy) return; if (!dishHeld) { toast(t("Your hands are empty.", "Tangan Anda kosong."), 1800); return; }
+      var k = dishHeld.kind, d = DISH[k], s = nearest(); if (s) faceTo(s.fx, s.fz); dishBusy = true; c.setPose(player, "reach", 1.4); sfx.slide && sfx.slide(); W.dishOpen(d[0], 1);
+      setTimeout(function () { W.dishDrop(player); dishHeld = null; sfx.step && sfx.step(); toast(t("Put back in the drawer. 🗄️", "Dikembalikan ke laci. 🗄️"), 2000); }, 750);
+      setTimeout(function () { W.dishOpen(d[0], 0); sfx.slide && sfx.slide(); dishBusy = false; pjRefresh(); }, 1700);
+    }];
+    ACT.dishwash = ["🚰", function () { return dishHeld ? t("Wash the " + DISH[dishHeld.kind][1], "Cuci " + DISH[dishHeld.kind][2]) : t("Wash hands", "Cuci tangan"); }, function () {
+      if (dishBusy) return; var s = nearest(); if (s) faceTo(s.fx, s.fz); dishBusy = true; c.setPose(player, "reach", 3.0); sfx.whoosh && sfx.whoosh(); W.dishTap(true); sparkle(me.x, me.y + 1.1, me.z, 10, 0.4, 0.6, 0x9fd8ff);
+      setTimeout(function () { sfx.whoosh && sfx.whoosh(); }, 1400);
+      setTimeout(function () { W.dishTap(false); dishBusy = false; if (dishHeld) { dishHeld.clean = true; addMerit(1); toast(t("Washed and clean. 🧼 Put it back in a drawer when you are done.", "Sudah dicuci bersih. 🧼 Kembalikan ke laci jika sudah selesai."), 3000); } else toast(t("Hands washed. 🧼", "Tangan bersih. 🧼"), 1800); pjRefresh(); }, 3100);
+    }];
+    ST.sink = ["dishwash", "info"]; ST.dishes = ["dishplate", "dishcup", "dishutens", "dishbowl", "dishpot", "dishput", "info"];
+    INFO.sink = ["Washing place for plates, pots and cups. Wash what you used, or just your hands.", "Tempat mencuci piring, panci dan cangkir. Cuci yang Anda pakai, atau cuci tangan saja."];
+    INFO.dishes = ["Drawers with clean plates, bowls, drinking cups, utensils and small cookware. Take what you need and put it back when you are finished.", "Laci berisi piring, mangkuk, cangkir minum, alat makan dan panci kecil yang bersih. Ambil yang Anda perlukan dan kembalikan setelah selesai."];
+    /* ---------- merit exchange at the golden Zhambala ---------- */
+    var exBusy = false, goods = {}, wealth = parseInt(sget("kk_wealth", "0"), 10) || 0, repay = null, nextScold = Date.now() + 70000, scoldForce = 0, enterAt = Date.now();
+    try { goods = JSON.parse(sget("kk_goods", "{}")) || {}; } catch (e) { goods = {}; } try { repay = JSON.parse(sget("kk_repay", "null")); } catch (e) { repay = null; }
+    var WORLDLY = [
+      { id: "shirt", cost: 10, rp: "± Rp 300 rb", ic: "👕", en: "New shirts", idn: "Baju baru" },
+      { id: "earrings", cost: 30, rp: "± Rp 3 jt", ic: "✨", en: "Earrings", idn: "Anting" },
+      { id: "phone", cost: 45, rp: "± Rp 8 jt", ic: "📱", en: "A new phone", idn: "Ponsel baru" },
+      { id: "money", cost: 60, rp: "Rp 10 jt", ic: "💰", en: "Wealth: Rp 10,000,000", idn: "Kekayaan: Rp 10.000.000" },
+      { id: "bag", cost: 90, rp: "± Rp 50 jt", ic: "👜", en: "Designer bag (LV / Gucci style)", idn: "Tas desainer (gaya LV / Gucci)" },
+      { id: "watch", cost: 130, rp: "± Rp 150 jt", ic: "⌚", en: "Rolex-style watch", idn: "Jam tangan gaya Rolex" },
+      { id: "necklace", cost: 170, rp: "± Rp 300 jt", ic: "💎", en: "Diamond necklace", idn: "Kalung berlian" },
+      { id: "car", cost: 240, rp: "± Rp 350 jt", ic: "🚗", en: "A new car", idn: "Mobil baru" },
+      { id: "luxcar", cost: 450, rp: "± Rp 3 M", ic: "🏎️", en: "A luxury car", idn: "Mobil mewah" }];
+    var OTHERS = [
+      { id: "pain", cost: 20, mul: [8, 12], ic: "🕊️", en: "Release a few beings from pain", idn: "Bebaskan beberapa makhluk dari penderitaan" },
+      { id: "happy", cost: 60, mul: [12, 18], ic: "🌸", en: "Make many beings happy and give them what they wish", idn: "Bahagiakan banyak makhluk dan penuhi harapan mereka" },
+      { id: "realms", cost: 150, mul: [18, 30], ic: "🌈", en: "Lead all beings of the six realms toward enlightenment", idn: "Tuntun semua makhluk enam alam menuju pencerahan" }];
+    var REALMS = [["Hell beings are freed from burning and cold", "Makhluk neraka bebas dari panas dan dingin", "#ff6a5a"], ["Hungry ghosts are fed and satisfied", "Hantu lapar kenyang dan puas", "#ffb04a"], ["Animals are freed from fear", "Hewan bebas dari rasa takut", "#e8e06a"], ["Humans find peace and what they wish", "Manusia menemukan damai dan harapannya", "#7ee08a"], ["Asuras let go of jealousy", "Asura melepas iri hati", "#6ab8ff"], ["Gods wake from their long dream", "Dewa terbangun dari mimpi panjang", "#c89aff"]];
+    function goodsText() { var k = Object.keys(goods).filter(function (x) { return goods[x]; }); var tx = k.map(function (id) { var o = WORLDLY.filter(function (w) { return w.id === id; })[0]; return o ? o.ic + " " + t(o.en, o.idn) + (goods[id] > 1 ? " ×" + goods[id] : "") : ""; }).join(" · "); if (wealth) tx = "💰 Rp " + wealth.toLocaleString("id-ID") + (tx ? " · " + tx : ""); return tx; }
+    function exchangeCard() {
+      var opt = function (o, kind) { var ok = merit >= o.cost; return '<button type="button" data-k="' + kind + '" data-o="' + o.id + '"' + (ok ? "" : ' disabled style="opacity:.45;cursor:not-allowed"') + "><span>" + o.ic + "</span>" + esc(t(o.en, o.idn)) + (o.rp ? ' <small style="opacity:.7">(' + o.rp + ")</small>" : "") + ' <b style="color:#ffd070">· ' + o.cost + " " + t("merit", "pahala") + "</b></button>"; };
+      var w = openCard("<h3>🪷 " + t("Exchange merit", "Tukar pahala") + "</h3><p>" + t("Your merit: ", "Pahala Anda: ") + "<b>" + merit + "</b>. " + t("Before the golden Zhambala you may offer merit in exchange for wishes.", "Di depan Zhambala emas Anda dapat menukar pahala dengan permohonan.") + "</p>" +
+        "<h4>🌟 " + t("For the benefit of others", "Untuk manfaat makhluk lain") + "</h4><p class=\"kk-mean\">" + t("The more beings you liberate, the more merit it costs. But after a while the beings repay your kindness and your merit comes back many, many times over.", "Makin banyak makhluk yang dibebaskan, makin banyak pahala yang dibutuhkan. Tetapi setelah beberapa saat para makhluk membalas kebaikan Anda dan pahala Anda kembali berlipat-lipat ganda.") + '</p><div class="kk-offs">' + OTHERS.map(function (o) { return opt(o, "o"); }).join("") + "</div>" +
+        "<h4>💰 " + t("Worldly or physical benefit", "Manfaat duniawi atau jasmani") + "</h4><p class=\"kk-mean\">" + t("Granted at once. The more expensive the item, the more merit it costs. With little merit left you may be reborn in a lower realm. Think carefully.", "Dikabulkan langsung. Makin mahal barangnya, makin banyak pahala yang dibutuhkan. Dengan pahala yang tinggal sedikit Anda bisa terlahir di alam rendah. Pikirkan baik-baik.") + '</p><div class="kk-offs">' + WORLDLY.map(function (o) { return opt(o, "w"); }).join("") + "</div>" +
+        (goodsText() ? '<p class="kk-mean">' + esc(t("You have: ", "Anda punya: ") + goodsText()) + "</p>" : "") + '<div class="kk-btns"><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>");
+      w.querySelectorAll("[data-o]").forEach(function (b) { b.addEventListener("click", function () { var id = b.getAttribute("data-o"), k = b.getAttribute("data-k"), o = (k === "o" ? OTHERS : WORLDLY).filter(function (x) { return x.id === id; })[0]; closePanel(); if (o) doExchange(o, k); }); });
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
+    }
+    ACT.exchange = ["🪷", function () { return t("Exchange merit for wishes", "Tukar pahala dengan permohonan"); }, function () { exchangeCard(); }];
+    function doExchange(o, kind) {
+      if (exBusy || blessBusy) return; if (merit < o.cost) { toast(t("Not enough merit.", "Pahala tidak cukup."), 2400); return; }
+      exBusy = true; pjRefresh(); faceTo(0, -19); var X = me.x, Y = me.y, Z = me.z, nm = t(o.en, o.idn);
+      addMerit(-o.cost); c.setPose(player, "pray", kind === "o" ? 8 : 4); sfx.bell(); sfx.chant(true);
+      floatText("Om Zhambala Zalen Draye Svaha", X, Y + 3.1, Z, "#ffe9a8"); W.fxBeam(X, Z, kind === "o" ? 0xfff0b0 : 0xffd36a, kind === "o" ? 8 : 5, null, kind === "o");
+      sparkle(X, Y + 1.6, Z, 18, 0.9, 1.6, 0xffe08a);
+      if (kind === "w") {
+        setTimeout(function () {
+          sfx.chant(false); c.setPose(player, "reach", 4.4); sfx.coin(); sparkle(X, Y + 1.5, Z, 26, 0.7, 1.4, 0xffd36a);
+          if (o.id === "money") { W.fxCoins(X, Y, Z, 70, 4.2); W.holdGood(player, "money", 5200); wealth += 10000000; sset("kk_wealth", String(wealth)); floatText("+ Rp 10.000.000", X, Y + 2.6, Z, "#ffe9a8"); }
+          else if (o.id === "car" || o.id === "luxcar") { W.holdGood(player, "key", 5200); W.giftCar(o.id); goods[o.id] = (goods[o.id] || 0) + 1; floatText("🔑 " + nm, X, Y + 2.6, Z, "#ffe9a8"); }
+          else { W.holdGood(player, o.id, 5200); goods[o.id] = (goods[o.id] || 0) + 1; floatText(o.ic + " " + nm, X, Y + 2.6, Z, "#ffe9a8"); }
+          sset("kk_goods", JSON.stringify(goods)); sfx.bell();
+        }, 1700);
+        setTimeout(function () {
+          exBusy = false; pjRefresh();
+          toast((o.id === "car" || o.id === "luxcar" ? t("Your car is waiting in the forecourt. 🔑 ", "Mobil Anda menunggu di halaman depan. 🔑 ") : t("Granted: ", "Dikabulkan: ")) + nm + (merit < 50 ? t(" ⚠️ Your merit is low now (", " ⚠️ Pahala Anda kini rendah (") + merit + t("). Do more puja and good deeds so you are not reborn in a lower realm.", "). Perbanyak puja dan kebajikan agar tidak terlahir di alam rendah.") : ""), 7000);
+          if (merit < 50) scoldForce = Date.now() + 6000;
+        }, 6200);
+      } else {
+        W.fxRings(X, Y + 1.3, Z, [0xff6a5a, 0xffb04a, 0xe8e06a, 0x7ee08a, 0x6ab8ff, 0xc89aff], 7);
+        W.fxOrbs(X, Y, Z, 60, 8, [0xffe9a8, 0xffffff, 0xffc0d8, 0xc8f0ff], "out");
+        REALMS.forEach(function (r, i) { setTimeout(function () { if (!exBusy) return; floatText(t(r[0], r[1]), X + (i % 2 ? 1 : -1) * 0.5, Y + 2.2 + i * 0.28, Z, r[2]); sparkle(X, Y + 2 + i * 0.2, Z, 6, 2.5, 2.4, parseInt(r[2].slice(1), 16)); if (i % 2 === 0) sfx.bowl(); }, 1500 + i * 1000); });
+        setTimeout(function () { sfx.chant(false); sfx.bell(); }, 8000);
+        setTimeout(function () {
+          exBusy = false; pjRefresh(); var amt = o.cost * (o.mul[0] + ((Math.random() * (o.mul[1] - o.mul[0] + 1)) | 0)); repay = { at: Date.now() + 22000, amt: amt, nm: nm }; sset("kk_repay", JSON.stringify(repay));
+          toast(t("Your merit is offered for others: ", "Pahala Anda dipersembahkan untuk makhluk lain: ") + nm + t(". Sadhu! The beings will repay your kindness soon. 🙏", ". Sadhu! Para makhluk akan segera membalas kebaikan Anda. 🙏"), 6500);
+          if (merit < 50) scoldForce = Date.now() + 12000;
+        }, 8600);
+      }
+    }
+    /* the beings repay the good deed: light flows back to the player and the merit is several times larger */
+    function fireRepay() {
+      var r = repay; repay = null; sset("kk_repay", "null"); var X = me.x, Y = me.y, Z = me.z; W.fxOrbs(X, Y + 1.0, Z, 50, 5, [0xffd36a, 0xffffff, 0xffb0d0, 0xb8e8ff], "in"); W.fxBeam(X, Z, 0xffe9a8, 5);
+      sfx.bell(); sparkle(X, Y + 2.0, Z, 20, 1.0, 1.6, 0xffe9a8);
+      setTimeout(function () { addMerit(r.amt); sfx.bowl(); sfx.bell(); floatText("+ " + r.amt + " " + t("merit", "pahala"), X, Y + 2.8, Z, "#ffe9a8"); sparkle(X, Y + 1.8, Z, 30, 1.0, 2.0, 0xffe08a); toast(t("🌟 The beings repay your kindness! Your merit grows by ", "🌟 Para makhluk membalas kebaikan Anda! Pahala Anda bertambah ") + r.amt + "."+ t(" Sadhu!", " Sadhu!"), 6500); }, 2600);
+    }
+    /* Rinpoche or Khenpo Norbu notice low merit, walk up to the player and remind them to practise */
+    var SCOLD = [["Your merit is getting low. Please do puja, chant, offer and help others, so that you are not reborn in a lower realm.", "Pahala Anda mulai rendah. Silakan puja, melantun, berdana dan menolong sesama, agar Anda tidak terlahir di alam rendah."], ["Do not spend all your merit on worldly wishes. Come to the puja and dedicate your practice to all beings.", "Jangan habiskan semua pahala untuk keinginan duniawi. Ikutlah puja dan dedikasikan latihan Anda untuk semua makhluk."], ["A mind turned to good deeds protects you. Light a candle, chant the Zhambala mantra and join the next puja.", "Pikiran yang tertuju pada kebajikan melindungi Anda. Nyalakan lilin, lantunkan mantra Zhambala dan ikuti puja berikutnya."]];
+    function scoldPlayer() {
+      var h = W.blessPick("K", me.x, me.z); if (!h) return false; blessBusy = true; pjRefresh();
+      var tx = me.x + Math.sin(me.rot) * 1.0, tz = me.z + Math.cos(me.rot) * 1.0; if (W.blocked && W.blocked(tx, tz)) { tx = me.x - Math.sin(me.rot) * 1.0; tz = me.z - Math.cos(me.rot) * 1.0; }
+      toast(h.crewName + t(" has noticed your merit is low and comes to talk to you.", " melihat pahala Anda rendah dan datang berbicara dengan Anda."), 3800);
+      var wd = setTimeout(function () { if (h.bw) h.bw.stuck = 99; }, 14000), txt = SCOLD[(Math.random() * SCOLD.length) | 0];
+      W.blessGo(h, tx, tz, Math.atan2(me.x - tx, me.z - tz), function () {
+        clearTimeout(wd); faceTo(h.x, h.z); sfx.bowl(); c.setPose(h, "carry", 5); say(h, "🙏 " + t(txt[0], txt[1]), 7000); c.setPose(player, "bow", 3);
+        setTimeout(function () { say(h, t("Your merit: ", "Pahala Anda: ") + merit + " 🙏", 2600); sparkle(me.x, me.y + 2.0, me.z, 8, 0.4, 0.8); }, 7400);
+        setTimeout(function () { W.blessEnd(h); blessBusy = false; pjRefresh(); nextScold = Date.now() + 240000 + Math.random() * 120000; }, 10500);
+      });
+      return true;
+    }
+    function meritWatch() {
+      if (state.mode !== "temple" || !me) return; var now = Date.now();
+      sfx.rain((W.rainK || 0) * (W.cur === 0 ? 1 : 0.4)); if (umbCol != null) W.umbSet(player, umbCol, W.rainK > 0.15 && W.cur === 0);
+      if (repay && now >= repay.at && !exBusy && !blessBusy) fireRepay();
+      if (merit >= 50 || exBusy || blessBusy || me.ride || me.seated || pj.on || panelOpenNow() || now - enterAt < 20000) return;
+      if ((scoldForce && now >= scoldForce) || now >= nextScold) { var forced = scoldForce && now >= scoldForce; scoldForce = 0; if (!forced && Math.random() > 0.75) { nextScold = now + 60000; return; } if (!scoldPlayer()) nextScold = now + 60000; }
+    }
+    function panelOpenNow() { return !!document.querySelector(".kk-panel"); }
+    (function () { Object.keys(goods).forEach(function (k) { if ((k === "car" || k === "luxcar") && W.giftCar) for (var q = 0; q < Math.min(2, goods[k]); q++) W.giftCar(k, true); }); })();
+    /* ---------- umbrellas (rainy season) ---------- */
+    var umbCol = null;
+    ACT.umbtake = ["☂️", function () { return umbCol == null ? t("Take an umbrella", "Ambil payung") : t("Put the umbrella back", "Kembalikan payung"); }, function () {
+      var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz); c.setPose(player, "reach", 1.2); sfx.slide();
+      if (umbCol == null) { var u = W.umbTake(); if (!u) { toast(t("No umbrella left in the stand.", "Tidak ada payung tersisa."), 2400); return; } umbCol = u.col; W.umbSet(player, umbCol, W.rainK > 0.15 && W.cur === 0); toast(W.rainK > 0.15 ? t("You open an umbrella ☂️", "Anda membuka payung ☂️") : t("You take an umbrella ☂️", "Anda mengambil payung ☂️"), 2400); }
+      else { W.umbBack(umbCol); W.umbSet(player, null, false); umbCol = null; toast(t("The umbrella is back in the stand.", "Payung dikembalikan ke tempatnya."), 2200); }
+      pjRefresh();
+    }];
+    ST.umbrellas = ["umbtake", "info"]; ST.cctv = ["info"];
+    INFO.umbrellas = ["Umbrella stand. Take an umbrella when it rains and put it back afterwards.", "Tempat payung. Ambil payung saat hujan dan kembalikan setelah dipakai."];
+    INFO.cctv = ["CCTV monitoring wall: live pictures from the cameras on the forecourt and on every floor.", "Dinding pemantau CCTV: gambar langsung dari kamera di halaman depan dan setiap lantai."];
     ACT.startpuja = ["🪔", function () { return pj.on ? t("End the puja", "Akhiri puja") : t("Start a puja", "Mulai puja"); }, function () { var s = nearest(); E.pujaStart(s && s.id === "bonfire" ? 0 : (W.cur === 0 ? 0 : 2)); }];
     ACT.pujachant = ["🎶", function () { return t("Chant with everyone", "Melantun bersama"); }, function () { pj.joined = true; if (!me.seated) c.setPose(player, "chant", 14); else c.setPose(player, "chant", 14); sfx.bowl(196); sparkle(me.x, me.y + 2.2, me.z, 6, 0.4, 0.8); say(player, "Om Mani Padme Hum 🙏", 3000); addMerit(1); }];
     var kalpeRun = false;
@@ -3976,19 +4407,6 @@ window.KK_UI = {
       try { var k = opts.getContent && opts.getContent("karmapas"), url = k && k.list && k.list[16] && k.list[16].image; if (!url || url === photoUrl) return; photoUrl = url; var ld = new THREE.TextureLoader(); ld.setCrossOrigin("anonymous"); ld.load(url, function (tx) { tx.colorSpace = THREE.SRGBColorSpace; var m = W.karmapaPic.material; m.map = tx; m.needsUpdate = true; var asp = tx.image && tx.image.width ? tx.image.width / tx.image.height : 0.75; W.karmapaPic.scale.set(Math.min(1.25, asp / 0.75), 1, 1); }); } catch (e) {}
     }
 
-    /* ---------- minimap ---------- */
-    var mapCv = $h("hMapCv"), mg = mapCv.getContext("2d");
-    function m2c(x, z) { return W.cur === 0 ? [(x + 26) / 52 * 176, (z + 28) / 70 * 176] : [88 + x * 6.4, 8 + (z + W.IZ) * 6.4]; }
-    function c2m(px, py) { return W.cur === 0 ? [px / 176 * 52 - 26, py / 176 * 70 - 28] : [(px - 88) / 6.4, (py - 8) / 6.4 - W.IZ]; }
-    function drawMap() {
-      var g = mg, S = 176; g.clearRect(0, 0, S, S); g.fillStyle = "rgba(30,20,34,.88)"; g.fillRect(0, 0, S, S);
-      function rect(x0, z0, x1, z1, col) { var a = m2c(x0, z0), b = m2c(x1, z1); g.fillStyle = col; g.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); }
-      if (W.cur === 0) { rect(-26, W.FL + 2.5, 26, W.FL + 16.5, "#3a3b3f"); rect(-W.IX, 0, W.IX, W.FL, "#b9b2a4"); rect(10, 4.7, 26, W.FL + 3, "#4a4a52"); rect(-26, 4.7, -10, W.FL + 3, "#8c826e"); rect(-W.IX, -W.IZ, W.IX, 0, "#f1e9da"); rect(10, -27, 26, 3, "#4a4a52"); rect(-26, -23, -9.5, 3, "#8c826e"); var f = m2c(W.fire.x, W.fire.z); g.fillStyle = "#ff8a3a"; g.beginPath(); g.arc(f[0], f[1], 4, 0, 6.3); g.fill(); }
-      else { rect(-W.IX, -W.IZ, W.IX, -0.2, "#e9dfc9"); g.strokeStyle = "#e0b552"; g.lineWidth = 2; var a = m2c(-W.IX, -W.IZ), b = m2c(W.IX, 0); g.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); }
-      W.stations.forEach(function (s) { if (s.floor !== W.cur || s.id === "sign" || s.id === "throne" || s.id.indexOf("tk_") === 0) return; var p = m2c(s.x, s.z); g.fillStyle = "#ffcf5a"; g.beginPath(); g.arc(p[0], p[1], 2.6, 0, 6.3); g.fill(); });
-      var pp = m2c(me.x, me.z), dx = Math.sin(me.rot), dz = Math.cos(me.rot); g.fillStyle = "#ffe9a8"; g.strokeStyle = "#2a1410"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(pp[0] + dx * 8, pp[1] + dz * 8); g.lineTo(pp[0] - dz * 5 - dx * 4, pp[1] + dx * 5 - dz * 4); g.lineTo(pp[0] + dz * 5 - dx * 4, pp[1] - dx * 5 - dz * 4); g.closePath(); g.fill(); g.stroke();
-    }
-    mapCv.addEventListener("click", function (e) { var r = mapCv.getBoundingClientRect(), w = c2m((e.clientX - r.left) / r.width * 176, (e.clientY - r.top) / r.height * 176); if (!W.blocked(w[0], w[1])) { me.target = { x: w[0], z: w[1] }; me.after = null; } });
     window.addEventListener("keydown", escKey = function (e) { if (e.key === "Escape" && panel) closePanel(); }); var escKey;
 
     /* ---------- per frame ---------- */
@@ -4011,7 +4429,7 @@ window.KK_UI = {
       smoke.forEach(function (q) { if (q.life > 0) { q.life -= dt; q.s.position.y += dt * 1.6; q.s.position.x += dt * 0.35; var sc = 1 + (3.6 - q.life) * 1.1; q.s.scale.set(sc, sc, 1); q.s.material.opacity = Math.max(0, Math.min(0.5, q.life / 3.6)) * 0.8; if (q.life <= 0) q.s.visible = false; } });
       W.update(dt, tt);
       nT -= dt; if (nT <= 0) { nT = 0.12; if (state.mode === "temple") updateNear(); }
-      mT -= dt; if (mT <= 0) { mT = 0.15; if (state.mode === "temple") drawMap(); }
+      mT -= dt; if (mT <= 0) { mT = 0.5; meritWatch(); }
     };
     E.refresh = refresh;
     E.dispose = function () { sfx.chant(false); stopPrayer(); hud.remove(); fade.remove(); layer.remove(); window.removeEventListener("keydown", escKey); try { AC && AC.close(); } catch (e) {} };
@@ -4498,11 +4916,12 @@ window.KK_UI = {
     function applyTod(t) {
       var N = PRESET.night, D = PRESET.day;
       ["top", "mid", "hor", "fog", "hemiS", "hemiG", "dir", "amb", "cloud", "win", "deep"].forEach(function (k) { cur[k].copy(N[k]).lerp(D[k], t); });
+      var rk = (W && W.rainK) || 0; if (rk > 0) { var gr = new THREE.Color(0.3, 0.33, 0.38).multiplyScalar(0.2 + 0.8 * t); ["top", "mid", "hor", "fog", "cloud"].forEach(function (k) { cur[k].lerp(gr, rk * 0.72); }); }
       skyUni.uTop.value.copy(cur.top); skyUni.uMid.value.copy(cur.mid); skyUni.uHor.value.copy(cur.hor);
       scene.fog.color.copy(cur.fog); scene.fog.near = N.fogNear + (D.fogNear - N.fogNear) * t; scene.fog.far = N.fogFar + (D.fogFar - N.fogFar) * t;
       hemi.color.copy(cur.hemiS); hemi.groundColor.copy(cur.hemiG); hemi.intensity = N.hemi + (D.hemi - N.hemi) * t;
       ambient.color.copy(cur.amb); ambient.intensity = N.ambI + (D.ambI - N.ambI) * t;
-      sunLight.color.copy(cur.dir); sunLight.intensity = N.dirI + (D.dirI - N.dirI) * t;
+      sunLight.color.copy(cur.dir); sunLight.intensity = (N.dirI + (D.dirI - N.dirI) * t) * (1 - 0.55 * rk);
       tmpV.copy(moonDir).lerp(sunDir, t).normalize(); sunLight.position.copy(tmpV).multiplyScalar(120).add(sunLight.target.position);
       cloudMat.color.copy(cur.cloud); mWin.color.copy(cur.win);
       var night = 1 - t;
@@ -4530,7 +4949,7 @@ window.KK_UI = {
       if (state.pt > 0.8) { state.pt = 0; var np = curPR; if (frameEma > 34 && curPR > 0.85) np = Math.max(0.85, curPR * 0.9); else if (frameEma < 15.5 && curPR < maxPR) np = Math.min(maxPR, curPR * 1.12); if (Math.abs(np - curPR) > 0.01) { curPR = np; renderer.setPixelRatio(curPR); resize(); } }
       state.t += dt; var t = state.t;
       state.idle += dt;
-      if (Math.abs(state.tod - state.todGoal) > 0.001) { state.tod += clamp(state.todGoal - state.tod, -dt * 0.45, dt * 0.45); applyTod(state.tod); }
+      if (Math.abs(state.tod - state.todGoal) > 0.001 || W.rainDirty) { W.rainDirty = false; state.tod += clamp(state.todGoal - state.tod, -dt * 0.45, dt * 0.45); applyTod(state.tod); }
       var sp = 0;
       if (state.mode === "temple") { sp = updatePlayer(dt); } else { me.vx = me.vz = 0; animateWalker(player, dt, 0); }
       var g = state.mode === "temple" ? goals.temple : goals.hero, kc = 1 - Math.exp(-dt * (state.mode === "temple" ? 4 : 2.2)), kt = 1 - Math.exp(-dt * (state.mode === "temple" ? 7 : 2.2));
