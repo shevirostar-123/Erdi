@@ -2345,7 +2345,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       });
       g = sub(4, 0, -4);
       // Ngondro stations (2 x 2) with mats and small shrines
-      var NG = [[-3.4, -12.6, "ngondro1", 0xb02a36], [-0.9, -12.6, "ngondro2", 0xf4f6ff], [-3.4, -16.6, "ngondro3", 0xd9a441], [-0.9, -16.6, "ngondro4", 0xe0b020]];
+      var NG = [[-2.3, -12.0, "ngondro1", 0xb02a36], [2.3, -12.0, "ngondro2", 0xf4f6ff], [-2.3, -17.0, "ngondro3", 0xd9a441], [2.3, -17.0, "ngondro4", 0xe0b020]];
       NG.forEach(function (n, i) {
         bx(g, 1.9, 0.04, 2.0, n[0], 0.03, n[1], M(n[3], { r: 0.95 })); bx(g, 1.5, 0.05, 1.6, n[0], 0.05, n[1], M(0xf4efe0, { r: 0.95 }));
         var tx = cvTex(256, 96, function (q, w, h) { q.fillStyle = "#4a1a28"; q.fillRect(0, 0, w, h); q.strokeStyle = "#e0b552"; q.lineWidth = 4; q.strokeRect(4, 4, w - 8, h - 8); q.fillStyle = "#f6dc9a"; q.font = "bold 34px Georgia"; q.textAlign = "center"; q.fillText("NGONDRO " + (i + 1), 128, 62); }); pl(g, 1.4, 0.52, n[0], 1.9, n[1] - 1.0, new THREE.MeshBasicMaterial({ map: tx })).rotation.x = -0.05;
@@ -4607,6 +4607,38 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       w.querySelector("[data-chant]").addEventListener("click", function () { closePanel(); var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz); sfx.bowl(); chantFloat([m.m], 3, 2400, "#ffe9a8", function () { addMerit(2); toast(t(m.n + " offering ✓", "Persembahan " + m.n + " ✓"), 3000); }, t("Round", "Putaran")); });
     }
     ACT.mudra = ["🙏", function () { return t("Learn the 8 offering mudras", "Pelajari 8 mudra persembahan"); }, function () { openMudra(0); }];
+    /* ---------- make a namkha at the floor 4 worktable ---------- */
+    var NK = [["#2a5aa8", "Blue · space", "Biru · ruang", "#fff"], ["#f2f2e8", "White · air", "Putih · udara", "#20120a"], ["#c83030", "Red · fire", "Merah · api", "#fff"], ["#2a8a5a", "Green · water", "Hijau · air", "#fff"], ["#f0c030", "Yellow · earth", "Kuning · tanah", "#20120a"]], NKMAX = 12;
+    function nkDraw(cv, layers) {
+      var q = cv.getContext("2d"), W = cv.width, H = cv.height, cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 10, step = (R - 34) / NKMAX, k;
+      q.fillStyle = "#2a1a14"; q.fillRect(0, 0, W, H);
+      q.strokeStyle = "#9a6a34"; q.lineWidth = 7; q.lineCap = "round"; q.beginPath(); q.moveTo(cx - R, cy); q.lineTo(cx + R, cy); q.moveTo(cx, cy - R); q.lineTo(cx, cy + R); q.stroke();
+      q.lineJoin = "miter"; q.lineCap = "butt";
+      for (k = 0; k < layers.length; k++) {
+        var r = 20 + k * step; q.beginPath(); q.moveTo(cx, cy - r); q.lineTo(cx + r, cy); q.lineTo(cx, cy + r); q.lineTo(cx - r, cy); q.closePath();
+        q.strokeStyle = "rgba(0,0,0,.4)"; q.lineWidth = step * 0.86 + 2.5; q.stroke(); q.strokeStyle = NK[layers[k]][0]; q.lineWidth = step * 0.86; q.stroke();
+      }
+      q.fillStyle = "#b07a3c"; q.beginPath(); q.arc(cx, cy, 6, 0, 6.3); q.fill();
+      var tips = [[cx, cy - R], [cx + R, cy], [cx, cy + R], [cx - R, cy]]; tips.forEach(function (tp, i) { q.fillStyle = layers.length ? NK[layers[layers.length - 1]][0] : "#9a6a34"; q.beginPath(); q.arc(tp[0], tp[1], 5, 0, 6.3); q.fill(); });
+    }
+    function openNamkha(layers) {
+      layers = layers || [];
+      var btns = NK.map(function (n, i) { return '<button type="button" data-c="' + i + '" title="' + esc(t(n[1], n[2])) + '" style="background:' + n[0] + ";color:" + n[3] + ';min-width:64px;height:42px;border:2px solid #e8bf64;border-radius:10px;font-weight:600;margin:3px">' + esc(t(n[1], n[2]).split(" · ")[0]) + "</button>"; }).join("");
+      var w = openCard("<h3>🧵 " + t("Make a namkha", "Buat namkha") + '</h3><button type="button" class="kk-x">×</button><p class="kk-sub">' + t("Wrap thread around the two crossed sticks. Tap a colour to add one layer, from the centre outwards. The five colours stand for space, air, fire, water and earth.", "Lilitkan benang pada dua tongkat yang bersilang. Ketuk warna untuk menambah satu lapisan, dari tengah ke luar. Lima warna melambangkan ruang, udara, api, air dan tanah.") + '</p><div style="text-align:center"><canvas width="240" height="240" style="max-width:100%;border-radius:12px;border:2px solid #e8bf64"></canvas></div><div style="text-align:center;margin:8px 0" data-cols>' + btns + '</div><p class="kk-note" data-cnt style="text-align:center"></p><div class="kk-row" style="justify-content:center"><button type="button" data-undo>↶ ' + t("Undo", "Urungkan") + '</button><button type="button" data-clear>🗑 ' + t("Start over", "Mulai ulang") + '</button><button type="button" data-done class="kk-go">✓ ' + t("Finish namkha", "Selesaikan namkha") + "</button></div>");
+      var cv = w.querySelector("canvas"), cnt = w.querySelector("[data-cnt]"), done = w.querySelector("[data-done]");
+      function upd() { nkDraw(cv, layers); cnt.textContent = t("Layers", "Lapisan") + " " + layers.length + " / " + NKMAX + (layers.length < 3 ? " · " + t("add at least 3", "tambah minimal 3") : ""); done.disabled = layers.length < 3; w.querySelectorAll("[data-c]").forEach(function (b) { b.disabled = layers.length >= NKMAX; }); }
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
+      w.querySelectorAll("[data-c]").forEach(function (b) { b.addEventListener("click", function () { if (layers.length < NKMAX) { layers.push(+b.getAttribute("data-c")); sfx.whoosh(); upd(); } }); });
+      w.querySelector("[data-undo]").addEventListener("click", function () { layers.pop(); upd(); });
+      w.querySelector("[data-clear]").addEventListener("click", function () { layers.length = 0; upd(); });
+      done.addEventListener("click", function () {
+        var n = (+sget("kk_nkcount", "0") || 0) + 1; sset("kk_nkcount", String(n)); sset("kk_namkha", JSON.stringify(layers)); addMerit(3); sfx.bowl(); closePanel();
+        toast(t("Your namkha is finished ✓ (" + n + " made). +3 merit", "Namkha Anda selesai ✓ (" + n + " dibuat). +3 pahala"), 4200); sparkle(me.x, me.y + 1.4, me.z, 16, 0.6, 1.2, 0xffe08a);
+      });
+      upd();
+    }
+    ACT.namkha = ["🧵", function () { return t("Make a namkha", "Buat namkha"); }, function () { var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz); try { c.setPose(player, "reach", 2.2); } catch (e) {} openNamkha(); }];
+    ST.namkha = ["namkha", "info"];
     ACT.flush = ["🚽", function () { return t("Flush", "Siram"); }, function () { sfx.whoosh(); toast(t("Flushed. 🚽", "Disiram. 🚽"), 1800); }];
     ACT.wash = ["🚰", function () { return t("Wash hands", "Cuci tangan"); }, function () { var s = nearest(); sfx.whoosh(); c.setPose(player, "wave", 1.6); sparkle(me.x, me.y + 1.2, me.z, 8, 0.4, 0.8, 0x9fd8ff); toast(t("Hands washed. 🧼", "Tangan bersih. 🧼"), 1800); }];
     ST.mudra = ["mudra", "info"]; ST.wc = ["flush", "wash", "info"];
