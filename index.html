@@ -1395,7 +1395,7 @@ window.KK_UI = {
       function tube(p, a, b, r, m) { var A = new V3(a[0], a[1], a[2]), B2 = new V3(b[0], b[1], b[2]), d = B2.clone().sub(A), L = d.length(), o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 6), m); o.position.copy(A).addScaledVector(d, 0.5); o.quaternion.setFromUnitVectors(Y, d.normalize()); p.add(o); return o; }
       function wheel(g, x, y, z, r, w, rim) { var p = new THREE.Group(); p.position.set(x, y, z); p.userData.r = r; g.add(p); if (rim) { var t = new THREE.Mesh(new THREE.TorusGeometry(r - 0.02, 0.03, 6, 20), mTy); t.rotation.y = Math.PI / 2; p.add(t); for (var k = 0; k < 4; k++) { var sp2 = cy(p, 0.008, 0.008, r * 2 - 0.06, 0, 0, 0, mCh, 4); sp2.rotation.x = k * Math.PI / 4; sp2.rotation.z = 0; sp2.rotation.x = k * Math.PI / 4; var sx = sp2; sx.rotation.set(k * Math.PI / 4, 0, 0); } cy(p, 0.05, 0.05, 0.08, 0, 0, 0, mCh, 8).rotation.z = Math.PI / 2; } else { var tt = cy(p, r, r, w, 0, 0, 0, mTy, 16); tt.rotation.z = Math.PI / 2; var hb = cy(p, r * 0.55, r * 0.55, w + 0.02, 0, 0, 0, mCh, 10); hb.rotation.z = Math.PI / 2; } return p; }
       function mk(type, col, o) {
-        var g = new THREE.Group(), inner = new THREE.Group(), wh = [], bd = M(col, { r: 0.35, m: 0.3 }); g.add(inner);
+        var g = new THREE.Group(), inner = new THREE.Group(), wh = [], bd = M(col, o.shiny ? { r: 0.12, m: 0.55, e: 0.22, ec: col } : { r: 0.35, m: 0.3 }), mRf = o.roofCol ? M(o.roofCol, { r: 0.12, m: 0.5, e: 0.15, ec: o.roofCol }) : bd; g.add(inner);
         if (type === "car") {
           var len = o.len; inner.scale.setScalar(1.22); inner.position.x = 0;
           var cx = 0.45, cg = new THREE.Group(); cg.position.x = cx; inner.add(cg);
@@ -1406,7 +1406,7 @@ window.KK_UI = {
           /* hard roof: pillars, roof slab and thin tinted side glass, so riders stay dry in the rainy season */
           var mTg = new THREE.MeshStandardMaterial({ color: 0x9cc7dc, roughness: 0.1, transparent: true, opacity: 0.3, side: THREE.DoubleSide });
           [-0.84, 0.84].forEach(function (px) { bx(cg, 0.08, 0.5, 0.08, px, 1.15, -0.72, bd); bx(cg, 0.05, 0.36, 1.3, px, 1.2, -0.06, mTg); });
-          bx(cg, 1.86, 0.08, 1.62, 0, 1.44, -0.05, bd); bx(cg, 1.6, 0.4, 0.05, 0, 1.18, -0.74, mTg);
+          bx(cg, 1.86, 0.08, 1.62, 0, 1.44, -0.05, mRf); bx(cg, 1.6, 0.4, 0.05, 0, 1.18, -0.74, mTg);
           var swh = cy(cg, 0.2, 0.2, 0.04, -0.45, 1.2, 0.35, mSe, 14); swh.rotation.x = 1.05; cy(cg, 0.025, 0.025, 0.4, -0.45, 1.08, 0.3, mSe, 6).rotation.x = 1.05;
           [-0.6, 0.6].forEach(function (x) { bx(cg, 0.3, 0.16, 0.06, x, 0.78, len / 2 + 0.02, mLa); bx(cg, 0.3, 0.14, 0.06, x, 0.78, -len / 2 - 0.02, mTa); }); bx(cg, 1.84, 0.12, 0.14, 0, 0.5, len / 2 + 0.05, mCh); bx(cg, 1.84, 0.12, 0.14, 0, 0.5, -len / 2 - 0.05, mCh);
           if (o.van) { bx(cg, 1.8, 1.5, len * 0.34, 0, 1.6, -len / 2 + len * 0.17, bd); bx(cg, 1.62, 0.5, 0.05, 0, 1.9, -len / 2 + len * 0.34 + 0.02, mGl); }
@@ -1415,6 +1415,7 @@ window.KK_UI = {
           if (o.pickup) { var bl = len * 0.4, bz = -len / 2 + bl / 2; bx(cg, 1.8, 0.1, bl, 0, 0.9, bz, mBlack); bx(cg, 0.08, 0.42, bl, -0.9, 1.1, bz, bd); bx(cg, 0.08, 0.42, bl, 0.9, 1.1, bz, bd); bx(cg, 1.8, 0.42, 0.08, 0, 1.1, -len / 2, bd); bx(cg, 1.8, 0.55, 0.08, 0, 1.15, bz + bl / 2, bd); (o.cargo || [0xc8a064, 0x8a5a2a]).forEach(function (cl2, ci2) { bx(cg, 0.7, 0.5, 0.6, ci2 ? 0.4 : -0.35, 1.2, bz + (ci2 ? 0.2 : -0.2), M(cl2, { r: 0.9 })); }); }
           if (o.taxi) { bx(cg, 0.5, 0.2, 0.22, 0, 1.55, 0.28, M(0xfff2b0, { e: 0.8, ec: 0xfff2b0 })); bx(cg, 1.82, 0.1, len * 0.5, 0, 0.66, 0.0, M(0xf4f4f0)); }
           if (o.stripe) bx(cg, 0.3, 0.02, len, 0, 0.86, 0, M(o.stripe, { r: 0.5 }));
+          if (o.lux) { var mGx = M(0xe8b830, { m: 0.9, r: 0.2, e: 0.25, ec: 0xe8b830 }); bx(cg, 1.83, 0.035, len * 0.92, 0, 0.8, 0, mGx); bx(cg, 0.18, 0.04, 0.12, 0, 0.97, len / 2 - 0.2, mGx); sp(cg, 0.05, 0, 0.99, len / 2 - 0.22, mGx); bx(cg, 1.6, 0.05, 0.26, 0, 1.12, -len / 2 + 0.04, bd); [-0.6, 0.6].forEach(function (sx) { bx(cg, 0.05, 0.12, 0.05, sx, 1.05, -len / 2 + 0.08, mCh); }); }
           [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (q) { var w2 = wheel(cg, q[0] * 0.95, 0.36, q[1] * len * 0.32, 0.36, 0.26); wh.push(w2); });
           return { g: g, wh: wh, seat: 1.02 * 1.22, hull: [[cx * 1.22, -len * 0.3 * 1.22, 1.08], [cx * 1.22, 0, 1.08], [cx * 1.22, len * 0.3 * 1.22, 1.08]], spd: 2.2, rad: 1.15, mr: 1.1, vlen: len };
         }
@@ -2292,8 +2293,8 @@ window.KK_UI = {
           else { cy(o, 0.13, 0.12, 0.11, 0, 0, 0, mSt, 16); cy(o, 0.135, 0.135, 0.016, 0, 0.065, 0, mStD, 16); sp(o, 0.02, 0, 0.09, 0, mGr2); bx(o, 0.12, 0.02, 0.02, -0.17, 0.02, 0, mGr2); bx(o, 0.12, 0.02, 0.02, 0.17, 0.02, 0, mGr2); }
           return o;
         }
-        W.dishHold = function (p, kind) { W.dishDrop(p); var hand = p.arms[1].children[1], o = mkDish(kind); o.position.set(0, -0.02, 0.13); o.rotation.x = kind === "plate" || kind === "bowl" ? -0.5 : 0.2; hand.add(o); p.dishG = o; };
-        W.dishDrop = function (p) { if (p.dishG) { p.dishG.parent && p.dishG.parent.remove(p.dishG); p.dishG = null; } };
+        W.dishHold = function (p, kind) { W.dishDrop(p); if (p.worn && p.worn.phone) p.worn.phone.forEach(function (o) { o.visible = false; }); var hand = p.arms[1].children[1], o = mkDish(kind); o.position.set(0, -0.02, 0.13); o.rotation.x = kind === "plate" || kind === "bowl" ? -0.5 : 0.2; hand.add(o); p.dishG = o; };
+        W.dishDrop = function (p) { if (p.worn && p.worn.phone) p.worn.phone.forEach(function (o) { o.visible = true; }); if (p.dishG) { p.dishG.parent && p.dishG.parent.remove(p.dishG); p.dishG = null; } };
       })();
       // rest rooms (right strip)
       g = sub(3, IX - 5, 0);
@@ -3172,19 +3173,189 @@ window.KK_UI = {
         else { var kg = new THREE.Group(); tor(kg, 0.03, 0.008, 0, 0.07, 0, mG, 0); cy(kg, 0.007, 0.007, 0.15, 0, -0.01, 0, mG, 8); bx(kg, 0.03, 0.012, 0.008, 0.016, -0.065, 0, mG); bx(kg, 0.022, 0.012, 0.008, 0.013, -0.045, 0, mG); o.add(kg); }
         return o;
       }
-      W.holdGood = function (p, kind, ms) {
-        var hand = p.arms[1].children[1], o = mkGood(kind); o.position.set(0, 0.02, 0.15); o.scale.setScalar(1.35); o.rotation.set(-0.5, 0.4, 0); hand.add(o);
-        var t0 = 0; fxs.push({ m: o, par: hand, t: 0, dur: (ms || 5000) / 1000, upd: function (u, dt, m) { m.rotation.y += dt * 1.6; m.position.y = 0.02 + Math.sin(u * 20) * 0.01; } });
+      /* ===== merit goods: every purchase gets its own brand-style, colour and shine, can be worn from the Look menu ===== */
+      function hx(n) { return "#" + ("000000" + n.toString(16)).slice(-6); }
+      function shM(col, sh, o) { o = o || {}; return new THREE.MeshStandardMaterial({ color: col, metalness: o.m != null ? o.m : 0.25 + 0.6 * sh, roughness: o.r != null ? o.r : 0.6 - 0.45 * sh, emissive: col, emissiveIntensity: 0.1 + 0.22 * sh, side: o.side || THREE.FrontSide }); }
+      W.twk = [];
+      function gemM(col) { var m = new THREE.MeshStandardMaterial({ color: col, metalness: 0.1, roughness: 0.04, emissive: col, emissiveIntensity: 0.7, flatShading: true }); m.userData.ph = Math.random() * 6; if (W.twk.length > 80) W.twk.splice(0, 30); W.twk.push(m); return m; }
+      function gem(p, r, x, y, z, m) { var g = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), m); g.position.set(x, y, z); p.add(g); return g; }
+      var VR = W.VARS = {
+        shirt: [
+          { k: "batik-parang", n: ["Batik Parang shirt (brown & gold)", "Kemeja Batik Parang (cokelat emas)"], pat: "batik", c: 0x5a3216, c2: 0xe3b657, shine: 0.15, collar: 0x5a3216 },
+          { k: "batik-kawung", n: ["Batik Kawung shirt (indigo & cream)", "Kemeja Batik Kawung (biru nila krem)"], pat: "kawung", c: 0x1d2f6b, c2: 0xe9dcb4, shine: 0.15, collar: 0x1d2f6b },
+          { k: "polo-stripe", n: ["Polo shirt, navy & white stripes", "Kaos polo garis biru tua putih"], pat: "stripe", c: 0x14224a, c2: 0xf4f4f0, shine: 0.1, collar: 0xf4f4f0 },
+          { k: "satin-emerald", n: ["Satin shirt, emerald (glossy)", "Kemeja satin hijau zamrud (mengkilap)"], pat: "solid", c: 0x0f8a5a, c2: 0xd8ffe8, shine: 0.95, collar: 0x0a6a44 },
+          { k: "silk-burgundy", n: ["Silk shirt, burgundy, gold buttons", "Kemeja sutra merah anggur, kancing emas"], pat: "solid", c: 0x7a1230, c2: 0xe3b657, shine: 0.85, collar: 0x5a0e24, btn: 1 },
+          { k: "tartan-red", n: ["Tartan check shirt (Burberry style)", "Kemeja kotak tartan (gaya Burberry)"], pat: "plaid", c: 0xb4262e, c2: 0xe9d9a8, shine: 0.2, collar: 0x8a1c22 }],
+        earrings: [
+          { k: "diamond-studs", n: ["Diamond studs, brilliant cut", "Anting berlian potongan brilian"], t: "stud", gem: 0xeaf7ff, metal: 0xf2f2f6 },
+          { k: "gold-hoops", n: ["Gold hoops, 18k high polish", "Anting lingkar emas 18k mengkilap"], t: "hoop", metal: 0xf0c040 },
+          { k: "pearl-drops", n: ["South Sea pearl drops", "Anting mutiara laut selatan"], t: "pearl", gem: 0xfff6ee, metal: 0xf0c040 },
+          { k: "ruby-chandelier", n: ["Ruby chandelier earrings", "Anting rubi model lampu gantung"], t: "chand", gem: 0xe0103a, metal: 0xf0c040 },
+          { k: "sapphire-drops", n: ["Blue sapphire drops, white gold", "Anting safir biru emas putih"], t: "chand", gem: 0x2a58ff, metal: 0xe8e8f0 }],
+        necklace: [
+          { k: "solitaire", n: ["Solitaire diamond pendant", "Kalung liontin berlian solitaire"], t: "sol", gem: 0xeaf7ff, metal: 0xf0c040 },
+          { k: "tennis", n: ["Diamond tennis necklace, white gold", "Kalung tennis berlian emas putih"], t: "ten", gem: 0xeaf7ff, metal: 0xe8e8f0 },
+          { k: "pearl-strand", n: ["Pearl strand, diamond clasp", "Kalung mutiara kait berlian"], t: "prl", gem: 0xfff6ee, metal: 0xf0c040 },
+          { k: "emerald-drop", n: ["Emerald drop, diamond halo", "Kalung zamrud halo berlian"], t: "emd", gem: 0x10c060, metal: 0xf0c040 },
+          { k: "pink-heart", n: ["Pink diamond, rose gold", "Kalung berlian merah muda emas rose"], t: "sol", gem: 0xff7ab8, metal: 0xe8a090 }],
+        watch: [
+          { k: "diver-green", n: ["Rolex-style diver, green bezel", "Jam gaya Rolex diver, bezel hijau"], band: 0xc8ccd2, bez: 0x0c7a3c, dial: 0x0c5a2c, hand: 0xf4f4f0 },
+          { k: "datejust-2t", n: ["Rolex-style two-tone, champagne dial", "Jam gaya Rolex dua warna, dial sampanye"], band: 0xc8ccd2, band2: 0xe8b830, bez: 0xe8b830, dial: 0xe9d9a8, hand: 0x3a3a3a },
+          { k: "daydate-gold", n: ["Rolex-style solid gold, gold dial", "Jam gaya Rolex emas penuh, dial emas"], band: 0xe8b830, bez: 0xe8b830, dial: 0xf0cf70, hand: 0x3a3a3a },
+          { k: "chrono-black", n: ["Rolex-style chronograph, black dial", "Jam gaya Rolex kronograf, dial hitam"], band: 0xc8ccd2, bez: 0x1a1a1e, dial: 0x101014, hand: 0xf4f4f0, sub: 1 },
+          { k: "gmt-blue-red", n: ["Rolex-style GMT, blue-red bezel", "Jam gaya Rolex GMT, bezel biru-merah"], band: 0xc8ccd2, bez: 0x2a3fb0, bez2: 0xb01a2a, dial: 0x101014, hand: 0xf4f4f0 }],
+        bag: [
+          { k: "monogram", n: ["Monogram canvas bag (LV style)", "Tas kanvas monogram (gaya LV)"], t: "mono", c: 0x5a3a22, c2: 0xc8a060, trim: 0x9a6a3a },
+          { k: "web-stripe", n: ["Green-red web stripe bag (Gucci style)", "Tas garis hijau-merah (gaya Gucci)"], t: "web", c: 0x14141a, c2: 0x1b6b3a, c3: 0xb01a2a },
+          { k: "quilted-black", n: ["Quilted chain bag, black (Chanel style)", "Tas rantai quilted hitam (gaya Chanel)"], t: "quilt", c: 0x101014, c2: 0x3a3a44 },
+          { k: "quilted-pink", n: ["Quilted chain bag, pink (Chanel style)", "Tas rantai quilted merah muda (gaya Chanel)"], t: "quilt", c: 0xe8a0b8, c2: 0xfad0de },
+          { k: "tote-orange", n: ["Orange leather tote (Hermes style)", "Tas tote kulit oranye (gaya Hermes)"], t: "tote", c: 0xe0661a, c2: 0xb84a0e }],
+        phone: [
+          { k: "titanium", n: ["Flagship phone, natural titanium", "Ponsel flagship titanium alami"], c: 0xb8b2a6, sh: 0.8, cam: 3 },
+          { k: "midnight", n: ["Flagship phone, midnight black", "Ponsel flagship hitam malam"], c: 0x15151c, sh: 0.9, cam: 3 },
+          { k: "champagne", n: ["Flagship phone, champagne gold", "Ponsel flagship emas sampanye"], c: 0xe0c07a, sh: 0.9, cam: 3 },
+          { k: "fold-blue", n: ["Foldable phone, deep blue", "Ponsel lipat biru tua"], c: 0x1d3f9e, sh: 0.8, cam: 2, fold: 1 },
+          { k: "gamer-red", n: ["Gaming phone, racing red", "Ponsel gaming merah balap"], c: 0xc41428, sh: 0.7, cam: 2 }],
+        car: [
+          { k: "sedan-teal", n: ["Sedan, teal pearl", "Sedan hijau tosca mutiara"], col: 0x1fb5c9, o: { len: 4.4 } },
+          { k: "suv-green", n: ["SUV, forest green metallic", "SUV hijau hutan metalik"], col: 0x1f6b47, o: { len: 4.6, suv: true } },
+          { k: "hatch-red", n: ["Hatchback, candy red", "Hatchback merah apel"], col: 0xd0213a, o: { len: 3.9, hatch: true } },
+          { k: "pickup-orange", n: ["Pickup, sunset orange", "Pickup oranye senja"], col: 0xe0701a, o: { len: 5.0, pickup: true } },
+          { k: "coupe-blue", n: ["Coupe, royal blue, white stripe", "Coupe biru royal, strip putih"], col: 0x1d3f9e, o: { len: 4.2, stripe: 0xf4f4f0 } }],
+        luxcar: [
+          { k: "black-gold", n: ["Luxury sedan, black with gold trim", "Sedan mewah hitam list emas"], col: 0x0e0e14, o: { len: 5.3, stripe: 0xe8b830 } },
+          { k: "pearl-white", n: ["Luxury sedan, pearl white, gold trim", "Sedan mewah putih mutiara list emas"], col: 0xf4f2ea, o: { len: 5.3, stripe: 0xe8b830 } },
+          { k: "midnight-blue", n: ["Luxury sedan, midnight blue metallic", "Sedan mewah biru malam metalik"], col: 0x0b1a4a, o: { len: 5.3, stripe: 0xd8dce4 } },
+          { k: "champagne", n: ["Luxury sedan, champagne gold, black roof", "Sedan mewah emas sampanye atap hitam"], col: 0xd8b878, o: { len: 5.3, roofCol: 0x0e0e14, stripe: 0x0e0e14 } },
+          { k: "ruby-red", n: ["Luxury sedan, ruby red metallic", "Sedan mewah merah rubi metalik"], col: 0x8a0a22, o: { len: 5.3, stripe: 0xe8b830 } }]
+      };
+      W.pickVar = function (id) { var a = VR[id]; return a ? a[Math.floor(Math.random() * a.length)] : null; };
+      function shirtTex(v) {
+        return cvTex(256, 256, function (q, w, h) {
+          q.fillStyle = hx(v.c); q.fillRect(0, 0, w, h);
+          if (v.pat === "stripe") { q.fillStyle = hx(v.c2); for (var y = 0; y < h; y += 32) q.fillRect(0, y, w, 14); }
+          else if (v.pat === "plaid") { q.globalAlpha = 0.5; q.fillStyle = hx(v.c2); for (var i = 0; i < w; i += 64) { q.fillRect(i, 0, 14, h); q.fillRect(0, i, w, 14); } q.globalAlpha = 0.45; q.fillStyle = "#000"; for (i = 32; i < w; i += 64) { q.fillRect(i, 0, 6, h); q.fillRect(0, i, w, 6); } q.globalAlpha = 1; }
+          else if (v.pat === "batik") { q.strokeStyle = hx(v.c2); q.lineWidth = 7; for (var k = -2; k < 7; k++) { q.beginPath(); for (var x = 0; x <= w; x += 8) { var yy = k * 48 + x * 0.6 + Math.sin(x / 18) * 12; if (x === 0) q.moveTo(x, yy); else q.lineTo(x, yy); } q.stroke(); } q.fillStyle = hx(v.c2); for (var a = 0; a < 40; a++) { q.beginPath(); q.arc((a * 71) % w, (a * 53) % h, 4, 0, 6.3); q.fill(); } }
+          else if (v.pat === "kawung") { q.strokeStyle = hx(v.c2); q.lineWidth = 5; for (var gx = 0; gx < 4; gx++) for (var gy = 0; gy < 4; gy++) { var cx = gx * 64 + 32, cy2 = gy * 64 + 32; [[-14, 0], [14, 0], [0, -14], [0, 14]].forEach(function (d) { q.beginPath(); q.ellipse(cx + d[0], cy2 + d[1], d[0] ? 14 : 8, d[0] ? 8 : 14, 0, 0, 6.3); q.stroke(); }); q.fillStyle = hx(v.c2); q.beginPath(); q.arc(cx, cy2, 4, 0, 6.3); q.fill(); } }
+          else { var gr = q.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.5, "rgba(255,255,255," + (0.4 * v.shine) + ")"); gr.addColorStop(1, "rgba(255,255,255,0)"); q.fillStyle = gr; q.fillRect(0, 0, w, h); }
+        }, 4, 2);
+      }
+      function bagTex(v) {
+        return cvTex(256, 192, function (q, w, h) {
+          q.fillStyle = hx(v.c); q.fillRect(0, 0, w, h);
+          if (v.t === "mono") { q.fillStyle = hx(v.c2); q.globalAlpha = 0.85; for (var gy = 0; gy < 6; gy++) for (var gx = 0; gx < 8; gx++) { var cx = gx * 36 + (gy % 2 ? 18 : 0), cy2 = gy * 34 + 17; for (var p = 0; p < 4; p++) { var an = p * 1.571; q.beginPath(); q.ellipse(cx + Math.cos(an) * 6, cy2 + Math.sin(an) * 6, 5, 3, an, 0, 6.3); q.fill(); } q.beginPath(); q.arc(cx, cy2, 2.5, 0, 6.3); q.fill(); if (gx % 2 === gy % 2) q.fillRect(cx - 9, cy2 - 1, 18, 2); } q.globalAlpha = 1; q.fillStyle = hx(v.trim); q.fillRect(0, 0, w, 22); }
+          else if (v.t === "web") { q.fillStyle = hx(v.c2); q.fillRect(w / 2 - 30, 0, 22, h); q.fillStyle = hx(v.c3); q.fillRect(w / 2 - 8, 0, 16, h); q.fillStyle = hx(v.c2); q.fillRect(w / 2 + 8, 0, 22, h); q.strokeStyle = "#e8b830"; q.lineWidth = 6; q.beginPath(); q.arc(w / 2 - 12, h * 0.6, 16, 0, 6.3); q.stroke(); q.beginPath(); q.arc(w / 2 + 12, h * 0.6, 16, 0, 6.3); q.stroke(); }
+          else if (v.t === "quilt") { q.strokeStyle = hx(v.c2); q.lineWidth = 3; for (var i = -h; i < w + h; i += 32) { q.beginPath(); q.moveTo(i, 0); q.lineTo(i + h, h); q.stroke(); q.beginPath(); q.moveTo(i + h, 0); q.lineTo(i, h); q.stroke(); } q.fillStyle = "#e8b830"; q.fillRect(w / 2 - 14, h * 0.12, 28, 20); }
+          else { var gr = q.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "rgba(255,255,255,.3)"); gr.addColorStop(0.5, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(0,0,0,.2)"); q.fillStyle = gr; q.fillRect(0, 0, w, h); q.fillStyle = hx(v.c2); q.fillRect(0, 0, w, 20); q.fillStyle = "#e8b830"; q.fillRect(w / 2 - 16, 8, 32, 40); }
+        });
+      }
+      function dialTex(v) {
+        return cvTex(128, 128, function (q, w, h) {
+          q.fillStyle = hx(v.dial); q.beginPath(); q.arc(64, 64, 64, 0, 6.3); q.fill(); q.fillStyle = hx(v.hand);
+          for (var i = 0; i < 12; i++) { var an = i * Math.PI / 6; q.save(); q.translate(64, 64); q.rotate(an); q.fillRect(-3, -58, 6, i % 3 ? 10 : 16); q.restore(); }
+          if (v.sub) { [[64, 40], [38, 78], [90, 78]].forEach(function (s) { q.strokeStyle = hx(v.hand); q.lineWidth = 3; q.beginPath(); q.arc(s[0], s[1], 15, 0, 6.3); q.stroke(); }); }
+          else { q.fillStyle = "#f4f4f0"; q.fillRect(86, 58, 18, 14); }
+          q.strokeStyle = hx(v.hand); q.lineCap = "round"; q.lineWidth = 7; q.beginPath(); q.moveTo(64, 64); q.lineTo(40, 44); q.stroke(); q.lineWidth = 5; q.beginPath(); q.moveTo(64, 64); q.lineTo(96, 40); q.stroke();
+        });
+      }
+      function lockTex(v) {
+        return cvTex(64, 128, function (q, w, h) { var gr = q.createLinearGradient(0, 0, w, h); gr.addColorStop(0, hx(v.c)); gr.addColorStop(1, "#0a0d20"); q.fillStyle = "#0a0d20"; q.fillRect(0, 0, w, h); q.globalAlpha = 0.55; q.fillStyle = gr; q.fillRect(0, 0, w, h); q.globalAlpha = 1; q.fillStyle = "#fff"; q.font = "bold 26px Arial"; q.textAlign = "center"; q.fillText("10:09", w / 2, 40); });
+      }
+      function buildEar(v) {
+        var o = new THREE.Group(), mG = shM(v.metal || 0xf0c040, 0.95), gm = v.gem ? gemM(v.gem) : null;
+        if (v.t === "stud") { cy(o, 0.06, 0.06, 0.02, 0, 0, 0.0, mG, 12).rotation.x = Math.PI / 2; gem(o, 0.058, 0, 0, 0.03, gm); }
+        else if (v.t === "hoop") { var r1 = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.02, 8, 26), mG); r1.position.y = -0.11; r1.rotation.y = Math.PI / 2; o.add(r1); sp(o, 0.025, 0, 0, 0, mG); }
+        else if (v.t === "pearl") { sp(o, 0.03, 0, 0, 0, mG); cy(o, 0.008, 0.008, 0.07, 0, -0.04, 0, mG, 6); var pm = new THREE.MeshStandardMaterial({ color: v.gem, metalness: 0.2, roughness: 0.12, emissive: 0xfff0e8, emissiveIntensity: 0.35 }); sp(o, 0.07, 0, -0.13, 0, pm); }
+        else { sp(o, 0.03, 0, 0, 0, mG); cy(o, 0.008, 0.008, 0.1, 0, -0.05, 0, mG, 6); [[0, -0.12, 0.05], [-0.06, -0.19, 0.04], [0.06, -0.19, 0.04]].forEach(function (q) { gem(o, q[2], q[0], q[1], 0, gm); sp(o, 0.012, q[0], q[1] + q[2] * 0.9, 0, mG); }); }
+        return o;
+      }
+      function buildNeck(v) {
+        var o = new THREE.Group(), mG = shM(v.metal, 0.95), gm = gemM(v.gem);
+        if (v.t === "ten") { for (var i = 0; i < 30; i++) { var an = i / 30 * 6.2832; gem(o, 0.026, Math.sin(an) * 0.335, 0, Math.cos(an) * 0.335, gm); } gem(o, 0.05, 0, -0.14, 0.345, gm); }
+        else if (v.t === "prl") { var pm = new THREE.MeshStandardMaterial({ color: v.gem, metalness: 0.2, roughness: 0.12, emissive: 0xfff0e8, emissiveIntensity: 0.35 }); for (var j = 0; j < 22; j++) { var a2 = j / 22 * 6.2832; sp(o, 0.036, Math.sin(a2) * 0.335, 0 - 0.04 * Math.cos(a2 - 0.0) * (Math.cos(a2) > 0 ? 1 : 0), Math.cos(a2) * 0.335, pm); } gem(o, 0.05, 0, -0.04, -0.34, gm); }
+        else { tor(o, 0.335, 0.012, 0, 0, 0, mG, Math.PI / 2); cy(o, 0.005, 0.005, 0.1, 0, -0.07, 0.345, mG, 6); if (v.t === "emd") { var g1 = gem(o, 0.075, 0, -0.17, 0.345, gm); g1.scale.set(0.8, 1.3, 0.8); gem(o, 0.015, 0, -0.17 + 0.0, 0.345, gm); for (var h = 0; h < 8; h++) { var a3 = h / 8 * 6.2832; gem(o, 0.018, Math.sin(a3) * 0.11, -0.17 + Math.cos(a3) * 0.15, 0.35, gemM(0xeaf7ff)); } } else gem(o, 0.085, 0, -0.17, 0.345, gm); }
+        return o;
+      }
+      function buildWatch(v) {
+        var o = new THREE.Group(), mBand = shM(v.band, 0.9), mBz = shM(v.bez, 0.9);
+        tor(o, 0.13, 0.024, 0, 0, 0, mBand, Math.PI / 2); if (v.band2) tor(o, 0.134, 0.012, 0, 0, 0, shM(v.band2, 0.95), Math.PI / 2);
+        var cs = cy(o, 0.064, 0.064, 0.036, -0.14, 0, 0, shM(v.band2 ? 0xe8b830 : v.band, 0.9), 26); cs.rotation.z = Math.PI / 2;
+        var bz = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.013, 8, 26), mBz); bz.position.x = -0.158; bz.rotation.y = Math.PI / 2; o.add(bz);
+        if (v.bez2) { var hb = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.0135, 8, 14, Math.PI), shM(v.bez2, 0.9)); hb.position.x = -0.158; hb.rotation.y = Math.PI / 2; o.add(hb); }
+        var dl = new THREE.Mesh(new THREE.CircleGeometry(0.055, 28), new THREE.MeshBasicMaterial({ map: dialTex(v) })); dl.position.x = -0.1635; dl.rotation.y = -Math.PI / 2; o.add(dl);
+        cy(o, 0.012, 0.012, 0.024, -0.14, -0.072, 0, shM(0xe8b830, 0.95), 8);
+        return o;
+      }
+      function buildBag(v) {
+        var o = new THREE.Group(), mF = new THREE.MeshStandardMaterial({ map: bagTex(v), roughness: v.t === "tote" ? 0.22 : 0.4, metalness: 0.05, emissive: v.c, emissiveIntensity: 0.12 }), mS = shM(v.t === "mono" ? v.trim : v.c, 0.5), mGd = shM(0xe8b830, 0.95);
+        var body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.13), [mS, mS, mS, mS, mF, mF]); o.add(body);
+        if (v.t === "quilt") { for (var i = 0; i < 15; i++) { var an = Math.PI * i / 14, lk = tor(o, 0.016, 0.005, Math.cos(an) * 0.15, 0.13 + Math.sin(an) * 0.17, 0, mGd, i % 2 ? 0 : Math.PI / 2); } }
+        else { var hd = tor(o, 0.11, 0.013, 0, 0.13, 0, v.t === "mono" ? shM(v.trim, 0.4) : mS, 0); hd.rotation.x = 0; }
+        bx(o, 0.07, 0.045, 0.014, 0, 0.06, 0.072, mGd); bx(o, 0.07, 0.045, 0.014, 0, 0.06, -0.072, mGd);
+        return o;
+      }
+      function buildPhone(v) {
+        var o = new THREE.Group(), mB = shM(v.c, v.sh), bd = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.175, 0.011), mB); o.add(bd);
+        var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.077, 0.166), new THREE.MeshBasicMaterial({ map: lockTex(v) })); scr.position.z = 0.0058; o.add(scr);
+        var mLn = new THREE.MeshStandardMaterial({ color: 0x0a0a10, metalness: 0.8, roughness: 0.1 }); bx(o, 0.044, 0.044, 0.005, -0.014, 0.058, -0.008, shM(v.c, v.sh * 0.6));
+        for (var i = 0; i < v.cam; i++) { var l = cy(o, 0.0105, 0.0105, 0.006, -0.026 + (i % 2) * 0.024, 0.07 - Math.floor(i / 2) * 0.026 - (v.cam === 2 ? 0.01 : 0), -0.0115, mLn, 12); l.rotation.x = Math.PI / 2; }
+        if (v.fold) bx(o, 0.0015, 0.176, 0.0125, 0, 0, 0, new THREE.MeshStandardMaterial({ color: 0x050508 }));
+        return o;
+      }
+      function heldModel(kind, v) {
+        if (!v) return null; var o = new THREE.Group();
+        if (kind === "shirt") { var mt = new THREE.MeshStandardMaterial({ map: shirtTex(v), roughness: 0.8 - 0.6 * v.shine, emissive: v.c, emissiveIntensity: 0.15 }); bx(o, 0.17, 0.2, 0.012, 0, 0, 0, mt); [-1, 1].forEach(function (sx) { var sl = bx(o, 0.1, 0.07, 0.012, sx * 0.12, 0.085, 0, mt); sl.rotation.z = sx * -0.5; }); }
+        else if (kind === "earrings") { [-1, 1].forEach(function (sd) { var e = buildEar(v); e.position.set(sd * 0.1, 0.06, 0); o.add(e); }); o.scale.setScalar(0.9); }
+        else if (kind === "necklace") { var n = buildNeck(v); n.scale.setScalar(0.32); o.add(n); n.rotation.x = -0.6; }
+        else if (kind === "watch") { var w2 = buildWatch(v); w2.scale.setScalar(0.62); w2.rotation.y = Math.PI / 2; o.add(w2); }
+        else if (kind === "bag") { var b2 = buildBag(v); b2.scale.setScalar(0.72); o.add(b2); }
+        else if (kind === "phone") { var p2 = buildPhone(v); p2.scale.setScalar(1.15); o.add(p2); }
+        else return null;
+        return o;
+      }
+      W.holdGood = function (p, kind, ms, v) {
+        var hand = p.arms[1].children[1], o = heldModel(kind, v) || mkGood(kind); o.position.set(0, 0.02, 0.15); o.scale.multiplyScalar(1.35); o.rotation.set(-0.5, 0.4, 0); hand.add(o);
+        fxs.push({ m: o, par: hand, t: 0, dur: (ms || 5000) / 1000, upd: function (u, dt, m) { m.rotation.y += dt * 1.6; m.position.y = 0.02 + Math.sin(u * 20) * 0.01; } });
         return o;
       };
-      /* a gifted car appears in the forecourt, beside the others */
-      W.giftCar = function (kind, silent) {
-        if (!W.vehAdd) return null; var lux = kind === "luxcar", rowZ = FL + 5.6, bestX = null, k, i, ok;
-        for (k = 0; k < 60 && bestX == null; k++) { var cx = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 1.2; ok = true; for (i = 0; i < W.vehicles.length; i++) { var v = W.vehicles[i]; if (Math.abs(v.z - rowZ) < 3.5 && Math.abs(v.x - cx) < 6.2) { ok = false; break; } } if (ok && Math.abs(cx) < 38) bestX = cx; }
-        if (bestX == null) { bestX = 0; rowZ = FL + 22; }
-        var v2 = lux ? W.vehAdd("car", 0x0e0e14, bestX, rowZ, Math.PI / 2, "Your luxury car", "Mobil mewah Anda", { len: 5.3, stripe: 0xe8b830, taxi: false }) : W.vehAdd("car", 0x2e9ab0, bestX, rowZ, Math.PI / 2, "Your new car", "Mobil baru Anda", { len: 4.4 });
-        if (v2 && !silent) { W.fxBeam(bestX, rowZ, 0xffd36a, 5, OUT, true); W.fxCoins(bestX, 0, rowZ, 24, 4, OUT); }
-        if (v2) { var mg = new THREE.Group(), ar = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.9, 4), new THREE.MeshBasicMaterial({ color: 0xffd36a })); ar.rotation.x = Math.PI; mg.add(ar); var rg = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.06, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: 0.8 })); rg.rotation.x = Math.PI / 2; rg.position.y = -0.7; mg.add(rg); OUT.add(mg); (W.myCars = W.myCars || []).push({ v: v2, m: mg }); }
+      /* wear a purchased item on a person (slot: shirt, earrings, necklace, watch, bag, phone); v null takes it off */
+      W.wearSet = function (p, slot, v) {
+        p.worn = p.worn || {}; (p.worn[slot] || []).forEach(function (o) { o.parent && o.parent.remove(o); }); var L = p.worn[slot] = [];
+        function adopt(o) { o.userData.worn = slot; L.push(o); return o; }
+        function put(par, o, x, y, z) { o.position.set(x, y, z); par.add(adopt(o)); return o; }
+        if (v) {
+          if (slot === "shirt") {
+            var mt = new THREE.MeshStandardMaterial({ map: shirtTex(v), roughness: 0.85 - 0.65 * v.shine, metalness: 0.2 * v.shine, emissive: v.c, emissiveIntensity: 0.1 + 0.15 * v.shine, side: THREE.DoubleSide });
+            put(p.upper, new THREE.Mesh(new THREE.CylinderGeometry(0.316, 0.437, 0.78, 22, 1, true), mt), 0, 0.39, 0);
+            p.arms.forEach(function (a) { put(a, new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.122, 0.46, 14, 1, true), mt), 0, -0.23, 0); });
+            adopt(tor(p.upper, 0.3, 0.034, 0, 0.8, 0, shM(v.collar, 0.4), Math.PI / 2));
+            if (v.btn) { for (var i = 0; i < 4; i++) { var yy = 0.66 - i * 0.14; adopt(sp(p.upper, 0.024, 0, yy, 0.42 - 0.12 * (yy / 0.78) + 0.016, shM(0xe8b830, 0.95))); } }
+          } else if (slot === "earrings") { [-1, 1].forEach(function (sd) { put(p.head, buildEar(v), sd * 0.51, -0.14, 0.02); }); }
+          else if (slot === "necklace") { var nk = put(p.upper, buildNeck(v), 0, 0.74, 0); nk.rotation.x = -0.12; }
+          else if (slot === "watch") { put(p.arms[0], buildWatch(v), 0, -0.34, 0); }
+          else if (slot === "bag") { var bg = put(p.arms[0], buildBag(v), -0.03, -0.78, 0.02); bg.rotation.y = -Math.PI / 2; }
+          else if (slot === "phone") { var ph = put(p.arms[1].children[1], buildPhone(v), 0.0, 0.03, 0.12); ph.rotation.set(-0.5, 0.2, 0); ph.scale.setScalar(1.5); }
+        }
+        W.reWear(p);
+      };
+      W.reWear = function (p) { var s = p.worn && p.worn.shirt && p.worn.shirt.length; if (s) { p.sash.visible = p.cross.visible = false; } else if (p.look) { p.sash.visible = p.cross.visible = p.look.outfit === "robe"; } };
+      W.tick.push(function (dt, t) { W.twk.forEach(function (m) { m.emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 3.2 + m.userData.ph); }); });
+      /* a gifted car gets its own reserved parking bay on the road row in front of the gate: ambient vehicles that overlap the bay are moved away, so it is always reachable */
+      function evictVeh(u) {
+        u.off = true; u.g.visible = false; u.cols.forEach(function (cl) { var k = W.cols[0].indexOf(cl); if (k >= 0) W.cols[0].splice(k, 1); });
+        for (var hi = c.hitTargets.length - 1; hi >= 0; hi--) { var ht = c.hitTargets[hi]; if (ht.userData && ht.userData.veh === u.i) c.hitTargets.splice(hi, 1); }
+      }
+      W.giftCar = function (kind, silent, vk) {
+        if (!W.vehAdd) return null; var lux = kind === "luxcar", arr = VR[kind], vd = arr.filter(function (a) { return a.k === vk; })[0] || arr[Math.floor(Math.random() * arr.length)], rowZ = FL + 5.6;
+        W.myCars = W.myCars || []; var used = {}; W.myCars.forEach(function (q) { used[q.bay] = 1; }); var bay = 0; while (used[bay]) bay++;
+        var bx0 = ((bay % 2) ? 1 : -1) * Math.ceil(bay / 2) * 6.8; if (Math.abs(bx0) > 34 || W.blocked(bx0, rowZ)) bx0 = 0;
+        var o = Object.assign({ shiny: true, lux: lux }, vd.o);
+        var v2 = W.vehAdd("car", vd.col, bx0, rowZ, Math.PI / 2, "Your " + vd.n[0], "Milik Anda: " + vd.n[1], o); if (!v2) return null;
+        v2.mine = true; v2.bay = bay;
+        W.vehicles.forEach(function (u) { if (u === v2 || u.off || u.mine || u.riding) return; for (var a = 0; a < u.cols.length; a++) for (var b = 0; b < v2.cols.length; b++) { var A = u.cols[a], B = v2.cols[b]; if (Math.hypot(A.x - B.x, A.z - B.z) < A.r + B.r + 0.3) { evictVeh(u); return; } } });
+        if (!silent) { W.fxBeam(bx0, rowZ, 0xffd36a, 5, OUT, true); W.fxCoins(bx0, 0, rowZ, 24, 4, OUT); }
+        var mg = new THREE.Group(), ar = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.9, 4), new THREE.MeshBasicMaterial({ color: 0xffd36a })); ar.rotation.x = Math.PI; mg.add(ar); var rg = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.06, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: 0.8 })); rg.rotation.x = Math.PI / 2; rg.position.y = -0.7; mg.add(rg); OUT.add(mg); W.myCars.push({ v: v2, m: mg, bay: bay });
         return v2;
       };
       W.tick.push(function (dt, tt) { (W.myCars || []).forEach(function (q) { q.m.visible = !q.v.riding && W.cur === 0; q.m.position.set(q.v.x, 3.6 + Math.sin(tt * 3) * 0.25, q.v.z); q.m.rotation.y += dt * 1.5; }); });
@@ -3918,7 +4089,7 @@ window.KK_UI = {
     INFO.sink = ["Washing place for plates, pots and cups. Wash what you used, or just your hands.", "Tempat mencuci piring, panci dan cangkir. Cuci yang Anda pakai, atau cuci tangan saja."];
     INFO.dishes = ["Drawers with clean plates, bowls, drinking cups, utensils and small cookware. Take what you need and put it back when you are finished.", "Laci berisi piring, mangkuk, cangkir minum, alat makan dan panci kecil yang bersih. Ambil yang Anda perlukan dan kembalikan setelah selesai."];
     /* ---------- merit exchange at the golden Zhambala ---------- */
-    var exBusy = false, goods = {}, wealth = parseInt(sget("kk_wealth", "0"), 10) || 0, repay = null, nextScold = Date.now() + 70000, scoldForce = 0, enterAt = Date.now();
+    var exBusy = false, exLast = "", goods = {}, wealth = parseInt(sget("kk_wealth", "0"), 10) || 0, repay = null, nextScold = Date.now() + 70000, scoldForce = 0, enterAt = Date.now();
     try { goods = JSON.parse(sget("kk_goods", "{}")) || {}; } catch (e) { goods = {}; } try { repay = JSON.parse(sget("kk_repay", "null")); } catch (e) { repay = null; }
     var WORLDLY = [
       { id: "shirt", cost: 10, rp: "± Rp 300 rb", ic: "👕", en: "New shirts", idn: "Baju baru" },
@@ -3935,12 +4106,19 @@ window.KK_UI = {
       { id: "happy", cost: 60, mul: [12, 18], ic: "🌸", en: "Make many beings happy and give them what they wish", idn: "Bahagiakan banyak makhluk dan penuhi harapan mereka" },
       { id: "realms", cost: 150, mul: [18, 30], ic: "🌈", en: "Lead all beings of the six realms toward enlightenment", idn: "Tuntun semua makhluk enam alam menuju pencerahan" }];
     var REALMS = [["Hell beings are freed from burning and cold", "Makhluk neraka bebas dari panas dan dingin", "#ff6a5a"], ["Hungry ghosts are fed and satisfied", "Hantu lapar kenyang dan puas", "#ffb04a"], ["Animals are freed from fear", "Hewan bebas dari rasa takut", "#e8e06a"], ["Humans find peace and what they wish", "Manusia menemukan damai dan harapannya", "#7ee08a"], ["Asuras let go of jealousy", "Asura melepas iri hati", "#6ab8ff"], ["Gods wake from their long dream", "Dewa terbangun dari mimpi panjang", "#c89aff"]];
-    function goodsText() { var k = Object.keys(goods).filter(function (x) { return goods[x]; }); var tx = k.map(function (id) { var o = WORLDLY.filter(function (w) { return w.id === id; })[0]; return o ? o.ic + " " + t(o.en, o.idn) + (goods[id] > 1 ? " ×" + goods[id] : "") : ""; }).join(" · "); if (wealth) tx = "💰 Rp " + wealth.toLocaleString("id-ID") + (tx ? " · " + tx : ""); return tx; }
+    /* everything bought with merit is kept in the inventory with its own brand-style, colour and shine; worn items are chosen in the Look menu */
+    var inv = [], eq = {}, SLOTS = ["shirt", "earrings", "necklace", "watch", "bag", "phone"], SLIC = { shirt: "👕", earrings: "✨", necklace: "💎", watch: "⌚", bag: "👜", phone: "📱", car: "🚗", luxcar: "🏎️" };
+    try { inv = JSON.parse(sget("kk_inv", "[]")) || []; } catch (e) { inv = []; } try { eq = JSON.parse(sget("kk_eq", "{}")) || {}; } catch (e) { eq = {}; }
+    if (!inv.length) Object.keys(goods).forEach(function (id) { var a = W.VARS && W.VARS[id]; if (!a) return; for (var q = 0; q < Math.min(3, goods[id] || 0); q++) inv.push({ u: "m" + id + q, id: id, v: a[q % a.length].k }); });
+    function saveInv() { sset("kk_inv", JSON.stringify(inv)); sset("kk_eq", JSON.stringify(eq)); }
+    function varOf(it) { var a = (W.VARS && W.VARS[it.id]) || []; return a.filter(function (x) { return x.k === it.v; })[0] || a[0]; }
+    function wearApply() { SLOTS.forEach(function (sl) { var it = inv.filter(function (x) { return x.u === eq[sl]; })[0]; W.wearSet(player, sl, it ? varOf(it) : null); }); }
+    function goodsText() { var tx = inv.map(function (it) { var v = varOf(it); return v ? (SLIC[it.id] || "") + " " + t(v.n[0], v.n[1]) : ""; }).join(" · "); if (wealth) tx = "💰 Rp " + wealth.toLocaleString("id-ID") + (tx ? " · " + tx : ""); return tx; }
     function exchangeCard() {
       var opt = function (o, kind) { var ok = merit >= o.cost; return '<button type="button" data-k="' + kind + '" data-o="' + o.id + '"' + (ok ? "" : ' disabled style="opacity:.45;cursor:not-allowed"') + "><span>" + o.ic + "</span>" + esc(t(o.en, o.idn)) + (o.rp ? ' <small style="opacity:.7">(' + o.rp + ")</small>" : "") + ' <b style="color:#ffd070">· ' + o.cost + " " + t("merit", "pahala") + "</b></button>"; };
       var w = openCard("<h3>🪷 " + t("Exchange merit", "Tukar pahala") + "</h3><p>" + t("Your merit: ", "Pahala Anda: ") + "<b>" + merit + "</b>. " + t("Before the golden Zhambala you may offer merit in exchange for wishes.", "Di depan Zhambala emas Anda dapat menukar pahala dengan permohonan.") + "</p>" +
         "<h4>🌟 " + t("For the benefit of others", "Untuk manfaat makhluk lain") + "</h4><p class=\"kk-mean\">" + t("The more beings you liberate, the more merit it costs. But after a while the beings repay your kindness and your merit comes back many, many times over.", "Makin banyak makhluk yang dibebaskan, makin banyak pahala yang dibutuhkan. Tetapi setelah beberapa saat para makhluk membalas kebaikan Anda dan pahala Anda kembali berlipat-lipat ganda.") + '</p><div class="kk-offs">' + OTHERS.map(function (o) { return opt(o, "o"); }).join("") + "</div>" +
-        "<h4>💰 " + t("Worldly or physical benefit", "Manfaat duniawi atau jasmani") + "</h4><p class=\"kk-mean\">" + t("Granted at once. The more expensive the item, the more merit it costs. With little merit left you may be reborn in a lower realm. Think carefully.", "Dikabulkan langsung. Makin mahal barangnya, makin banyak pahala yang dibutuhkan. Dengan pahala yang tinggal sedikit Anda bisa terlahir di alam rendah. Pikirkan baik-baik.") + '</p><div class="kk-offs">' + WORLDLY.map(function (o) { return opt(o, "w"); }).join("") + "</div>" +
+        "<h4>💰 " + t("Worldly or physical benefit", "Manfaat duniawi atau jasmani") + "</h4><p class=\"kk-mean\">" + t("Granted at once. The more expensive the item, the more merit it costs. Each item comes with its own brand-style, colour and shine, and you can wear it from the Look menu. With little merit left you may be reborn in a lower realm. Think carefully.", "Dikabulkan langsung. Makin mahal barangnya, makin banyak pahala yang dibutuhkan. Tiap barang punya merek-gaya, warna dan kilap sendiri, dan bisa dipakai lewat menu Tampilan. Dengan pahala yang tinggal sedikit Anda bisa terlahir di alam rendah. Pikirkan baik-baik.") + '</p><div class="kk-offs">' + WORLDLY.map(function (o) { return opt(o, "w"); }).join("") + "</div>" +
         (goodsText() ? '<p class="kk-mean">' + esc(t("You have: ", "Anda punya: ") + goodsText()) + "</p>" : "") + '<div class="kk-btns"><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>");
       w.querySelectorAll("[data-o]").forEach(function (b) { b.addEventListener("click", function () { var id = b.getAttribute("data-o"), k = b.getAttribute("data-k"), o = (k === "o" ? OTHERS : WORLDLY).filter(function (x) { return x.id === id; })[0]; closePanel(); if (o) doExchange(o, k); }); });
       w.querySelector(".kk-x").addEventListener("click", closePanel);
@@ -3956,13 +4134,17 @@ window.KK_UI = {
         setTimeout(function () {
           sfx.chant(false); c.setPose(player, "reach", 4.4); sfx.coin(); sparkle(X, Y + 1.5, Z, 26, 0.7, 1.4, 0xffd36a);
           if (o.id === "money") { W.fxCoins(X, Y, Z, 70, 4.2); W.holdGood(player, "money", 5200); wealth += 10000000; sset("kk_wealth", String(wealth)); floatText("+ Rp 10.000.000", X, Y + 2.6, Z, "#ffe9a8"); }
-          else if (o.id === "car" || o.id === "luxcar") { W.holdGood(player, "key", 5200); W.giftCar(o.id); setTimeout(function () { toast(t("Your car is parked on the road just outside the gate. Follow the golden arrow and tap the car to drive.", "Mobil Anda diparkir di jalan tepat di luar gerbang. Ikuti panah emas dan ketuk mobil untuk mengemudi."), 6500); }, 3500); goods[o.id] = (goods[o.id] || 0) + 1; floatText("🔑 " + nm, X, Y + 2.6, Z, "#ffe9a8"); }
-          else { W.holdGood(player, o.id, 5200); goods[o.id] = (goods[o.id] || 0) + 1; floatText(o.ic + " " + nm, X, Y + 2.6, Z, "#ffe9a8"); }
-          sset("kk_goods", JSON.stringify(goods)); sfx.bell();
+          else {
+            var vd = W.pickVar(o.id), it = { u: Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), id: o.id, v: vd.k }; inv.push(it); var vnm = t(vd.n[0], vd.n[1]);
+            if (o.id === "car" || o.id === "luxcar") { W.holdGood(player, "key", 5200); W.giftCar(o.id, false, vd.k); setTimeout(function () { toast(t("Your car is parked on the road just outside the gate. Follow the golden arrow and tap the car to drive.", "Mobil Anda diparkir di jalan tepat di luar gerbang. Ikuti panah emas dan ketuk mobil untuk mengemudi."), 6500); }, 3500); floatText("🔑 " + vnm, X, Y + 2.6, Z, "#ffe9a8"); }
+            else { W.holdGood(player, o.id, 5200, vd); floatText(o.ic + " " + vnm, X, Y + 2.6, Z, "#ffe9a8"); setTimeout(function () { eq[o.id] = it.u; saveInv(); wearApply(); sparkle(me.x, me.y + 1.4, me.z, 14, 0.5, 1.2, 0xffe9a8); }, 5400); }
+            exLast = vnm; saveInv();
+          }
+          sfx.bell();
         }, 1700);
         setTimeout(function () {
           exBusy = false; pjRefresh();
-          toast((o.id === "car" || o.id === "luxcar" ? t("Your car is waiting in the forecourt. 🔑 ", "Mobil Anda menunggu di halaman depan. 🔑 ") : t("Granted: ", "Dikabulkan: ")) + nm + (merit < 50 ? t(" ⚠️ Your merit is low now (", " ⚠️ Pahala Anda kini rendah (") + merit + t("). Do more puja and good deeds so you are not reborn in a lower realm.", "). Perbanyak puja dan kebajikan agar tidak terlahir di alam rendah.") : ""), 7000);
+          toast((o.id === "car" || o.id === "luxcar" ? t("Your car is waiting outside the gate. 🔑 ", "Mobil Anda menunggu di luar gerbang. 🔑 ") : t("Granted: ", "Dikabulkan: ")) + exLast + (o.id === "car" || o.id === "luxcar" ? "" : t(". You are wearing it now; change it in Look → Items.", ". Sedang Anda pakai; ganti lewat Tampilan → Barang.")) + (merit < 50 ? t(" ⚠️ Your merit is low now (", " ⚠️ Pahala Anda kini rendah (") + merit + t("). Do more puja and good deeds so you are not reborn in a lower realm.", "). Perbanyak puja dan kebajikan agar tidak terlahir di alam rendah.") : ""), 7000);
           if (merit < 50) scoldForce = Date.now() + 6000;
         }, 6200);
       } else {
@@ -4005,7 +4187,7 @@ window.KK_UI = {
       if ((scoldForce && now >= scoldForce) || now >= nextScold) { var forced = scoldForce && now >= scoldForce; scoldForce = 0; if (!forced && Math.random() > 0.75) { nextScold = now + 60000; return; } if (!scoldPlayer()) nextScold = now + 60000; }
     }
     function panelOpenNow() { return !!document.querySelector(".kk-panel"); }
-    (function () { Object.keys(goods).forEach(function (k) { if ((k === "car" || k === "luxcar") && W.giftCar) for (var q = 0; q < Math.min(2, goods[k]); q++) W.giftCar(k, true); }); })();
+    (function () { inv.filter(function (it) { return it.id === "car" || it.id === "luxcar"; }).slice(0, 3).forEach(function (it) { if (W.giftCar) W.giftCar(it.id, true, it.v); }); wearApply(); })();
     /* ---------- umbrellas (rainy season) ---------- */
     var umbCol = null;
     ACT.umbtake = ["☂️", function () { return umbCol == null ? t("Take an umbrella", "Ambil payung") : t("Put the umbrella back", "Kembalikan payung"); }, function () {
@@ -4051,6 +4233,14 @@ window.KK_UI = {
     function hex(n) { return "#" + ("000000" + n.toString(16)).slice(-6); }
     function saveLook() { sset("kk_look", JSON.stringify(player.look)); look = player.look; }
     function swHtml(key, list) { return '<div class="kk-sw">' + list.map(function (cl) { return '<button type="button" data-k="' + key + '" data-v="' + cl + '" style="background:' + hex(cl) + '" aria-label="' + hex(cl) + '"></button>'; }).join("") + '<input type="color" data-ck="' + key + '" value="' + hex(look[key]) + '"></div>'; }
+    function itemsHtml() {
+      if (!inv.length) return "";
+      var h = "<h4>🛍 " + t("Items bought with merit", "Barang dari pahala") + "</h4>";
+      SLOTS.forEach(function (sl) { var its = inv.filter(function (x) { return x.id === sl; }); if (!its.length) return; h += '<div class="kk-row">' + its.map(function (it) { var v = varOf(it); return '<button type="button" data-item="' + it.u + '" data-slot="' + sl + '"><span>' + SLIC[sl] + "</span> " + esc(t(v.n[0], v.n[1])) + "</button>"; }).join("") + '<button type="button" data-off="' + sl + '">' + t("Take off", "Lepas") + "</button></div>"; });
+      var cars = inv.filter(function (x) { return x.id === "car" || x.id === "luxcar"; });
+      if (cars.length) h += '<div class="kk-row">' + cars.map(function (it) { var v = varOf(it); return '<button type="button" data-car="' + it.u + '"><span>' + SLIC[it.id] + "</span> " + esc(t(v.n[0], v.n[1])) + " →</button>"; }).join("") + "</div>";
+      return h;
+    }
     function openLook() {
       var w = openCard("<h3>🧍 " + t("Your character", "Karakter Anda") + '</h3><button type="button" class="kk-x">×</button>' +
         "<h4>" + t("Gender", "Jenis kelamin") + '</h4><div class="kk-row"><button type="button" data-k="sex" data-v="m">♂ ' + t("Male", "Pria") + '</button><button type="button" data-k="sex" data-v="f">♀ ' + t("Female", "Wanita") + "</button></div>" +
@@ -4061,15 +4251,18 @@ window.KK_UI = {
         "<h4>" + t("Shirt / robe / dress colour", "Warna baju / jubah / gaun") + "</h4>" + swHtml("top", TOP_SW) +
         '<div data-pants><h4>' + t("Pants colour", "Warna celana") + "</h4>" + swHtml("bottom", BOT_SW) + "</div>" +
         "<h4>" + t("Accessories", "Aksesori") + '</h4><div class="kk-row">' + ACCS.map(function (a) { return '<button type="button" data-acc="' + a[0] + '">' + a[1] + " " + t(a[2], a[3]) + "</button>"; }).join("") + "</div>" +
-        "<h4>" + t("Cap / beanie / headband colour", "Warna topi / kupluk / bando") + "</h4>" + swHtml("accC", TOP_SW) +
+        "<h4>" + t("Cap / beanie / headband colour", "Warna topi / kupluk / bando") + "</h4>" + swHtml("accC", TOP_SW) + itemsHtml() +
         '<div class="kk-row kk-end"><button type="button" data-reset>' + t("Reset", "Atur ulang") + '</button><button type="button" class="kk-go" data-done>' + t("Done", "Selesai") + "</button></div>", "kk-side kk-keep");
       var g = c.goals.temple, cam = { d: g.dist, p: g.pitch }; g.dist = 3.6; g.pitch = 0.22; var oc = panel.close; panel.close = function () { oc(); g.dist = cam.d; g.pitch = cam.p; };
-      function sync() { var L = player.look; w.querySelectorAll("[data-k]").forEach(function (b) { b.classList.toggle("on", String(L[b.getAttribute("data-k")]) === b.getAttribute("data-v")); }); w.querySelectorAll("[data-acc]").forEach(function (b) { b.classList.toggle("on", !!L.acc[b.getAttribute("data-acc")]); }); w.querySelectorAll("[data-ck]").forEach(function (i) { i.value = hex(L[i.getAttribute("data-ck")]); }); w.querySelector("[data-pants]").style.display = L.outfit === "casual" ? "" : "none"; }
+      function sync() { w.querySelectorAll("[data-item]").forEach(function (b) { b.classList.toggle("on", eq[b.getAttribute("data-slot")] === b.getAttribute("data-item")); }); var L = player.look; w.querySelectorAll("[data-k]").forEach(function (b) { b.classList.toggle("on", String(L[b.getAttribute("data-k")]) === b.getAttribute("data-v")); }); w.querySelectorAll("[data-acc]").forEach(function (b) { b.classList.toggle("on", !!L.acc[b.getAttribute("data-acc")]); }); w.querySelectorAll("[data-ck]").forEach(function (i) { i.value = hex(L[i.getAttribute("data-ck")]); }); w.querySelector("[data-pants]").style.display = L.outfit === "casual" ? "" : "none"; }
       function set(k, v) { var L = Object.assign({}, player.look); if (k === "sex" && v !== L.sex) { if (v === "f" && L.hair === "short") L.hair = "long"; if (v === "m" && (L.hair === "long" || L.hair === "ponytail" || L.hair === "bun")) L.hair = "short"; } L[k] = v; c.applyLook(player, L); saveLook(); sync(); }
       w.addEventListener("click", function (ev) {
         var b = ev.target.closest("button"); if (!b) return;
         if (b.hasAttribute("data-k")) { var k = b.getAttribute("data-k"), v = b.getAttribute("data-v"); set(k, /^(sex|hair|outfit)$/.test(k) ? v : +v); }
         else if (b.hasAttribute("data-acc")) { var L = Object.assign({}, player.look); L.acc = Object.assign({}, L.acc); var a = b.getAttribute("data-acc"); L.acc[a] = !L.acc[a]; if (L.acc[a] && (a === "beanie" || a === "cap")) { L.acc.beanie = a === "beanie"; L.acc.cap = a === "cap"; } c.applyLook(player, L); saveLook(); sync(); }
+        else if (b.hasAttribute("data-item")) { var sl = b.getAttribute("data-slot"), u = b.getAttribute("data-item"); eq[sl] = eq[sl] === u ? null : u; saveInv(); wearApply(); sparkle(me.x, me.y + 1.4, me.z, 8, 0.5, 1.1, 0xffe9a8); sync(); }
+        else if (b.hasAttribute("data-off")) { eq[b.getAttribute("data-off")] = null; saveInv(); wearApply(); sync(); }
+        else if (b.hasAttribute("data-car")) { var cv = (W.myCars || []).filter(function (q) { return inv.filter(function (x) { return x.u === b.getAttribute("data-car"); })[0] && q.v && !q.v.off; }); var ci = inv.filter(function (x) { return x.id === "car" || x.id === "luxcar"; }).map(function (x) { return x.u; }).indexOf(b.getAttribute("data-car")); var tv = cv[ci] || cv[0]; closePanel(); if (tv && W.cur === 0) E.tapVeh(tv.v.i); else toast(t("Go outside to your car.", "Keluar menuju mobil Anda."), 2600); }
         else if (b.hasAttribute("data-reset")) { c.applyLook(player, {}); saveLook(); sync(); }
         else if (b.hasAttribute("data-done") || b.classList.contains("kk-x")) closePanel();
       });
@@ -4144,11 +4337,11 @@ window.KK_UI = {
     /* ---------- vehicles (ride them around the forecourt and street) and the shoe racks ---------- */
     var shoesOn = true, shoeCol = null, shoeSlot = null;
     function vehGap(v) { var f = [Math.sin(v.rot), Math.cos(v.rot)], q = [Math.cos(v.rot), -Math.sin(v.rot)], best = 1e9; v.hull.forEach(function (h) { var x = v.x + q[0] * h[0] + f[0] * h[1], z = v.z + q[1] * h[0] + f[1] * h[1], d = Math.hypot(me.x - x, me.z - z) - h[2]; if (d < best) best = d; }); return best; }
-    function nearVeh() { if (me.ride || me.seated || W.cur !== 0 || E.inside) return null; var best = null, bd = 1.3; (W.vehicles || []).forEach(function (v) { if (v.riding) return; var d = vehGap(v); if (d < bd) { bd = d; best = v; } }); return best; }
+    function nearVeh() { if (me.ride || me.seated || W.cur !== 0 || E.inside) return null; var best = null, bd = 1.3; (W.vehicles || []).forEach(function (v) { if (v.riding || v.off) return; var d = vehGap(v); if (d < bd) { bd = d; best = v; } }); return best; }
     function nearRack() { if (me.ride || me.seated || W.cur !== 0 || E.inside) return null; var best = null, bd = 1.7; (W.racks || []).forEach(function (r) { var d = Math.hypot(me.x - r.ax, me.z - r.az); if (d < bd) { bd = d; best = r; } }); return best; }
     function vName(v) { return t(v.en, v.id); }
     E.ride = function (i) {
-      var v = W.vehicles && W.vehicles[i]; if (!v || W.cur !== 0 || E.inside || E.busy || me.ride || v.riding) return; E.cancel(); closePanel(); if (me.seated) E.stand(true);
+      var v = W.vehicles && W.vehicles[i]; if (!v || v.off || W.cur !== 0 || E.inside || E.busy || me.ride || v.riding) return; E.cancel(); closePanel(); if (me.seated) E.stand(true);
       v.cols.forEach(function (cl) { var k = W.cols[0].indexOf(cl); if (k >= 0) W.cols[0].splice(k, 1); });
       v.riding = true; me.ride = v; me.x = v.x; me.z = v.z; me.rot = v.rot; me.vx = me.vz = 0; me.target = null; me.after = null; me.sitY = v.seatY - 0.3; me.y = me.sitY; player.g.rotation.order = "YXZ"; c.setSit(player, true); c.setPose(player, "ride");
       player.g.position.set(me.x, me.y, me.z); player.g.rotation.y = me.rot; chipsFor = null; updateNear(true); toast(t("Riding the " + v.en.toLowerCase() + ". Move to drive.", "Naik " + v.id.toLowerCase() + ". Gerakkan untuk jalan."), 2600); sfx.honk(v.type);
@@ -4161,7 +4354,7 @@ window.KK_UI = {
       player.g.position.set(me.x, me.y, me.z); chipsFor = null; updateNear(true);
     };
     E.tapVeh = function (i) {
-      var v = W.vehicles[i]; if (!v || me.ride || v.riding || W.cur !== 0) return; if (vehGap(v) < 1.3) { E.ride(i); return; }
+      var v = W.vehicles[i]; if (!v || v.off || me.ride || v.riding || W.cur !== 0) return; if (vehGap(v) < 1.3) { E.ride(i); return; }
       var f = [Math.sin(v.rot), Math.cos(v.rot)], q = [Math.cos(v.rot), -Math.sin(v.rot)], tx = v.x, tz = v.z, bd = 1e9; v.hull.forEach(function (h) { var x = v.x + q[0] * h[0] + f[0] * h[1], z = v.z + q[1] * h[0] + f[1] * h[1], d = Math.hypot(me.x - x, me.z - z), dx = (me.x - x) / (d || 1), dz = (me.z - z) / (d || 1); if (d < bd) { bd = d; tx = x + dx * (h[2] + 0.75); tz = z + dz * (h[2] + 0.75); } });
       c.goNear(tx, tz, function () { E.ride(i); }, 0.6);
     };
@@ -4697,6 +4890,7 @@ window.KK_UI = {
       function putU(geo, x, y, z, rx, rz, mat) { var m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx || 0; m.rotation.z = rz || 0; m.userData.look = true; upper.add(m); return m; }
       if (A.khata) { var mK = mat2(0xf8f6ee, 0.25); putU(new THREE.TorusGeometry(0.29, 0.05, 8, 20), 0, 0.84, 0, Math.PI / 2, 0, mK); putU(new THREE.BoxGeometry(0.1, 0.55, 0.02), 0.06, 0.55, 0.3, 0, 0.08, mK); putU(new THREE.BoxGeometry(0.1, 0.45, 0.02), -0.08, 0.6, 0.3, 0, -0.08, mK); }
       if (A.mala) { putU(new THREE.TorusGeometry(0.3, 0.028, 8, 24), 0, 0.62, 0.1, Math.PI / 2 - 0.35, 0, mat2(0x6a3a1e, 0.2)); var gm = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), mGoldI_); gm.position.set(0, 0.36, 0.33); gm.userData.look = true; upper.add(gm); }
+      if (typeof W !== "undefined" && W && W.reWear) W.reWear(w);
       return L;
     }
     var mGoldI_ = new THREE.MeshStandardMaterial({ color: 0xe0ac45, metalness: 0.7, roughness: 0.35 });
