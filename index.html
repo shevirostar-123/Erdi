@@ -2196,7 +2196,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       rc(1, -3.3, 3.3, -19.9, -15.55);
       g = sub(1, 0, 0);
       // donation box (QRIS) near the entrance
-      var db = new THREE.Group(); db.position.set(3.95, 0, -18.6); g.add(db); bx(db, 0.9, 0.9, 0.7, 0, 0.45, 0, M(0x7a1a28)); bx(db, 0.7, 0.8, 0.5, 0, 1.3, 0, M(0xbfe6f2, { t: 0.35, r: 0.1 })); bx(db, 0.9, 0.12, 0.7, 0, 1.76, 0, mGoldI); bx(db, 0.34, 0.03, 0.04, 0, 1.83, 0, mBlack); [-1, 1].forEach(function (s) { sp(db, 0.07, s * 0.15, 1.1, 0.02, mGoldI); });
+      var db = new THREE.Group(); db.position.set(-3.4, 0, -14.5); g.add(db); bx(db, 0.9, 0.9, 0.7, 0, 0.45, 0, M(0x7a1a28)); bx(db, 0.7, 0.8, 0.5, 0, 1.3, 0, M(0xbfe6f2, { t: 0.35, r: 0.1 })); bx(db, 0.9, 0.12, 0.7, 0, 1.76, 0, mGoldI); bx(db, 0.34, 0.03, 0.04, 0, 1.83, 0, mBlack); [-1, 1].forEach(function (s) { sp(db, 0.07, s * 0.15, 1.1, 0.02, mGoldI); });
       var texQR = cvTex(256, 256, function (q, w, h) { q.fillStyle = "#fff"; q.fillRect(0, 0, w, h); q.fillStyle = "#b01428"; q.fillRect(0, 0, w, 36); q.fillStyle = "#fff"; q.font = "bold 26px Arial"; q.textAlign = "center"; q.fillText("QRIS  DONASI", 128, 27); q.fillStyle = "#111"; var s2 = 14; for (var i = 0; i < 14; i++) for (var j = 0; j < 14; j++) { var corner = (i < 4 && j < 4) || (i > 9 && j < 4) || (i < 4 && j > 9); if (corner || (i * 7 + j * 13 + i * j) % 3 === 0) q.fillRect(28 + i * s2, 46 + j * s2, s2 - 1, s2 - 1); } });
       pl(db, 0.62, 0.62, 0, 0.5, 0.36, new THREE.MeshBasicMaterial({ map: texQR }));
       // sign on top of the box (readable from both sides)
@@ -2207,7 +2207,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         pl(db, 1.2, 0.3, 0, 2.08, 0.03, mS); pl(db, 1.2, 0.3, 0, 2.08, -0.03, mS, Math.PI);
       })();
       var dg = glow(db, 2.2, 0, 1.3, 0.2, 0.35); W.tick.push(function (dt, t) { dg.material.opacity = 0.3 + Math.sin(t * 2) * 0.08; });
-      st(1, "donate", 3.95, -17.0, 1.4, 3.95, -18.6); hit(g, 1, "donate", 1.4, 2.2, 1.2, 3.95, 1.1, -18.6); rc(1, 3.45, 4.45, -19.0, -18.2);   /* beside the Zhambala altar (east side, between the altar and the information desk) */
+      st(1, "donate", -3.4, -13.0, 1.4, -3.4, -14.5); hit(g, 1, "donate", 1.4, 2.2, 1.2, -3.4, 1.1, -14.5); rc(1, -3.85, -2.95, -14.9, -14.1);   /* on the floor in front of the Zhambala altar, left end */
       g = sub(1, IX - 5, 0);
       // bookshop: counter, shelves, books
       var bk = new THREE.Group(); g.add(bk); bx(bk, 0.3, 3.4, 6.2, 4.85, 1.7, -4.95, M(0x6b3f26)); [0.7, 1.4, 2.1, 2.8].forEach(function (y) { bx(bk, 0.5, 0.06, 6.0, 4.6, y, -4.95, mWoodD); });
