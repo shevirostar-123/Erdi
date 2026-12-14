@@ -671,6 +671,7 @@ body.home3d .nav:not(.solid) { background: linear-gradient(rgba(8, 6, 22, .72), 
   <section class="s-maroon" id="events"></section>
   <section class="s-dark" id="donate"></section>
   <section class="s-light" id="credits"></section>
+  <section class="s-light" id="disclaimer"></section>
   <nav class="pager" id="pager" aria-label="Pages"></nav>
 </main>
 
@@ -947,6 +948,25 @@ gallery: {
   photos: []
 },
 
+disclaimer: {
+  title: { en: "Disclaimer", id: "Penafian (Disclaimer)" },
+  intro: {
+    en: "Please read this short note about why this website exists and where its pictures and materials come from.",
+    id: "Mohon baca catatan singkat ini tentang tujuan website ini dan dari mana gambar serta materinya berasal."
+  },
+  items: [
+    { title: { en: "Why this website exists", id: "Mengapa website ini ada" },
+      text: { en: "This website exists to spread kindness and to share and promote the Karma Kagyu lineage and its teachings, so that more people can find a path to happiness and peace.", id: "Website ini dibuat untuk menyebarkan kebaikan serta memperkenalkan dan mempromosikan silsilah Karma Kagyu beserta ajarannya, agar lebih banyak orang menemukan jalan menuju kebahagiaan dan kedamaian." } },
+    { title: { en: "No ill intent, no politics, no commercial aim", id: "Tanpa niat buruk, politik, atau tujuan ekonomi" },
+      text: { en: "This website is not intended for any ill intent, and not for any political or economic purpose. It does not represent any political party, government or commercial company.", id: "Website ini tidak dimaksudkan untuk niat buruk apa pun, dan bukan untuk tujuan politik maupun ekonomi. Website ini tidak mewakili partai politik, pemerintah, atau perusahaan komersial mana pun." } },
+    { title: { en: "Pictures, sounds and other materials", id: "Gambar, suara, dan materi lain" },
+      text: { en: "Credits for the pictures, images, sounds and other materials come from the Internet. They are used only to make this website look more appealing. All rights belong to their original owners; see the Credits page.", id: "Kredit untuk gambar, foto, suara, dan materi lain berasal dari Internet. Semuanya dipakai hanya untuk membuat tampilan website ini lebih menarik. Seluruh hak milik pemilik aslinya; lihat halaman Kredit." } },
+    { title: { en: "Requests from owners", id: "Permintaan dari pemilik materi" },
+      text: { en: "If you own any material shown here and would like it credited differently or removed, please contact the center and it will be handled promptly.", id: "Jika Anda pemilik materi yang tampil di sini dan ingin kreditnya diubah atau materinya dihapus, silakan hubungi pusat dan akan segera ditindaklanjuti." } },
+    { title: { en: "Not a replacement for a teacher", id: "Bukan pengganti guru" },
+      text: { en: "The descriptions here are a general introduction. They do not replace instruction from a qualified teacher.", id: "Uraian di sini hanyalah pengantar umum. Semuanya tidak menggantikan bimbingan dari guru yang berkualifikasi." } }
+  ]
+},
 credits: {
   title: { en: "Credits and sources", id: "Kredit dan sumber" },
   intro: {
@@ -1059,7 +1079,7 @@ prayers: {
 /* Interface words */
 window.KK_UI = {
   en: {
-    nav: { home: "Home", about: "About", lineage: "Lineage", karmapas: "Karmapas", structure: "Structure", teachings: "Teachings", masters: "Masters", gallery: "Gallery", events: "Events", donate: "Donate", credits: "Credits" },
+    nav: { home: "Home", about: "About", lineage: "Lineage", karmapas: "Karmapas", structure: "Structure", teachings: "Teachings", masters: "Masters", gallery: "Gallery", events: "Events", donate: "Donate", credits: "Credits", disclaimer: "Disclaimer" },
     lampPlaceholderName: "A name, or leave it blank", lampPlaceholderWish: "A wish or dedication",
     lampButton: "Light a lamp", lampTitle: "Light a butter lamp for someone", lampLit: "Your lamp is lit.",
     scroll: "Explore", upcoming: "Upcoming", past: "Past", all: "All",
@@ -1078,7 +1098,7 @@ window.KK_UI = {
     exploreTitle: "Explore the Karma Kagyu", exploreSub: "Choose a page to begin.", openPage: "Open", prevPage: "Previous", nextPage: "Next", backHome: "← Home", pages: "Pages"
   },
   id: {
-    nav: { home: "Beranda", about: "Tentang", lineage: "Silsilah", karmapas: "Karmapa", structure: "Struktur", teachings: "Ajaran", masters: "Guru", gallery: "Galeri", events: "Acara", donate: "Donasi", credits: "Kredit" },
+    nav: { home: "Beranda", about: "Tentang", lineage: "Silsilah", karmapas: "Karmapa", structure: "Struktur", teachings: "Ajaran", masters: "Guru", gallery: "Galeri", events: "Acara", donate: "Donasi", credits: "Kredit", disclaimer: "Penafian" },
     lampPlaceholderName: "Sebuah nama, atau kosongkan", lampPlaceholderWish: "Harapan atau dedikasi",
     lampButton: "Nyalakan pelita", lampTitle: "Nyalakan pelita mentega untuk seseorang", lampLit: "Pelita Anda telah menyala.",
     scroll: "Jelajahi", upcoming: "Akan datang", past: "Sudah lewat", all: "Semua",
@@ -7705,6 +7725,24 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 #kkIntro .ki-buddha .fr{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:2px solid #f2c660;background:#1b2a10;box-shadow:0 0 0 5px rgba(21,12,28,.75),0 0 0 7px rgba(232,184,75,.7),0 0 60px rgba(255,214,120,.75),0 12px 34px rgba(0,0,0,.6);animation:kiHalo 4.5s ease-in-out infinite}\
 #kkIntro .ki-buddha img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;transform:scale(1.04);transition:transform 9s ease-out}\
 #kkIntro .ki-buddha.on img{transform:scale(1)}\
+#kkIntro .ki-epic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 5%;cursor:pointer;perspective:900px}\
+#kkIntro .ki-beat{position:absolute;left:50%;top:50%;width:min(900px,92%);transform:translate(-50%,-50%);text-align:center;font-family:var(--display,serif);font-size:clamp(1.55rem,4.3vw,3.1rem);line-height:1.3;color:#fff6d8;text-shadow:0 2px 30px rgba(0,0,0,.7);pointer-events:none}\
+#kkIntro .ew{display:inline-block;opacity:0;will-change:transform,filter,opacity;animation-fill-mode:both;animation-timing-function:cubic-bezier(.16,1,.3,1);animation-duration:1.15s}\
+#kkIntro .ew.v-a{animation-name:ewA}#kkIntro .ew.v-b{animation-name:ewB}#kkIntro .ew.v-c{animation-name:ewC}#kkIntro .ew.v-d{animation-name:ewD;animation-duration:.8s}\
+#kkIntro .ew.bad{color:#d9c3e8;text-shadow:0 0 22px rgba(190,60,90,.9),0 0 3px rgba(0,0,0,.9)}\
+#kkIntro .ew.bad.live{animation:ewShake .22s linear infinite}\
+#kkIntro .ew.em{color:#ffe08a;text-shadow:0 0 26px rgba(255,200,80,1),0 0 60px rgba(255,160,40,.7)}\
+#kkIntro .ew.em.live{animation:ewGlow 2.2s ease-in-out infinite}\
+#kkIntro .ki-beat.out .ew{animation:ewOut .95s ease-in both;animation-delay:calc(var(--i)*.05s)}\
+#kkIntro .ki-fin{opacity:0;pointer-events:none;transition:opacity 1.4s ease}\
+#kkIntro .ki-fin.show{opacity:1;pointer-events:auto}\
+@keyframes ewA{from{opacity:0;transform:scale(3.4);filter:blur(20px)}to{opacity:1;transform:none;filter:none}}\
+@keyframes ewB{from{opacity:0;transform:translateY(70px) rotateX(75deg) scale(.9);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}\
+@keyframes ewC{from{opacity:0;transform:scaleX(2.6) scaleY(.6);letter-spacing:.5em;filter:blur(14px)}to{opacity:1;transform:none;letter-spacing:0;filter:none}}\
+@keyframes ewD{0%{opacity:0;transform:translateY(-110px) scale(1.9);filter:blur(10px)}60%{opacity:1;transform:translateY(8px) scale(.97);filter:none}100%{opacity:1;transform:none;filter:none}}\
+@keyframes ewOut{to{opacity:0;transform:translateY(-34px) scale(1.3);filter:blur(16px)}}\
+@keyframes ewShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-2px)}}\
+@keyframes ewGlow{50%{text-shadow:0 0 40px rgba(255,220,120,1),0 0 90px rgba(255,170,50,.95);transform:scale(1.04)}}\
 @keyframes kiHalo{0%,100%{box-shadow:0 0 0 5px rgba(21,12,28,.75),0 0 0 7px rgba(232,184,75,.7),0 0 46px rgba(255,214,120,.55),0 12px 34px rgba(0,0,0,.6)}50%{box-shadow:0 0 0 5px rgba(21,12,28,.75),0 0 0 7px rgba(255,224,140,.95),0 0 90px rgba(255,214,120,.95),0 12px 34px rgba(0,0,0,.6)}}\
 @media (max-width:700px){#kkIntro .ki-pic .cap{font-size:.7rem;left:-20%;right:-20%;margin-top:.3rem}#kkIntro .ki-pic .cap i{display:none}}\
 @media (prefers-reduced-motion:reduce){#kkIntro *{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}';
@@ -7749,14 +7787,70 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     show(0);
   }
 
+  /* ---------- first page: the opening words, one beat at a time ---------- */
+  var epicSeen = false, epicT = [];
+  function epicBeats() {
+    var id = window.KK && KK.lang === "id";
+    return id ? [
+      { h: -35, v: "a", s: [["Di dunia yang penuh ", ""], ["kekacauan, penderitaan,", "bad"], [" ketidakseimbangan", "bad"], [" dan ", ""], ["negativitas…", "bad"]] },
+      { h: -15, v: "b", s: [["kita berusaha menemukan jalan untuk ", ""], ["mengatasinya", "em"], [", dan ", ""], ["melewatinya", "em"], [".", ""]] },
+      { h: 10, v: "c", s: [["Kita mencari ", ""], ["kebahagiaan", "em"], [" tanpa ", ""], ["penderitaan", "bad"], [" — dan tanpa ", ""], ["akar penderitaan.", "bad"]] },
+      { h: 20, v: "d", hold: 1700, s: [["Maka kita butuh ", ""], ["solusi.", "em"], ["\n", ""], ["Kita butuh ", ""], ["bimbingan.", "em"], ["\n", ""], ["Kita butuh ", ""], ["pertolongan.", "em"]] },
+      { h: 0, v: "a", s: [["Para ", ""], ["Guru", "em"], [" Karma Kagyu menawarkan solusi menuju ", ""], ["kebahagiaan sejati…", "em"]] },
+      { h: 0, v: "b", hold: 1900, s: [["…namun kita harus menjalankannya dengan penuh ", ""], ["bakti.", "em"]] }
+    ] : [
+      { h: -35, v: "a", s: [["In a world of ", ""], ["chaos, suffering,", "bad"], [" imbalance", "bad"], [" and ", ""], ["negativity…", "bad"]] },
+      { h: -15, v: "b", s: [["we strive to find a way to ", ""], ["overcome", "em"], [" it, and to ", ""], ["pass through", "em"], [" it.", ""]] },
+      { h: 10, v: "c", s: [["We seek ", ""], ["happiness", "em"], [" without ", ""], ["suffering", "bad"], [" — and without the ", ""], ["root of suffering.", "bad"]] },
+      { h: 20, v: "d", hold: 1700, s: [["So we need a ", ""], ["solution.", "em"], ["\n", ""], ["We need ", ""], ["guidance.", "em"], ["\n", ""], ["We need ", ""], ["help.", "em"]] },
+      { h: 0, v: "a", s: [["Our ", ""], ["Gurus", "em"], [" of the Karma Kagyu offer us the solution to ", ""], ["true happiness…", "em"]] },
+      { h: 0, v: "b", hold: 1900, s: [["…but we must practice it with ", ""], ["devotion.", "em"]] }
+    ];
+  }
+  function epicScene(box) {
+    var epic = box.querySelector(".ki-epic"), fin = box.querySelector(".ki-fin"), beats = epicBeats(), k = 0, myT = [];
+    function alive() { return box.parentNode && !box.classList.contains("out") && epic.parentNode; }
+    function later(f, ms) { var t = setTimeout(function () { if (alive()) f(); }, ms); myT.push(t); epicT.push(t); return t; }
+    function showFinal() {
+      myT.forEach(clearTimeout); epicSeen = true; epic.style.cursor = "default"; epic.onclick = null;
+      epic.querySelectorAll(".ki-beat").forEach(function (b) { b.classList.add("out"); });
+      root.style.setProperty("--hue", "0deg");
+      var tib = (document.getElementById("heroTib") || {}).textContent || TIB;
+      fin.innerHTML = '<p class="ki-tib" lang="bo">' + esc(tib) + '</p><h2 class="ki-h1">' + letters("Karma Kagyu", 0.15) + "</h2>" +
+        '<p class="ki-sub">' + words(T("The lineage of oral transmission", "Garis silsilah transmisi lisan"), 1.1) + "</p>" +
+        '<button type="button" class="ki-cta" data-next>' + esc(T("Begin the journey", "Mulai perjalanan")) + "</button>";
+      fin.querySelector("[data-next]").addEventListener("click", next);
+      later(function () { epic.innerHTML = ""; }, 1200);
+      requestAnimationFrame(function () { fin.classList.add("show"); }); burstAt(fin, 50);
+    }
+    if (epicSeen || !beats.length) { epic.innerHTML = ""; showFinal(); return; }
+    epic.onclick = showFinal;                                           /* tap anywhere to skip the opening words */
+    function play() {
+      if (k >= beats.length) { later(showFinal, 400); return; }
+      var bt = beats[k++], n = 0, h = '<div class="ki-beat" aria-hidden="true">';
+      bt.s.forEach(function (sg) {
+        if (sg[0] === "\n") { h += "<br>"; return; }
+        sg[0].split(/(\s+)/).forEach(function (w) {
+          if (!w) return; if (/^\s+$/.test(w)) { h += " "; return; }
+          h += '<span class="ew v-' + bt.v + (sg[1] ? " " + sg[1] : "") + '" style="--i:' + n + ";animation-delay:" + (0.1 + n * 0.16).toFixed(2) + 's">' + esc(w) + "</span>"; n++;
+        });
+      });
+      h += "</div>";
+      var e = el(h); epic.appendChild(e); root.style.setProperty("--hue", bt.h + "deg");
+      var inT = Math.round(1150 + n * 160);
+      later(function () { e.querySelectorAll(".ew.bad,.ew.em").forEach(function (x) { x.classList.add("live"); });   /* shake the heavy words, pulse the golden ones */
+        var em = e.querySelector(".ew.em"); if (em) burstAt(em, 22); }, inT);
+      later(function () { e.classList.add("out"); e.querySelectorAll(".ew").forEach(function (x) { x.classList.remove("live"); }); }, inT + (bt.hold || 1500));
+      later(function () { if (e.parentNode) e.parentNode.removeChild(e); }, inT + (bt.hold || 1500) + 1100 + n * 50);
+      later(play, inT + (bt.hold || 1500) + 700);
+    }
+    later(play, 500);
+  }
+
   var SCENES = [
     { id: "title", dot: "Karma Kagyu", build: function () {
-      var tib = (document.getElementById("heroTib") || {}).textContent || TIB;
-      return '<p class="ki-tib" lang="bo">' + esc(tib) + '</p><h2 class="ki-h1">' + letters("Karma Kagyu", 0.15) + "</h2>" +
-        '<p class="ki-sub">' + words(T("The lineage of oral transmission", "Garis silsilah transmisi lisan"), 1.1) + "</p>" +
-        '<p class="ki-p">' + words(T("A living stream of meditation, passed from teacher to student for nearly a thousand years. Follow it for a few minutes, then step into the center in Jakarta where it is alive today.", "Aliran meditasi yang hidup, diturunkan dari guru kepada murid selama hampir seribu tahun. Ikuti sebentar, lalu masuk ke pusat di Jakarta tempat ia hidup hingga hari ini."), 1.6, 0.03) + "</p>" +
-        '<button type="button" class="ki-cta" data-next>' + esc(T("Begin the journey", "Mulai perjalanan")) + "</button>";
-    } },
+      return '<div class="ki-epic" role="presentation"></div><div class="ki-fin"></div>';
+    }, wire: function (box) { epicScene(box); } },
     { id: "words", dot: "Ka · Gyu", build: function () {
       return '<h2 class="ki-h2">' + words(T("Two syllables, one idea", "Dua suku kata, satu gagasan"), 0, 0.07) + '</h2><div class="ki-orbs"><button type="button" class="orb" data-o="ka"><b lang="bo">བཀའ</b><span>Ka</span></button><span class="plus">+</span><button type="button" class="orb" data-o="gyu"><b lang="bo">བརྒྱུད</b><span>Gyu</span></button></div>' +
         '<p class="ki-note" aria-live="polite">' + esc(T("Tap each glowing orb.", "Ketuk setiap bola yang bercahaya.")) + "</p>";
@@ -7882,7 +7976,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         var W = root.clientWidth || innerWidth, H = root.clientHeight || innerHeight, d = Math.round(Math.max(84, Math.min(W < 700 ? 130 : 124, H * (W < 700 ? 0.17 : 0.135), W * 0.3))), top = W < 700 ? 104 : 68;
         var e = el('<div class="ki-buddha" aria-hidden="true"><div class="fr"><img alt=""></div></div>'); root.insertBefore(e, ref); pics.push(e);
         e.style.width = e.style.height = d + "px"; e.style.marginLeft = -d / 2 + "px"; e.style.top = top + "px";
-        var box = stage.querySelector(".ki-s:not(.out)"), tib = box && box.querySelector(".ki-tib");   /* make room above the title if the picture would touch it */
+        var box = stage.querySelector(".ki-s:not(.out)"), tib = box && box.firstElementChild;   /* make room above the title if the picture would touch it */
         if (tib) { var need = Math.min(30, top + d + 12 - tib.getBoundingClientRect().top); if (need > 0) { box.style.transition = "padding-top 2.6s ease"; box.style.paddingTop = Math.round(need * 2) + "px"; } }
         var im = e.querySelector("img"), pre = new Image();
         pre.onload = pre.onerror = function () { if (my !== picAlive) return; im.src = item.img; requestAnimationFrame(function () { requestAnimationFrame(function () { e.classList.add("on"); }); }); };
@@ -7923,7 +8017,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     sndOnce("i_s" + (n + 1)); idx = n; root.style.setProperty("--hue", (n * 38) % 360 + "deg");
     box.querySelectorAll("[data-next]").forEach(function (b) { b.addEventListener("click", next); });
     if (sc.wire) sc.wire(box);
-    if (n === 0) startPics();
+    if (n === 2) startPics();
     root.querySelector(".ki-back").hidden = n === 0; var nx = root.querySelector(".ki-next"); nx.hidden = n === SCENES.length - 1;
     nx.classList.toggle("go", n === 0);
     root.querySelectorAll(".ki-dots button").forEach(function (d, i) { d.classList.toggle("on", i === n); d.setAttribute("aria-current", i === n ? "step" : "false"); });
@@ -8292,6 +8386,12 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     if (last !== null) out += "</ul>";
     $("#credits").innerHTML = head("credits", c.title, c.intro) + '<div class="credits">' + out + "</div></div>";
   }
+  function renderDisclaimer() {
+    var c = C("disclaimer") || {}, items = Array.isArray(c.items) ? c.items : [];
+    $("#disclaimer").innerHTML = head("disclaimer", c.title, c.intro) + '<div class="credits"><ul class="cr-list">' + items.map(function (it) {
+      return it ? "<li><h4>" + esc(T(it.title)) + "</h4>" + (T(it.text) ? "<p>" + esc(T(it.text)) + "</p>" : "") + "</li>" : "";
+    }).join("") + "</ul></div></div>";
+  }
   function renderDonate() {
     var d = C("donate"), q = state.qris || [];
     $("#donate").innerHTML = head("donate", d.title, d.intro) +
@@ -8335,12 +8435,12 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }).join("");
     $("#footer").innerHTML = '<div class="wrap f-grid"><div><p class="f-name">' + esc(s.name) + '</p><p lang="bo" class="f-tib">' + esc(s.tibetan) + "</p><p>" + esc(T(s.footerNote)) + "</p></div>" +
       "<div><p>" + (s.email ? '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + "</a><br>" : "") + esc(T(s.address)) + "</p><p class='f-links'>" + links.join(" · ") + "</p></div></div>" + (extra ? '<div class="wrap f-extra">' + extra + "</div>" : "") +
-      '<div class="wrap f-bottom"><span>' + esc(T(s.dedication)) + '</span><span><a href="#credits">' + esc(ui().nav.credits) + '</a> · <a href="#top">' + esc(ui().back) + '</a> · <a href="admin.html" rel="nofollow">' + esc(ui().admin) + "</a></span></div>";
+      '<div class="wrap f-bottom"><span>' + esc(T(s.dedication)) + '</span><span><a href="#credits">' + esc(ui().nav.credits) + '</a> · <a href="#disclaimer">' + esc(ui().nav.disclaimer) + '</a> · <a href="#top">' + esc(ui().back) + '</a> · <a href="admin.html" rel="nofollow">' + esc(ui().admin) + "</a></span></div>";
   }
 
   /* ---------- pages (each menu is its own page) ---------- */
-  var PAGE_KEYS = ["about", "lineage", "karmapas", "structure", "teachings", "masters", "gallery", "events", "donate", "credits"];
-  function menuKeys() { return pageKeys().filter(function (k) { return k !== "credits"; }); }   /* Credits is reached from the footer, not the menu */
+  var PAGE_KEYS = ["about", "lineage", "karmapas", "structure", "teachings", "masters", "gallery", "events", "donate", "credits", "disclaimer"];
+  function menuKeys() { return pageKeys().filter(function (k) { return k !== "credits" && k !== "disclaimer"; }); }   /* Credits and Disclaimer are reached from the footer, not the menu */
   function pageKeys() {
     return PAGE_KEYS.filter(function (k) { return k !== "gallery" || ((C("gallery") || {}).photos || []).length; });
   }
@@ -8516,7 +8616,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
   function renderAll() {
     renderShell(); renderShelf(); renderHome(); renderAbout(); renderLineage(); renderKarmapas(); renderStructure();
-    renderTeachings(); renderMasters(); renderGallery(); renderEvents(); renderDonate(); renderCredits(); renderFooter(); syncNav();
+    renderTeachings(); renderMasters(); renderGallery(); renderEvents(); renderDonate(); renderCredits(); renderDisclaimer(); renderFooter(); syncNav();
   }
 
   $("#burger").addEventListener("click", function () {

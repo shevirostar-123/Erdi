@@ -460,6 +460,25 @@ gallery: {
   photos: []
 },
 
+disclaimer: {
+  title: { en: "Disclaimer", id: "Penafian (Disclaimer)" },
+  intro: {
+    en: "Please read this short note about why this website exists and where its pictures and materials come from.",
+    id: "Mohon baca catatan singkat ini tentang tujuan website ini dan dari mana gambar serta materinya berasal."
+  },
+  items: [
+    { title: { en: "Why this website exists", id: "Mengapa website ini ada" },
+      text: { en: "This website exists to spread kindness and to share and promote the Karma Kagyu lineage and its teachings, so that more people can find a path to happiness and peace.", id: "Website ini dibuat untuk menyebarkan kebaikan serta memperkenalkan dan mempromosikan silsilah Karma Kagyu beserta ajarannya, agar lebih banyak orang menemukan jalan menuju kebahagiaan dan kedamaian." } },
+    { title: { en: "No ill intent, no politics, no commercial aim", id: "Tanpa niat buruk, politik, atau tujuan ekonomi" },
+      text: { en: "This website is not intended for any ill intent, and not for any political or economic purpose. It does not represent any political party, government or commercial company.", id: "Website ini tidak dimaksudkan untuk niat buruk apa pun, dan bukan untuk tujuan politik maupun ekonomi. Website ini tidak mewakili partai politik, pemerintah, atau perusahaan komersial mana pun." } },
+    { title: { en: "Pictures, sounds and other materials", id: "Gambar, suara, dan materi lain" },
+      text: { en: "Credits for the pictures, images, sounds and other materials come from the Internet. They are used only to make this website look more appealing. All rights belong to their original owners; see the Credits page.", id: "Kredit untuk gambar, foto, suara, dan materi lain berasal dari Internet. Semuanya dipakai hanya untuk membuat tampilan website ini lebih menarik. Seluruh hak milik pemilik aslinya; lihat halaman Kredit." } },
+    { title: { en: "Requests from owners", id: "Permintaan dari pemilik materi" },
+      text: { en: "If you own any material shown here and would like it credited differently or removed, please contact the center and it will be handled promptly.", id: "Jika Anda pemilik materi yang tampil di sini dan ingin kreditnya diubah atau materinya dihapus, silakan hubungi pusat dan akan segera ditindaklanjuti." } },
+    { title: { en: "Not a replacement for a teacher", id: "Bukan pengganti guru" },
+      text: { en: "The descriptions here are a general introduction. They do not replace instruction from a qualified teacher.", id: "Uraian di sini hanyalah pengantar umum. Semuanya tidak menggantikan bimbingan dari guru yang berkualifikasi." } }
+  ]
+},
 credits: {
   title: { en: "Credits and sources", id: "Kredit dan sumber" },
   intro: {
@@ -572,7 +591,7 @@ prayers: {
 /* Interface words */
 window.KK_UI = {
   en: {
-    nav: { home: "Home", about: "About", lineage: "Lineage", karmapas: "Karmapas", structure: "Structure", teachings: "Teachings", masters: "Masters", gallery: "Gallery", events: "Events", donate: "Donate", credits: "Credits" },
+    nav: { home: "Home", about: "About", lineage: "Lineage", karmapas: "Karmapas", structure: "Structure", teachings: "Teachings", masters: "Masters", gallery: "Gallery", events: "Events", donate: "Donate", credits: "Credits", disclaimer: "Disclaimer" },
     lampPlaceholderName: "A name, or leave it blank", lampPlaceholderWish: "A wish or dedication",
     lampButton: "Light a lamp", lampTitle: "Light a butter lamp for someone", lampLit: "Your lamp is lit.",
     scroll: "Explore", upcoming: "Upcoming", past: "Past", all: "All",
@@ -591,7 +610,7 @@ window.KK_UI = {
     exploreTitle: "Explore the Karma Kagyu", exploreSub: "Choose a page to begin.", openPage: "Open", prevPage: "Previous", nextPage: "Next", backHome: "← Home", pages: "Pages"
   },
   id: {
-    nav: { home: "Beranda", about: "Tentang", lineage: "Silsilah", karmapas: "Karmapa", structure: "Struktur", teachings: "Ajaran", masters: "Guru", gallery: "Galeri", events: "Acara", donate: "Donasi", credits: "Kredit" },
+    nav: { home: "Beranda", about: "Tentang", lineage: "Silsilah", karmapas: "Karmapa", structure: "Struktur", teachings: "Ajaran", masters: "Guru", gallery: "Galeri", events: "Acara", donate: "Donasi", credits: "Kredit", disclaimer: "Penafian" },
     lampPlaceholderName: "Sebuah nama, atau kosongkan", lampPlaceholderWish: "Harapan atau dedikasi",
     lampButton: "Nyalakan pelita", lampTitle: "Nyalakan pelita mentega untuk seseorang", lampLit: "Pelita Anda telah menyala.",
     scroll: "Jelajahi", upcoming: "Akan datang", past: "Sudah lewat", all: "Semua",
@@ -907,6 +926,11 @@ window.KK_DEFAULTS.sounds = {};
       f("items", "Credits (sources, people, tools)", "list", { itemLabel: function (it) { return T(it.title) || "Credit"; }, blank: function () { return { group: bi(), title: bi(), text: bi(), link: "", linkLabel: "" }; },
         fields: [f("group", "Group heading, e.g. Songs and sounds (items with the same heading are shown together)", "i18n"), f("title", "Title", "i18n"), f("text", "Who or where it comes from", "i18nlong"), f("link", "Link (optional), e.g. https://..."), f("linkLabel", "Link text (optional)")] })
     ],
+    disclaimer: [
+      f("title", "Section title", "i18n"), f("intro", "Introduction", "i18nlong"),
+      f("items", "Disclaimer paragraphs", "list", { itemLabel: function (it) { return T(it.title) || "Paragraph"; }, blank: function () { return { title: bi(), text: bi() }; },
+        fields: [f("title", "Heading", "i18n"), f("text", "Text", "i18nlong")] })
+    ],
     donate: [
       f("title", "Section title", "i18n"), f("intro", "Introduction", "i18nlong"),
       f("empty", "Text shown when there is no QRIS yet", "i18n")
@@ -1111,6 +1135,7 @@ window.KK_DEFAULTS.sounds = {};
     { id: "masters", label: "Masters", key: "masters" },
     { id: "gallery", label: "Photo gallery", key: "gallery" },
     { id: "credits", label: "Credits (sources)", key: "credits" },
+    { id: "disclaimer", label: "Disclaimer", key: "disclaimer" },
     { g: "Events & donations" },
     { id: "events", label: "Events", custom: openEvents },
     { id: "qris", label: "QRIS codes", custom: openQris },
