@@ -2215,18 +2215,97 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         var cL = glassCase(u, -8.04, 1.0, 3.72, 0.7, 0.55, 4), cR = glassCase(u, -2.43, 1.0, 3.72, 0.55, 0.55, 4);
         [cL, cR].forEach(function (cc) { for (var i = 0; i < 4; i++) { var yy = cc.userData.sy(i); cone(cc, 0.07, 0.24, -0.08, yy + 0.12, 0.28, mWhiteT, 8); sp(cc, 0.07, 0.1, yy + 0.07, 0.3, i % 2 ? mFlY : mRedC); if (i % 2) bx(cc, 0.12, 0.14, 0.1, 0.0, yy + 0.07, 0.15, mRedC); } });
         [-6.7, -5.7, -4.7, -3.7].forEach(function (x) { cy(u, 0.07, 0.07, 0.03, x, 3.6, 0.55, M(0xffffff, { e: 1 }), 12); glow(u, 0.9, x, 3.45, 0.55, 0.35); });
-        // the three main deities, large, polished gold metal
-        var mDeity = new THREE.MeshStandardMaterial({ color: 0xffc95a, metalness: 1.0, roughness: 0.22, emissive: 0x9a6410, emissiveIntensity: 0.5, envMap: c.envTex || null, envMapIntensity: 1.6 });
-        var D = [[-6.7, 1.75, "chenrezig"], [-5.2, 2.15, "amitabha"], [-3.7, 1.75, "vajrapani"]];
-        D.forEach(function (q) { var s = bigBuddha(u, q[0], 1.0, 0.8, q[1], mDeity, 0); q.h = s.userData.h; glow(u, 3.4, q[0], 1.0 + q.h * 0.5, 1.3, 0.28); W.statueNames[q[2]] = 1; });
-        haloArch(u, -5.2, 1.0 + D[1].h * 0.56, 0.4, 1.35);
-        // Chenrezig: many arms fanned behind him. Vajrapani: tall staff with a trident
-        [-1.1, -0.7, -0.35, 0.35, 0.7, 1.1].forEach(function (a) { var ar = cy(u, 0.025, 0.018, 0.75, -6.7 + Math.sin(a) * 0.62, 1.0 + D[0].h * 0.5 + Math.cos(a) * 0.5, 0.35, mDeity, 6); ar.rotation.z = -a; sp(u, 0.045, -6.7 + Math.sin(a) * 0.96, 1.0 + D[0].h * 0.5 + Math.cos(a) * 0.82, 0.35, mDeity); });
-        cy(u, 0.025, 0.03, 2.4, -2.85, 2.2, 0.95, mDeity, 6); cone(u, 0.07, 0.3, -2.85, 3.55, 0.95, mDeity, 6); [-0.1, 0.1].forEach(function (d) { cone(u, 0.04, 0.22, -2.85 + d, 3.5, 0.95, mDeity, 5); }); sp(u, 0.07, -2.85, 3.38, 0.95, mJR);
+        /* ---- the three main deities, after the real statues: dark-bronze bodies, gilded faces, lotus pedestals ---- */
+        var mBr = new THREE.MeshStandardMaterial({ color: 0x6e4c24, metalness: 0.85, roughness: 0.36, emissive: 0x2a1a06, emissiveIntensity: 0.45, envMap: c.envTex || null, envMapIntensity: 1.3 });
+        var mBrL = new THREE.MeshStandardMaterial({ color: 0xa88038, metalness: 0.85, roughness: 0.32, emissive: 0x4a3010, emissiveIntensity: 0.5, envMap: c.envTex || null, envMapIntensity: 1.3 });
+        var mGf = new THREE.MeshStandardMaterial({ color: 0xe8bc5c, metalness: 0.8, roughness: 0.3, emissive: 0x9a6a1c, emissiveIntensity: 0.6, envMap: c.envTex || null, envMapIntensity: 1.3 });
+        var mHairB = M(0x141a30, { r: 0.55 }), mEyeD = M(0x1a1010), mLip = M(0xc0505a, { r: 0.5 }), mFlLot = M(0xf6e9a8, { r: 0.7, e: 0.2, ec: 0xfff0b0 }), mPad = M(0x2c6a3a, { r: 0.7 });
+        function limb(p, a, b, r, m) { var d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(), o = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r, L, 10), m); o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); p.add(o); return o; }
+        function lotusPed(p, w, d, h) {
+          var g = new THREE.Group(), k = d / w; p.add(g);
+          var pl0 = cy(g, w * 0.5, w * 0.53, 0.07, 0, 0.035, 0, mBr, 30); pl0.scale.z = k;
+          for (var ring = 0; ring < 2; ring++) { var n = 20 - ring * 2, rr = w * 0.5 * (0.97 - ring * 0.07), yy = 0.13 + ring * 0.09; for (var i = 0; i < n; i++) { var a = i / n * 6.283 + ring * 0.15, pt = sp(g, 0.07, Math.cos(a) * rr, yy, Math.sin(a) * rr * k, ring ? mBrL : mBr, 0.55, 1.45, 1.0); pt.rotation.y = -a; } }
+          var tp = cy(g, w * 0.46, w * 0.5, 0.06, 0, h - 0.03, 0, mBr, 30); tp.scale.z = k; var cu = sp(g, w * 0.42, 0, h, 0, M(0x6a1a2a, { r: 0.8 }), 1, 0.12, k); return g;
+        }
+        function headF(p, y, o) {
+          var h = new THREE.Group(); h.position.set(0, y, 0); h.scale.setScalar(1.45); p.add(h);
+          sp(h, 0.19, 0, 0, 0.02, mGf, 1, 1.12, 0.98); cy(p, 0.1, 0.13, 0.16, 0, y - 0.26, 0, mGf, 12);
+          [-1, 1].forEach(function (sd) { sp(h, 0.03, sd * 0.19, -0.04, 0, mGf, 0.7, 2.6, 0.6); var e = bx(h, 0.075, o.wide ? 0.03 : 0.013, 0.012, sd * 0.075, 0.03, 0.178, o.wide ? M(0xf4f0e6) : mEyeD); if (o.wide) sp(h, 0.012, sd * 0.075, 0.03, 0.188, mEyeD); bx(h, 0.085, 0.01, 0.012, sd * 0.075, 0.08, 0.172, mHairB); });
+          var ns = cone(h, 0.02, 0.07, 0, -0.01, 0.19, mGf, 6); ns.rotation.x = Math.PI / 2; bx(h, 0.07, 0.014, 0.012, 0, -0.095, 0.178, mLip);
+          if (o.mous) { bx(h, 0.13, 0.016, 0.014, 0, -0.06, 0.182, mHairB); cone(h, 0.015, 0.05, 0, -0.14, 0.17, mHairB, 5).rotation.x = Math.PI; }
+          sp(h, 0.011, 0, 0.115, 0.186, mJR);
+          if (o.ush) { sp(h, 0.2, 0, 0.1, -0.03, mHairB, 1, 0.8, 1); sp(h, 0.115, 0, 0.3, -0.02, mHairB, 1, 1, 1); sp(h, 0.03, 0, 0.42, -0.02, mJR); }
+          if (o.crown) { sp(h, 0.2, 0, 0.1, -0.03, mHairB, 1, 0.8, 1); for (var i = 0; i < 5; i++) { var a = (i - 2) * 0.62; var cn = cone(h, 0.055, 0.17, Math.sin(a) * 0.2, 0.25 + Math.cos(a) * 0.02, Math.cos(a) * 0.2 - 0.02, mBrL, 6); cn.rotation.z = -a * 0.6; sp(h, 0.022, Math.sin(a) * 0.205, 0.17, Math.cos(a) * 0.205 - 0.02, i % 2 ? mJB : mJR); } sp(h, 0.1, 0, 0.36, -0.04, mHairB); cone(h, 0.05, 0.14, 0, 0.5, -0.04, mBrL, 6); [-1, 1].forEach(function (sd) { sp(h, 0.04, sd * 0.2, -0.12, 0, mBrL); bx(h, 0.04, 0.3, 0.01, sd * 0.27, 0.02, -0.04, mJR); }); }
+          if (o.hat) { cy(h, 0.205, 0.215, 0.12, 0, 0.19, -0.01, mBrL, 18); cy(h, 0.17, 0.205, 0.26, 0, 0.38, -0.01, M(0x7a2a2a, { r: 0.5, m: 0.4, e: 0.2 }), 18); cone(h, 0.13, 0.12, 0, 0.58, -0.01, mBrL, 14); cone(h, 0.035, 0.12, 0, 0.68, -0.01, mBrL, 6); sp(h, 0.03, 0, 0.77, -0.01, mJB); [-1, 1].forEach(function (sd) { bx(h, 0.05, 0.3, 0.02, sd * 0.19, 0.1, 0.0, mBrL); }); }
+          return h;
+        }
+        function seatedBase(f, o) {
+          var t = cy(f, 0.25, 0.34, 0.74, 0, 0.75, 0, o.body || mBr, 18); t.scale.z = 0.62;
+          sp(f, 0.3, 0, 1.08, 0, o.body || mBr, 1.12, 0.42, 0.64);
+          sp(f, 0.5, 0, 0.27, 0.12, mBr, 1.35, 0.4, 0.92); sp(f, 0.19, -0.66, 0.3, 0.42, mBr); sp(f, 0.19, 0.66, 0.3, 0.42, mBr);
+          bx(f, 0.9, 0.04, 0.08, 0, 0.5, 0.52, mBrL);
+        }
+        function lotusFl(p, x, y, z, s) { var g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s || 1); p.add(g); [[6, 0.07, 0.0], [8, 0.12, 0.05], [10, 0.17, 0.1]].forEach(function (L, k) { for (var i = 0; i < L[0]; i++) { var a = i / L[0] * 6.283 + k * 0.3, pt = sp(g, 0.06, Math.cos(a) * L[1], 0.05 + L[2], Math.sin(a) * L[1], mFlLot, 0.55, 1.5, 1.0); pt.rotation.y = -a; } }); sp(g, 0.04, 0, 0.1, 0, mFlY); return g; }
+        function lilyPad(p, x, y, z, r) { cy(p, r, r, 0.012, x, y, z, mPad, 14); }
+        var ARCH = function (Ctor, w, h, y0) { var s = new Ctor(); s.moveTo(-w, y0); s.lineTo(-w, y0 + h * 0.4); s.bezierCurveTo(-w, y0 + h * 0.75, -w * 0.55, y0 + h * 0.84, -w * 0.2, y0 + h * 0.94); s.bezierCurveTo(-w * 0.1, y0 + h * 0.98, -w * 0.04, y0 + h * 0.995, 0, y0 + h); s.bezierCurveTo(w * 0.04, y0 + h * 0.995, w * 0.1, y0 + h * 0.98, w * 0.2, y0 + h * 0.94); s.bezierCurveTo(w * 0.55, y0 + h * 0.84, w, y0 + h * 0.75, w, y0 + h * 0.4); s.lineTo(w, y0); s.lineTo(-w, y0); return s; };
+        var texLat = cvTex(256, 256, function (q, w, h) { q.fillStyle = "#3a2c26"; q.fillRect(0, 0, w, h); for (var yy = 0; yy < 4; yy++) for (var xx = 0; xx < 4; xx++) { var cx = xx * 64 + 32 + (yy % 2) * 16, cy2 = yy * 64 + 32; q.strokeStyle = "#5e8a4a"; q.lineWidth = 5; q.beginPath(); q.arc(cx, cy2, 20, 0.3, 5.4); q.stroke(); q.fillStyle = "#d8a840"; q.beginPath(); q.arc(cx, cy2, 9, 0, 6.3); q.fill(); q.strokeStyle = "#8a2a3a"; q.lineWidth = 3; q.beginPath(); q.arc(cx + 22, cy2 - 22, 8, 0, 6.3); q.stroke(); } }, 1.7, 1.7);
+        function halo(p, x, y, z, w, h) {
+          var g = new THREE.Group(); g.position.set(x, y, z); p.add(g);
+          var outer = ARCH(THREE.Shape, w, h, 0), hole = ARCH(THREE.Path, w * 0.74, h * 0.82, 0.0); outer.holes.push(hole);
+          var m1 = new THREE.Mesh(new THREE.ShapeGeometry(outer, 16), new THREE.MeshStandardMaterial({ map: texLat, roughness: 0.55, metalness: 0.4, emissive: 0x2a1a10, emissiveIntensity: 0.5, side: THREE.DoubleSide })); g.add(m1);
+          var rim = ARCH(THREE.Shape, w + 0.07, h + 0.06, -0.005); rim.holes.push(ARCH(THREE.Path, w - 0.02, h - 0.03, 0.0)); var m2 = new THREE.Mesh(new THREE.ShapeGeometry(rim, 16), new THREE.MeshStandardMaterial({ color: 0x8a2a44, roughness: 0.6, emissive: 0x3a0a18, emissiveIntensity: 0.5, side: THREE.DoubleSide })); m2.position.z = -0.012; g.add(m2);
+          var back = new THREE.Mesh(new THREE.ShapeGeometry(ARCH(THREE.Shape, w * 0.74, h * 0.82, 0.0), 16), M(0x2a1c18, { r: 0.8, side: THREE.DoubleSide })); back.position.z = -0.03; g.add(back);
+          for (var i = 0; i < 15; i++) { var ph = -1.35 + i / 14 * 2.7; sp(g, 0.042, w * 0.87 * Math.sin(ph), h * 0.4 + h * 0.52 * Math.cos(ph), 0.02, mBrL, 1, 1, 0.5); }
+          return g;
+        }
+        W.statueNames.chenrezig = 1; W.statueNames.amitabha = 1; W.statueNames.vajrapani = 1;
+        var Z0 = 0.62, SY = 1.0;
+        // centre: Buddha Shakyamuni, earth-touching gesture, on a wide lotus pedestal with the dark bronze arch behind
+        (function () {
+          var g = new THREE.Group(); g.position.set(-5.2, SY, Z0); u.add(g); lotusPed(g, 1.75, 1.15, 0.32);
+          var f = new THREE.Group(); f.position.y = 0.34; f.scale.setScalar(1.0); g.add(f); seatedBase(f, {});
+          headF(f, 1.56, { ush: true });
+          limb(f, [-0.34, 1.15, 0], [-0.5, 0.82, 0.12], 0.075, mBr); limb(f, [-0.5, 0.82, 0.12], [-0.52, 0.46, 0.5], 0.065, mBr); sp(f, 0.07, -0.52, 0.4, 0.52, mGf, 0.9, 0.5, 1.2);   // right hand touches the earth
+          limb(f, [0.34, 1.15, 0], [0.48, 0.8, 0.1], 0.08, mBrL); limb(f, [0.48, 0.8, 0.1], [0.12, 0.52, 0.42], 0.065, mBrL); sp(f, 0.075, 0.1, 0.5, 0.44, mGf, 1.1, 0.5, 1);
+          var bw = sp(f, 0.1, 0.05, 0.53, 0.46, mBr, 1, 0.6, 1); cy(f, 0.1, 0.1, 0.012, 0.05, 0.58, 0.46, mGf, 14);   // alms bowl in the lap
+          var sash = bx(f, 0.16, 0.95, 0.05, 0.02, 0.95, 0.2, mBrL); sash.rotation.z = 0.55; bx(f, 0.07, 0.8, 0.03, 0.14, 0.9, 0.21, mGf).rotation.z = 0.55;
+          sp(f, 0.24, 0.34, 1.05, 0.05, mBrL, 1, 0.7, 0.8);
+          halo(g, 0, 0.12, -0.3, 0.98, 2.2);
+          var gl = glow(g, 2.4, 0, 1.4, 0.4, 0.22);
+        })();
+        // left: Chenrezig, four arms, crowned, hands joined at the heart, lotus in the raised hands
+        (function () {
+          var g = new THREE.Group(); g.position.set(-6.75, SY, Z0); u.add(g); lotusPed(g, 1.3, 0.95, 0.28);
+          var f = new THREE.Group(); f.position.y = 0.3; f.scale.setScalar(0.82); g.add(f); seatedBase(f, { body: mBr });
+          headF(f, 1.56, { crown: true });
+          [-1, 1].forEach(function (sd) {
+            limb(f, [sd * 0.3, 1.1, 0], [sd * 0.4, 0.82, 0.13], 0.07, mBr); limb(f, [sd * 0.4, 0.82, 0.13], [sd * 0.04, 1.0, 0.33], 0.06, mBr);
+            limb(f, [sd * 0.34, 1.2, -0.04], [sd * 0.62, 1.32, -0.05], 0.055, mBr); limb(f, [sd * 0.62, 1.32, -0.05], [sd * 0.7, 1.62, 0.02], 0.05, mBr); sp(f, 0.05, sd * 0.7, 1.66, 0.02, mGf);
+            limb(f, [sd * 0.7, 1.66, 0.02], [sd * 0.74, 1.95, 0.02], 0.012, mPad); lotusFl(f, sd * 0.74, 1.95, 0.02, 0.6);
+            sp(f, 0.05, sd * 0.4, 0.82, 0.13, mBrL); sp(f, 0.045, sd * 0.31, 1.12, 0.05, mBrL);
+          });
+          bx(f, 0.07, 0.16, 0.05, 0, 1.0, 0.34, mGf);
+          var nk = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.02, 6, 20), mBrL); nk.position.set(0, 1.06, 0.12); nk.rotation.x = 1.15; f.add(nk);
+        })();
+        // right: Padmasambhava (Guru Rinpoche): lotus hat, vajra in the raised hand, skull cup, khatvanga staff
+        (function () {
+          var g = new THREE.Group(); g.position.set(-3.65, SY, Z0); u.add(g); lotusPed(g, 1.3, 0.95, 0.28);
+          var f = new THREE.Group(); f.position.y = 0.3; f.scale.setScalar(0.82); g.add(f); seatedBase(f, { body: mBr });
+          headF(f, 1.56, { hat: true, wide: true, mous: true });
+          limb(f, [-0.34, 1.12, 0], [-0.5, 0.86, 0.14], 0.075, mBr); limb(f, [-0.5, 0.86, 0.14], [-0.3, 1.06, 0.38], 0.06, mBr); sp(f, 0.055, -0.3, 1.06, 0.4, mGf);
+          cy(f, 0.012, 0.012, 0.22, -0.3, 1.2, 0.4, mBrL, 6); cone(f, 0.04, 0.09, -0.3, 1.33, 0.4, mBrL, 6); cone(f, 0.04, 0.09, -0.3, 1.07, 0.4, mBrL, 6).rotation.x = Math.PI;
+          limb(f, [0.34, 1.12, 0], [0.5, 0.82, 0.1], 0.075, mBr); limb(f, [0.5, 0.82, 0.1], [0.14, 0.52, 0.42], 0.065, mBr); sp(f, 0.07, 0.12, 0.5, 0.44, mGf, 1.1, 0.5, 1);
+          sp(f, 0.1, 0.1, 0.55, 0.46, mBr, 1, 0.65, 1); cy(f, 0.1, 0.1, 0.012, 0.1, 0.6, 0.46, mGf, 14);
+          var sash = bx(f, 0.14, 0.95, 0.05, -0.02, 0.95, 0.2, mBrL); sash.rotation.z = -0.5;
+          limb(f, [0.7, 0.3, 0.2], [0.58, 2.05, 0.05], 0.022, mBr);
+          [0.6, 0.95, 1.3].forEach(function (yy, i) { sp(f, 0.045, 0.7 - (yy - 0.3) * 0.07, yy + 0.02, 0.2 - (yy - 0.3) * 0.085, mGf); });
+          sp(f, 0.06, 0.585, 1.78, 0.07, mJR); cone(f, 0.035, 0.24, 0.575, 2.2, 0.05, mBrL, 6); [-1, 1].forEach(function (sd) { var tn = cone(f, 0.025, 0.22, 0.575 + sd * 0.1, 2.12, 0.05, mBrL, 6); tn.rotation.z = -sd * 0.35; });
+          bx(f, 0.5, 0.04, 0.04, 0, 1.12, 0.3, mGf).rotation.z = 0.0;
+        })();
         // flowers between and beside them, water bottles in rows, fruit, gifts, offering bowls
-        bouquet(u, -5.95, 1.0, 1.25, 1.2); bouquet(u, -4.45, 1.0, 1.25, 1.2, [mFlY, mFlW, mFlW]); bouquet(u, -8.05, 1.0, 1.25, 1.1, [mFlW, mFlY, mFlW, mFlW]); bouquet(u, -2.45, 1.0, 1.25, 1.1);
-        bottles(u, -6.55, 1.0, 1.22, 6, 2); bottles(u, -4.15, 1.0, 1.22, 5, 2);
-        pineapple(u, -7.1, 1.0, 1.2); pineapple(u, -3.3, 1.0, 1.2);
+        [[-5.95, 1.0], [-4.45, 1.0]].forEach(function (q, i) { var sg = i ? -1 : 1; lotusFl(u, q[0] - 0.05 * sg, 1.5, 1.05, 1.3); lotusFl(u, q[0] + 0.12 * sg, 1.28, 1.25, 1.1); lotusFl(u, q[0] - 0.12 * sg, 1.14, 1.32, 1.0); lotusFl(u, q[0] + 0.02, 1.95, 0.7, 0.9); lilyPad(u, q[0] - 0.2 * sg, 1.1, 1.0, 0.2); lilyPad(u, q[0] + 0.15 * sg, 1.12, 1.15, 0.16); }); bouquet(u, -8.05, 1.0, 1.25, 1.1, [mFlW, mFlY, mFlW, mFlW]); bouquet(u, -2.45, 1.0, 1.25, 1.1);
+        bottles(u, -7.0, 1.0, 1.34, 8, 2); bottles(u, -4.55, 1.0, 1.34, 8, 2);
+        pineapple(u, -7.25, 1.0, 1.15); pineapple(u, -3.05, 1.0, 1.15);
         compote(u, -7.1, 1.0, 1.52, mApl); compote(u, -6.35, 1.0, 1.55, mOrg); compote(u, -4.1, 1.0, 1.55, mOrg); compote(u, -3.35, 1.0, 1.52, mApl);
         giftBox(u, -8.1, 1.0, 1.45, 1.1); jar(u, -7.6, 1.0, 1.5); jar(u, -2.85, 1.0, 1.5); giftBox(u, -2.4, 1.0, 1.45, 1.1);
         bowlRow(u, -5.65, 1.0, 1.55, 7, 0.19); candle(u, -5.9, 1.0, 1.4, 1, 0.9); candle(u, -4.5, 1.0, 1.4, 1, 0.9);
