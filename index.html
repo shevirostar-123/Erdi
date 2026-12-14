@@ -1384,6 +1384,8 @@ window.KK_DEFAULTS.sounds = {};
     if (!S.has(id)) return false;
     if (muted) return true;
     var now = Date.now(); if (onceAt[id] && now - onceAt[id] < 250) return true; onceAt[id] = now;
+    /* the same song is already the one playing (e.g. every intro slot uses the same Om Mani Padme Hum): keep it going, do not restart or cut it */
+    var cw = winner(); if (!curOnce && cw && cfg[cw] && cfg[cw].url === cfg[id].url && st[cw] && !st[cw].a.paused) return true;
     if (curOnce) { try { curOnce.a.pause(); } catch (e) {} curOnce = null; }       /* the newest effect replaces the older one */
     Object.keys(st).forEach(function (k) { st[k].v = 0; try { st[k].a.volume = 0; st[k].a.pause(); } catch (e) {} });     /* cut the songs at once: never two sounds together */
     var a = new Audio(cfg[id].url), rec = { a: a }; a.volume = vol(id); curOnce = rec;
@@ -7875,7 +7877,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function alive() { return box.parentNode && !box.classList.contains("out") && epic.parentNode; }
     function later(f, ms) { var t = setTimeout(function () { if (alive()) f(); }, ms); myT.push(t); epicT.push(t); return t; }
     function showFinal() {
-      myT.forEach(clearTimeout); epicSeen = true; epic.style.cursor = "default"; epic.onclick = null;
+      myT.forEach(clearTimeout); epicSeen = true; epic.style.cursor = "default"; epic.style.pointerEvents = "none"; epic.onclick = null;   /* the invisible story layer must not cover the gold "Begin the journey" button */
       epic.querySelectorAll(".ki-beat").forEach(function (b) { b.classList.add("out"); });
       root.style.setProperty("--hue", "0deg");
       var tib = (document.getElementById("heroTib") || {}).textContent || TIB;
