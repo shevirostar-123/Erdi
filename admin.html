@@ -150,6 +150,14 @@ textarea { min-height: 7rem; resize: vertical; }
 .lang-row.tr-busy textarea, .lang-row.tr-busy input { background: #fbf3dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ctext y='13' font-size='13'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E") no-repeat right .5rem top .5rem; }
 .lang-row.tr-busy b::after { content: "…"; }
 
+.songbox { background: #fff8e8; border: 1px solid #e3c98a; border-radius: 12px; padding: .9rem 1.1rem; margin: 0 0 1.4rem; }
+.songbox h2 { margin: 0 0 .3rem; font-size: 1.15rem; }
+.sb-row { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: .6rem 1rem; align-items: center; padding: .55rem 0; border-top: 1px solid #ecd9a8; }
+.sb-name small { display: block; }
+.sb-ctl { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.sb-ctl select { flex: 1 1 200px; min-width: 0; }
+@media (max-width: 700px) { .sb-row { grid-template-columns: 1fr; } }
+
 </style>
 </head>
 <body>
@@ -1329,11 +1337,9 @@ window.KK_DEFAULTS.sounds = {};
 
   /* ---------- sounds & songs: placeholders for places and activities in the 3D center ---------- */
   var sn = { map: {}, lib: [], dirty: false };
-  async function openSounds() {
-    ctx.root = null;
-    panel.innerHTML = "<p>Loading…</p>";
+  async function loadSnd() {
     var r = await sb.from("site_content").select("value").eq("key", "sounds").maybeSingle();
-    if (r.error) { panel.innerHTML = '<p class="msg">' + esc(errText(r.error)) + "</p>"; return; }
+    if (r.error) return r.error;
     var r2 = await sb.from("site_content").select("value").eq("key", "sound_library").maybeSingle();
     sn.map = r.data && r.data.value && typeof r.data.value === "object" ? clone(r.data.value) : {};
     sn.lib = r2.data && r2.data.value && Array.isArray(r2.data.value.songs) ? clone(r2.data.value.songs) : [];
@@ -1343,6 +1349,13 @@ window.KK_DEFAULTS.sounds = {};
       var c = sn.map[id]; if (!c || !c.url) return;
       if (!sn.lib.some(function (x) { return x.url === c.url; })) { sn.lib.push({ id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), url: c.url, name: c.name || "Uploaded song" }); sn.dirty = true; }
     });
+    return null;
+  }
+  async function openSounds() {
+    ctx.root = null;
+    panel.innerHTML = "<p>Loading…</p>";
+    var er = await loadSnd();
+    if (er) { panel.innerHTML = '<p class="msg">' + esc(errText(er)) + "</p>"; return; }
     drawSounds();
   }
   function songByUrl(u) { return sn.lib.filter(function (x) { return x.url === u; })[0]; }
@@ -1419,6 +1432,60 @@ window.KK_DEFAULTS.sounds = {};
     };
   }
 
+
+  /* ---------- "Songs for this menu": a song chooser shown at the top of the menus ---------- */
+  var SONGS_FOR = {
+    intro: ["i_music", "i_s1", "i_s2", "i_s3", "i_s4", "i_s5", "i_s6", "i_tap", "i_door"],
+    about: ["w_about"], lineage: ["w_lineage"], karmapas: ["w_karmapas"], structure: ["w_structure"], teachings: ["w_teachings"], masters: ["w_masters"],
+    gallery: ["w_gallery"], donate: ["w_donate"], events: ["w_events"], site: ["w_music", "w_home"],
+    prayers: ["a_puja", "a_surchod", "s_chant"], zhambala: ["p_floor1", "a_eat"], sakyamuni: ["p_floor5", "a_prostrate"]
+  };
+  async function songBox(key, host) {
+    var ids = SONGS_FOR[key]; if (!ids || !host) return;
+    var box = document.createElement("div"); box.className = "songbox"; box.innerHTML = "<p class='muted'>Loading songs…</p>"; host.prepend(box);
+    var er = await loadSnd(); if (er) { box.innerHTML = ""; return; }
+    function slotOf(id) { return window.KK_SOUND_SLOTS.filter(function (x) { return x.id === id; })[0]; }
+    function draw() {
+      var rows = ids.map(function (id) {
+        var sl = slotOf(id), c = sn.map[id], has = !!(c && c.url), cur = has ? songByUrl(c.url) : null;
+        var opts = '<option value="">— none (built-in sound) —</option>' + sn.lib.map(function (sg) { return '<option value="' + esc(sg.id) + '"' + (cur && cur.id === sg.id ? " selected" : "") + ">" + esc(sg.name) + "</option>"; }).join("");
+        return '<div class="sb-row" data-id="' + id + '"><div class="sb-name"><b>' + esc(sl.en) + "</b><small class='muted'>" + esc(sl.idn) + (sl.loop ? " · Repeats" : " · Plays once") + "</small></div>" +
+          '<div class="sb-ctl"><select data-sel>' + opts + '</select><button type="button" class="btn small" data-up>+ My own song</button>' +
+          (has ? '<label class="sn-vol">Volume <input type="range" min="0" max="100" value="' + (c.vol != null ? c.vol : 80) + '" data-vol> <span data-volv>' + (c.vol != null ? c.vol : 80) + "%</span></label>" : "") + "</div></div>";
+      }).join("");
+      box.innerHTML = "<h2>🎵 Songs for this menu</h2><p class='muted'>Choose a song for each item, or press <b>+ My own song</b> to upload one of your own (MP3, M4A, OGG or WAV, up to 20 MB). Uploaded songs are kept in your song library (menu “Sounds &amp; songs”) and can be reused anywhere. Visitors can also pick their own song with the 🎵 button on the website.</p>" + rows +
+        '<input type="file" class="sb-file" accept="audio/*" hidden><div class="sn-save"><button type="button" class="btn primary" data-save' + (sn.dirty ? "" : " disabled") + ">Save songs</button> <span class='muted'>" + (sn.dirty ? "unsaved changes" : "Songs are saved separately from the text below.") + "</span></div>";
+      var file = $(".sb-file", box), target = null, save = $("[data-save]", box);
+      function dirty() { sn.dirty = true; save.disabled = false; }
+      $$(".sb-row", box).forEach(function (row) {
+        var id = row.dataset.id, sel = $("[data-sel]", row), vl = $("[data-vol]", row);
+        sel.onchange = function () {
+          var sg = sn.lib.filter(function (x) { return x.id === sel.value; })[0];
+          if (!sg) delete sn.map[id]; else sn.map[id] = { url: sg.url, name: sg.name, vol: sn.map[id] && sn.map[id].vol != null ? sn.map[id].vol : 80 };
+          dirty(); draw();
+        };
+        $("[data-up]", row).onclick = function () { target = id; file.click(); };
+        if (vl) vl.oninput = function () { sn.map[id].vol = +vl.value; dirty(); $("[data-volv]", row).textContent = vl.value + "%"; };
+      });
+      file.onchange = async function () {
+        var f = this.files && this.files[0]; this.value = ""; if (!f || !target) return; var pick = target; target = null;
+        if (f.type.indexOf("audio/") !== 0 && !/\.(mp3|m4a|ogg|oga|wav|aac|flac|webm)$/i.test(f.name)) return toast(f.name + ": please choose an audio file (MP3, M4A, OGG or WAV).", true);
+        if (f.size > 20 * 1024 * 1024) return toast(f.name + " is larger than 20 MB. Please use a shorter or compressed version.", true);
+        toast("Uploading " + f.name + "…");
+        try {
+          var url = await KK.uploadSound(f), sg = { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), url: url, name: f.name.replace(/\.[a-z0-9]+$/i, "") };
+          sn.lib.push(sg); sn.map[pick] = { url: url, name: sg.name, vol: sn.map[pick] && sn.map[pick].vol != null ? sn.map[pick].vol : 80 }; sn.dirty = true; draw(); toast("Uploaded. Press Save songs to publish.");
+        } catch (err) { toast("Upload failed: " + errText(err) + " (the audio storage may not be set up yet: run the latest supabase/setup.sql)", true); }
+      };
+      save.onclick = async function () {
+        this.disabled = true;
+        var w = await sb.from("site_content").upsert([{ key: "sounds", value: sn.map, updated_at: new Date().toISOString() }, { key: "sound_library", value: { songs: sn.lib }, updated_at: new Date().toISOString() }]);
+        if (w.error) { toast("Could not save: " + errText(w.error), true); this.disabled = false; } else { sn.dirty = false; toast("Songs saved. The website now plays them."); draw(); }
+      };
+    }
+    draw();
+  }
+
   async function openContent(t) {
     panel.innerHTML = "<p>Loading…</p>";
     var r = await sb.from("site_content").select("value").eq("key", t.key).maybeSingle();
@@ -1428,7 +1495,8 @@ window.KK_DEFAULTS.sounds = {};
     ctx.fields = SCHEMA[t.key];
     panel.innerHTML = "<h1>" + esc(t.label) + '</h1><div class="sticky-save"><button class="btn primary" id="saveBtn">Save changes</button>' +
       (saved ? '<button class="btn" id="resetBtn">Restore the original text</button>' : "") +
-      '<span class="muted">' + (saved ? "Showing your saved version." : "Showing the original text. It becomes yours when you save.") + '</span></div><div id="formBox">' + formHtml(ctx.fields) + "</div>";
+      '<span class="muted">' + (saved ? "Showing your saved version." : "Showing the original text. It becomes yours when you save.") + '</span></div><div id="songHost"></div><div id="formBox">' + formHtml(ctx.fields) + "</div>";
+    songBox(t.key, $("#songHost"));
     $("#saveBtn").onclick = async function () {
       this.disabled = true;
       var w = await sb.from("site_content").upsert({ key: t.key, value: ctx.root, updated_at: new Date().toISOString() });
@@ -1449,8 +1517,9 @@ window.KK_DEFAULTS.sounds = {};
     if (r.error) { panel.innerHTML = '<p class="msg">' + esc(errText(r.error)) + "</p>"; return; }
     var rows = r.data || [];
     panel.innerHTML = "<h1>" + esc(opts.title) + "</h1>" + (opts.note ? '<p class="notice">' + opts.note + "</p>" : "") +
-      '<p><button class="btn primary" id="newRec">+ ' + esc(opts.newLabel) + '</button></p><div class="records">' +
+      '<div id="songHost"></div><p><button class="btn primary" id="newRec">+ ' + esc(opts.newLabel) + '</button></p><div class="records">' +
       (rows.length ? rows.map(function (row) { return '<div class="rec"><div>' + opts.line(row) + '</div><button class="btn small" data-edit="' + esc(row.id) + '">Edit</button></div>'; }).join("") : '<p class="muted">Nothing here yet.</p>') + "</div>";
+    if (opts.songKey) songBox(opts.songKey, $("#songHost"));
     function edit(row) {
       ctx.root = row ? clone(row) : opts.blank(); ctx.fields = opts.fields;
       panel.innerHTML = "<h1>" + esc(row ? "Edit" : opts.newLabel) + '</h1><div class="sticky-save"><button class="btn primary" id="saveRec">Save</button><button class="btn" id="backRec">Back to the list</button>' +
@@ -1479,7 +1548,7 @@ window.KK_DEFAULTS.sounds = {};
   async function openEvents() {
     await loadQris();
     manage({
-      table: "events", order: "starts_on", asc: false, title: "Events", newLabel: "Add an event",
+      table: "events", songKey: "events", order: "starts_on", asc: false, title: "Events", newLabel: "Add an event",
       note: "Events whose date has passed move to the “Past” tab on the website automatically.",
       line: function (e) { return "<b>" + esc(T(e.title) || "(no title)") + "</b><small>" + esc(e.starts_on) + (e.published ? "" : ' · <span class="tag wait">hidden</span>') + (+e.price_idr ? " · " + esc(KK.rupiah(e.price_idr)) : " · Free") + "</small>"; },
       fields: EVENT_FIELDS,
