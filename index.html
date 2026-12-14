@@ -593,6 +593,7 @@ body.home3d .nav:not(.solid) { background: linear-gradient(rgba(8, 6, 22, .72), 
 @media (prefers-reduced-motion: reduce) { #load3d i { animation-duration: 3s; } }
 #kkGfx { gap: 6px; } #kkGfx button { padding: 7px 12px; line-height: 1.25; } #kkGfx small { opacity: .85; font-size: .78rem; } #kkGfx span { font-size: 1.1rem; }
 .kk-spd{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.kk-spd button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px!important;line-height:1.15}.kk-spd span{font-size:1.15rem}.kk-spd small{font-size:.68rem}
+.kk-wel{max-height:48vh;overflow:auto}.kk-wel p{margin:.5em 0;line-height:1.45}.kk-dots{display:flex;gap:6px;justify-content:center;margin:10px 0 2px}.kk-dots i{width:8px;height:8px;border-radius:50%;background:rgba(240,200,120,.3)}.kk-dots i.on{background:#ffd070}.kk-wel-skip{justify-content:center;margin-top:6px}.kk-wel-skip button{font-size:.82rem;opacity:.85}
 
 </style>
 </head>
@@ -3549,13 +3550,14 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         var d = W.rainGoal - W.rainK; if (Math.abs(d) > 0.0005) { W.rainK += Math.sign(d) * Math.min(Math.abs(d), dt * 0.15); }
         if (Math.abs(W.rainK - lastK) > 0.004) { lastK = W.rainK; W.rainDirty = true; }
         var k = W.rainK; rainTex.offset.y += dt * (0.5 + k * 0.5); rainTex.offset.x = Math.sin(t * 0.4) * 0.02;
-        var show = k > 0.02 && W.cur === 0; rainL.visible = show; if (!show) return;
+        var open5 = W.cur === 5, show = k > 0.02 && (W.cur === 0 || open5); rainL.visible = show; if (!show) return;   // rain falls on the forecourt and on the open-air front of the 5th floor
+        var yB = W.cur === 0 ? 0 : W.HY;
         var cp = c.camera.position, cx = cp.x, cz = cp.z; rmat.opacity = 0.18 + 0.3 * k;
         var cnt = Math.max(60, Math.floor(N * k)); geo.setDrawRange(0, cnt * 2);
         for (i = 0; i < cnt; i++) {
           var y = rp[i * 3 + 1] - dt * 16; if (y < 0) { y += 15; rp[i * 3] = Math.random() * 46; rp[i * 3 + 2] = Math.random() * 46; } rp[i * 3 + 1] = y;
           var x = ((rp[i * 3] - cx) % 46 + 69) % 46 - 23 + cx, z = ((rp[i * 3 + 2] - cz) % 46 + 69) % 46 - 23 + cz, o = i * 6;
-          pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; pos[o + 3] = x + 0.07; pos[o + 4] = y + 0.75; pos[o + 5] = z;
+          pos[o] = x; pos[o + 1] = yB + y; pos[o + 2] = z; if (open5 && z < -TZ && x > -(IX + 0.8) && x < IX + 0.8) { pos[o + 3] = x; pos[o + 4] = yB + y; pos[o + 5] = z; } else { pos[o + 3] = x + 0.07; pos[o + 4] = yB + y + 0.75; pos[o + 5] = z; }   // nothing falls under the roof at the back
         }
         geo.attributes.position.needsUpdate = true;
       });
@@ -4138,10 +4140,56 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (!force && myName) return; closePanel();
       var wrap = document.createElement("div"); wrap.className = "kk-panel kk-name"; wrap.innerHTML = '<form class="kk-card"><h3>' + t("Welcome to ERDI Karma Kagyu Center", "Selamat datang di ERDI Karma Kagyu Center") + '</h3><p>' + t("What is your name? It will float above your character's head.", "Siapa nama Anda? Nama ini akan tampil di atas kepala karakter Anda.") + '</p><input type="text" maxlength="18" autocomplete="nickname" placeholder="' + t("Your name", "Nama Anda") + '" value="' + esc(myName) + '" aria-label="' + t("Your name", "Nama Anda") + '"><div class="kk-btns"><button type="submit" class="kk-go">' + t("Start", "Mulai") + '</button>' + (force ? '<button type="button" class="kk-x">' + t("Cancel", "Batal") + "</button>" : '<button type="button" class="kk-x">' + t("Skip", "Lewati") + "</button>") + "</div></form>";
       layer.appendChild(wrap); panelKeep = true; panel = { el: wrap, close: function () { wrap.remove(); panel = null; } }; var inp = wrap.querySelector("input"); setTimeout(function () { inp.focus(); inp.select(); }, 60);
-      wrap.querySelector("form").addEventListener("submit", function (ev) { ev.preventDefault(); var v = inp.value.replace(/\s+/g, " ").trim().slice(0, 18); if (v) { myName = v; sset("kk_name", v); } else if (!myName) { myName = t("Guest", "Tamu"); } setNameSprite(); renderTop(); closePanel(); toast(t("Welcome, ", "Selamat datang, ") + myName + "!"); sfx.bell(); });
-      wrap.querySelector(".kk-x").addEventListener("click", function () { if (!myName) { myName = t("Guest", "Tamu"); setNameSprite(); renderTop(); } closePanel(); });
+      wrap.querySelector("form").addEventListener("submit", function (ev) { ev.preventDefault(); var v = inp.value.replace(/\s+/g, " ").trim().slice(0, 18); if (v) { myName = v; sset("kk_name", v); } else if (!myName) { myName = t("Guest", "Tamu"); } setNameSprite(); renderTop(); closePanel(); toast(t("Welcome, ", "Selamat datang, ") + myName + "!"); sfx.bell(); if (!force) setTimeout(function () { if (!panel) showWelcome(false); }, 900); });
+      wrap.querySelector(".kk-x").addEventListener("click", function () { if (!myName) { myName = t("Guest", "Tamu"); setNameSprite(); renderTop(); } closePanel(); if (!force) setTimeout(function () { if (!panel) showWelcome(false); }, 500); });
     }
-    E.onMode = function (m) { if (m === "temple") { if (!myName) askName(false); } else closePanel(); };
+    /* ---------- welcome introduction (first visit; can be skipped for next time) ---------- */
+    var WEL = [
+      ["🏛️", ["Welcome to the Center", "Selamat datang di Center"], [
+        ["ERDI Karma Kagyu Center in Jakarta is a Karma Kagyu Tibetan Buddhist centre of Yayasan Karmapa Indonesia. This is a walkable 3D model of it.", "ERDI Karma Kagyu Center di Jakarta adalah pusat Buddhis Tibet Karma Kagyu dari Yayasan Karmapa Indonesia. Ini adalah model 3D yang bisa Anda jelajahi."],
+        ["You start on the forecourt. Walk in, ride the lift to the floors above, visit the shrine rooms, meet the sangha and practise as if you were there.", "Anda mulai di halaman depan. Masuklah, naik lift ke lantai atas, kunjungi ruang altar, temui sangha dan berlatih seolah Anda ada di sana."],
+        ["It is a gentle way to learn and practise. It does not replace visiting in person or a qualified teacher.", "Ini cara yang lembut untuk belajar dan berlatih. Ini tidak menggantikan kunjungan langsung atau guru yang berkualifikasi."]]],
+      ["🚶", ["Moving around", "Bergerak"], [
+        ["Move: use the on-screen joystick, or the arrow keys / WASD. Hold Shift to run.", "Bergerak: pakai joystick di layar, atau tombol panah / WASD. Tahan Shift untuk berlari."],
+        ["Tap or click a spot on the ground and your character walks there.", "Ketuk atau klik tempat di lantai dan karakter Anda berjalan ke sana."],
+        ["Drag to turn the view. Pinch or scroll to zoom.", "Geser untuk memutar pandangan. Cubit atau scroll untuk zoom."],
+        ["🛗 Lift: go to other floors. “Today's path” on the left lists a suggested route. Tap a step and your character walks there.", "🛗 Lift: pindah lantai. “Jalan hari ini” di kiri berisi rute yang disarankan. Ketuk satu langkah dan karakter Anda berjalan ke sana."]]],
+      ["🙏", ["What you can do", "Yang bisa Anda lakukan"], [
+        ["The buttons at the bottom: 🙏 Pray, 🙇 Bow, 🧎 Namaskara (prostration, only at sacred places), 🧘 Meditate (1, 3 or 5 minutes), 🎵 Mantra and 📜 Prayers.", "Tombol di bawah: 🙏 Berdoa, 🙇 Sujud, 🧎 Namaskara (sujud penuh, hanya di tempat suci), 🧘 Meditasi (1, 3 atau 5 menit), 🎵 Mantra dan 📜 Doa."],
+        ["When you stand near something, a button appears for it: sit down, start a puja, sur-chod at the bonfire, light a candle with your aspiration, make offerings and more.", "Saat Anda berdiri dekat sesuatu, muncul tombol untuk itu: duduk, mulai puja, sur-chod di api unggun, menyalakan lilin dengan aspirasi, persembahan dan lainnya."],
+        ["Each practice has a short explanation first. You can skip it any time.", "Setiap latihan punya penjelasan singkat dulu. Anda bisa melewatinya kapan saja."]]],
+      ["💬", ["Meet others", "Bertemu yang lain"], [
+        ["Stand near a sangha member and tap 💬 Talk. Their teaching appears in a speech bubble above their head. Tap the bubble to read it all.", "Berdirilah dekat anggota sangha dan ketuk 💬 Bicara. Ajarannya muncul di gelembung ucapan di atas kepalanya. Ketuk gelembung untuk membaca semuanya."],
+        ["💬 Chat talks with other visitors. 📱 Phone lets you scroll, message or take a selfie. ✎ and 🧍 change your name and appearance.", "💬 Chat untuk berbincang dengan pengunjung lain. 📱 Ponsel untuk menggulir, berkirim pesan atau berswafoto. ✎ dan 🧍 mengubah nama dan tampilan Anda."]]],
+      ["🪷", ["Merit and settings", "Pahala dan pengaturan"], [
+        ["Your Merit counter grows as you practise, pray and meditate. It is just a gentle reminder to keep going.", "Hitungan Pahala bertambah saat Anda berlatih, berdoa dan bermeditasi. Ini hanya pengingat lembut untuk terus berlatih."],
+        ["Top right: 🔊 sound, ☀️ day or night, 🌦️ weather and ⚙️ settings, where you choose graphics quality and walking speed, and can open this introduction again.", "Kanan atas: 🔊 suara, ☀️ siang atau malam, 🌦️ cuaca dan ⚙️ pengaturan, tempat Anda memilih kualitas grafis dan kecepatan jalan, serta membuka pengantar ini lagi."],
+        ["Please be respectful in sacred places. Vehicles stay outside the gate. May your visit bring peace. 🙏", "Mohon bersikap hormat di tempat suci. Kendaraan tetap di luar gerbang. Semoga kunjungan Anda membawa kedamaian. 🙏"]]]
+    ];
+    function welcomeOff() { return sget("kk_welcome_off", "") === "1"; }
+    function showWelcome(manual) {
+      if (!manual && (welcomeOff() || window.KK_MODE === "tergar")) return;
+      var i = 0, w = null;
+      function draw() {
+        var pg = WEL[i], last = i === WEL.length - 1;
+        var body = pg[2].map(function (x) { return "<p>" + esc(t(x[0], x[1])) + "</p>"; }).join("");
+        var dots = WEL.map(function (_, k) { return '<i class="' + (k === i ? "on" : "") + '"></i>'; }).join("");
+        var html = "<h3>" + pg[0] + " " + esc(LL(pg[1])) + '</h3><div class="kk-lines kk-wel">' + body + '</div><div class="kk-dots">' + dots + '</div><div class="kk-btns">' + (i > 0 ? '<button type="button" data-w="back">◀ ' + t("Back", "Kembali") + "</button>" : "") + '<button type="button" class="kk-go" data-w="' + (last ? "done" : "next") + '">' + (last ? "🙏 " + t("Start exploring", "Mulai menjelajah") : t("Next", "Lanjut") + " ▶") + "</button></div>" +
+          '<div class="kk-btns kk-wel-skip"><button type="button" data-w="off">' + (manual ? t("Don't show it when I enter", "Jangan tampilkan saat masuk") : t("Skip and don't show again", "Lewati dan jangan tampilkan lagi")) + '</button></div><button type="button" class="kk-x" aria-label="Close">×</button>';
+        if (!w) w = openCard(html, "kk-keep"); else w.querySelector(".kk-card").innerHTML = html;
+        w.querySelector(".kk-lines").scrollTop = 0;
+        w.querySelectorAll("[data-w]").forEach(function (b) { b.addEventListener("click", function () {
+          var a = b.getAttribute("data-w");
+          if (a === "next") { i++; draw(); } else if (a === "back") { i--; draw(); }
+          else if (a === "done") { closePanel(); }
+          else if (a === "off") { sset("kk_welcome_off", "1"); closePanel(); toast(t("Okay. The introduction won't show again. You can open it from ⚙️ Settings.", "Baik. Pengantar tidak akan muncul lagi. Anda bisa membukanya dari ⚙️ Pengaturan."), 4200); }
+        }); });
+        w.querySelector(".kk-x").addEventListener("click", closePanel);
+      }
+      draw();
+    }
+    E.welcome = showWelcome;
+    E.onMode = function (m) { if (m === "temple") { if (!myName) askName(false); else setTimeout(function () { if (!panel) showWelcome(false); }, 700); } else closePanel(); };
 
     /* ---------- panels ---------- */
     var panel = null;
@@ -4197,7 +4245,11 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var cur = c.getGfx ? c.getGfx() : "auto", curS = c.getSpd ? c.getSpd() : 1;
       var w = openCard('<h3>⚙️ ' + t("Settings", "Pengaturan") + '</h3><h4>🖼️ ' + t("Graphics quality", "Kualitas grafis") + '</h4><p class="kk-mean">' + esc(t("Pick what looks good and runs smoothly on your device.", "Pilih yang tampil bagus dan lancar di perangkat Anda.")) + '</p><div class="kk-offs" id="kkGfx">' +
         GFXL.map(function (g) { return '<button type="button" data-g="' + g[0] + '"' + (g[0] === cur ? ' class="kk-sel"' : "") + "><span>" + g[1] + "</span><b>" + esc(t(g[2], g[3])) + "</b><br><small>" + esc(t(g[4], g[5])) + "</small></button>"; }).join("") + '</div><p class="kk-mean" id="kkGfxInfo"></p><h4>🚶 ' + t("Walking speed", "Kecepatan jalan") + '</h4><p class="kk-mean">' + esc(t("How fast your character walks, runs and rides.", "Seberapa cepat karakter Anda berjalan, berlari dan berkendara.")) + '</p><div class="kk-spd" id="kkSpd">' +
-        SPDL.map(function (g) { return '<button type="button" data-s="' + g[0] + '"' + (Math.abs(g[0] - curS) < 0.01 ? ' class="kk-sel"' : "") + "><span>" + g[1] + "</span><small>" + esc(t(g[2], g[3])) + "</small></button>"; }).join("") + '</div><div class="kk-btns"><button type="button" data-no="1">' + t("Close", "Tutup") + '</button></div><button type="button" class="kk-x" aria-label="Close">×</button>', "kk-keep");
+        SPDL.map(function (g) { return '<button type="button" data-s="' + g[0] + '"' + (Math.abs(g[0] - curS) < 0.01 ? ' class="kk-sel"' : "") + "><span>" + g[1] + "</span><small>" + esc(t(g[2], g[3])) + "</small></button>"; }).join("") + '</div><h4>📖 ' + t("Introduction", "Pengantar") + '</h4><div class="kk-btns"><button type="button" data-intro="show">' + t("Show the introduction", "Tampilkan pengantar") + '</button><button type="button" data-intro="tog"></button></div><div class="kk-btns"><button type="button" data-no="1">' + t("Close", "Tutup") + '</button></div><button type="button" class="kk-x" aria-label="Close">×</button>', "kk-keep");
+      function togLabel() { w.querySelector('[data-intro="tog"]').textContent = (welcomeOff() ? "☐ " : "☑ ") + t("Show it when I enter", "Tampilkan saat masuk"); }
+      togLabel();
+      w.querySelector('[data-intro="show"]').addEventListener("click", function () { closePanel(); showWelcome(true); });
+      w.querySelector('[data-intro="tog"]').addEventListener("click", function () { sset("kk_welcome_off", welcomeOff() ? "0" : "1"); togLabel(); });
       function info() { var i = c.gfxInfo ? c.gfxInfo() : null; var el = w.querySelector("#kkGfxInfo"); if (el && i) el.textContent = t("Now drawing ", "Sekarang menggambar ") + i.w + "×" + i.h + " px"; }
       info();
       w.querySelectorAll("[data-g]").forEach(function (b) { b.addEventListener("click", function () { var v = b.getAttribute("data-g"); if (c.setGfx) c.setGfx(v); w.querySelectorAll("[data-g]").forEach(function (x) { x.classList.toggle("kk-sel", x === b); }); setTimeout(info, 100); }); });
@@ -4761,7 +4813,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }
     function meritWatch() {
       if (state.mode !== "temple" || !me) return; var now = Date.now();
-      sfx.rain((W.rainK || 0) * (W.cur === 0 ? 1 : 0.4)); if (umbCol != null) W.umbSet(player, umbCol, W.rainK > 0.15 && W.cur === 0);
+      var wet = W.cur === 0 || (W.cur === 5 && me.z > -W.TZ); sfx.rain((W.rainK || 0) * (wet ? 1 : W.cur === 5 ? 0.6 : 0.4)); if (umbCol != null) W.umbSet(player, umbCol, W.rainK > 0.15 && wet);
       if (repay && now >= repay.at && !exBusy && !blessBusy) fireRepay();
       if (merit >= 50 || exBusy || blessBusy || me.ride || me.seated || pj.on || panelOpenNow() || now - enterAt < 20000) return;
       if ((scoldForce && now >= scoldForce) || now >= nextScold) { var forced = scoldForce && now >= scoldForce; scoldForce = 0; if (!scoldPlayer()) nextScold = now + 30000; }
@@ -4772,7 +4824,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var umbCol = null;
     ACT.umbtake = ["☂️", function () { return umbCol == null ? t("Take an umbrella", "Ambil payung") : t("Put the umbrella back", "Kembalikan payung"); }, function () {
       var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz); c.setPose(player, "reach", 1.2); sfx.slide();
-      if (umbCol == null) { var u = W.umbTake(); if (!u) { toast(t("No umbrella left in the stand.", "Tidak ada payung tersisa."), 2400); return; } umbCol = u.col; W.umbSet(player, umbCol, W.rainK > 0.15 && W.cur === 0); toast(W.rainK > 0.15 ? t("You open an umbrella ☂️", "Anda membuka payung ☂️") : t("You take an umbrella ☂️", "Anda mengambil payung ☂️"), 2400); }
+      if (umbCol == null) { var u = W.umbTake(); if (!u) { toast(t("No umbrella left in the stand.", "Tidak ada payung tersisa."), 2400); return; } umbCol = u.col; W.umbSet(player, umbCol, W.rainK > 0.15 && (W.cur === 0 || (W.cur === 5 && me.z > -W.TZ))); toast(W.rainK > 0.15 ? t("You open an umbrella ☂️", "Anda membuka payung ☂️") : t("You take an umbrella ☂️", "Anda mengambil payung ☂️"), 2400); }
       else { W.umbBack(umbCol); W.umbSet(player, null, false); umbCol = null; toast(t("The umbrella is back in the stand.", "Payung dikembalikan ke tempatnya."), 2200); }
       pjRefresh();
     }];
