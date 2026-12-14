@@ -1753,7 +1753,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var flames = [], fMat = [new THREE.MeshBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.9 }), new THREE.MeshBasicMaterial({ color: 0xffb02e, transparent: true, opacity: 0.9 }), new THREE.MeshBasicMaterial({ color: 0xfff0a0, transparent: true, opacity: 0.95 })];
     for (var fi = 0; fi < 9; fi++) { var fa = fi / 9 * Math.PI * 2, fr = fi === 0 ? 0 : 0.35, big = fi === 0 ? 1.0 : 0.6 + (fi % 3) * 0.12; var fc = new THREE.Mesh(new THREE.ConeGeometry(0.34 * big, 1.5 * big, 8), fMat[fi % 3]); fc.position.set(Math.cos(fa) * fr, 0.8 * big, Math.sin(fa) * fr); fire.add(fc); flames.push({ m: fc, s: big, p: fi * 1.3 }); }
     var fireGlow = glow(fire, 7, 0, 1.2, 0, 0.8), fireLight = new THREE.PointLight(0xff8a3a, 30, 22, 1.5); fireLight.position.set(0, 1.4, 0); fire.add(fireLight);
-    W.fire = { x: FX, z: FZ, level: 0.7, goal: 0.7, g: fire, flames: flames, glow: fireGlow, light: fireLight };
+    W.fire = { x: FX, z: FZ, level: 0, goal: 0, g: fire, flames: flames, glow: fireGlow, light: fireLight };
     rc(0, FX - 1.2, FX + 1.2, FZ - 1.2, FZ + 1.2);
     // seats around the fire: the puja leader's chair, the Sangha (inner arc) and the congregation (outer arc)
     (function () {
@@ -1869,15 +1869,16 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var rw = M(0x7a4a2a, { r: 0.8 }), rwL = M(0x9a6a3c, { r: 0.8 }), shCols = [0x3a2018, 0x1f3a6a, 0xb02a36, 0xe8e0d0, 0x2f6a3a, 0x6a5a8a, 0xd9a441];
       function shoe(p, col) { var g = new THREE.Group(), m = M(col, { r: 0.7 }); [-0.09, 0.09].forEach(function (x) { bx(g, 0.13, 0.09, 0.3, x, 0.05, 0, m); bx(g, 0.11, 0.06, 0.1, x, 0.1, -0.08, mBlack); }); p.add(g); return g; }
       function rack(x, z, rot, mine) {
+        var NC = 6, WD = 3.0, SH = [0.15, 0.55, 0.95, 1.35], TOP = 1.67;   // one big rack: 4 shelves x 6 pairs
         var g = new THREE.Group(), r = { i: W.racks.length, slots: [], x: x, z: z, rot: rot }; g.position.set(x, 0, z); g.rotation.y = rot; OUT.add(g);
-        [-1, 1].forEach(function (s) { bx(g, 0.06, 1.25, 0.5, s * 0.95, 0.62, 0, rw); }); bx(g, 2.0, 0.06, 0.52, 0, 1.27, 0, rwL);
-        [0.15, 0.55, 0.95].forEach(function (y, ti) { bx(g, 1.9, 0.04, 0.46, 0, y, 0, rwL); [0, 1, 2, 3].forEach(function (sx) { var sl = { g: shoe(g, shCols[(ti * 4 + sx + r.i * 2) % shCols.length]), taken: false, npc: false }; sl.g.position.set(-0.72 + sx * 0.48, y + 0.02, 0); sl.g.rotation.y = (sx % 2 ? 0.08 : -0.08); sl.g.visible = ((ti * 4 + sx + r.i) % 3 === 0); sl.taken = sl.npc = sl.g.visible; r.slots.push(sl); }); });
+        [-1, 0, 1].forEach(function (s) { bx(g, 0.06, TOP - 0.02, 0.5, s * (WD / 2 - 0.05), TOP / 2 - 0.01, 0, rw); }); bx(g, WD + 0.1, 0.06, 0.52, 0, TOP, 0, rwL);
+        SH.forEach(function (y, ti) { bx(g, WD - 0.1, 0.04, 0.46, 0, y, 0, rwL); for (var sx = 0; sx < NC; sx++) { (function (sx) { var sl = { g: shoe(g, shCols[(ti * NC + sx + r.i * 2) % shCols.length]), taken: false, npc: false }; sl.g.position.set(-(WD / 2 - 0.4) + sx * ((WD - 0.8) / (NC - 1)), y + 0.02, 0); sl.g.rotation.y = (sx % 2 ? 0.08 : -0.08); sl.g.visible = ((ti * NC + sx + r.i) % 3 === 0); sl.taken = sl.npc = sl.g.visible; r.slots.push(sl); })(sx); } });
         var f = [Math.sin(rot), Math.cos(rot)]; r.ax = x + f[0] * 1.0; r.az = z + f[1] * 1.0;
-        var hx = Math.abs(Math.cos(rot)) > 0.5 ? 2.0 : 0.5, hz = Math.abs(Math.cos(rot)) > 0.5 ? 0.5 : 2.0; W.cols[0].push({ t: "r", x0: x - hx / 2, x1: x + hx / 2, z0: z - hz / 2, z1: z + hz / 2 });
-        var ht = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.4, 0.7), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, visible: false })); ht.position.set(0, 0.7, 0.1); ht.userData = { rack: r.i, floor: 0 }; g.add(ht); c.hitTargets.push(ht);
+        var hx = WD, hz = 0.5; W.cols[0].push({ t: "r", x0: x - hx / 2, x1: x + hx / 2, z0: z - hz / 2, z1: z + hz / 2 });
+        var ht = new THREE.Mesh(new THREE.BoxGeometry(WD + 0.2, TOP + 0.1, 0.7), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, visible: false })); ht.position.set(0, TOP / 2, 0.1); ht.userData = { rack: r.i, floor: 0 }; g.add(ht); c.hitTargets.push(ht);
         W.racks.push(r); return r;
       }
-      rack(-4.6, 2.0, 0); rack(4.6, 2.0, 0); rack(-7.05, 9.5, RC); rack(7.05, 9.5, -RC);
+      rack(-4.9, 2.0, 0); rack(4.9, 2.0, 0);
     })();
     OUT.updateMatrixWorld(true);
 
@@ -3310,14 +3311,6 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     (function () {
       
       [[0, 0], [-7.4, -16.9], [0, 0], [0, 0], [7.4, -17.8], [7.4, -16.0], [0, 0], [7.4, -16.9]].forEach(function (q, i) { if (i === 0 || i === 2 || i === 3 || i === 6) return; var p = npc(2, q[0], q[1], { robe: RED[i % 4], sash: SASH[i % 3], sit: true, rot: q[0] < 0 ? Math.PI / 2 : -Math.PI / 2, hair: "bald", skin: i % 4 }); p.pr = "sit"; if (q[0] > 0 && (q[1] === -16.9 || q[1] === -17.8) && W.attachHorn) W.attachHorn(p, q[1] === -16.9); });
-      // forecourt: leader, Sangha and congregation sit around the fire
-      var ki = { sangha: 0, devotee: 0 };
-      W.fireSeats.forEach(function (q) {
-        if (q.kind === "leader") return;
-        var k = ki[q.kind]++; if (q.kind === "sangha" ? [0, 5].indexOf(k) < 0 : [1, 2, 5, 6, 9, 10, 13, 14].indexOf(k) < 0) return;
-        var p2 = q.kind === "sangha" ? npc(0, q.x, q.z, { robe: RED[k % 4], sash: SASH[k % 3], sit: true, rot: q.rot, hair: "bald", skin: k % 4 }) : lay(0, q.x, q.z, { sit: true, rot: q.rot }, 300 + k);
-        p2.pr = "sit";
-      });
       var rn = lay(5, W.gymRunner.x, W.gymRunner.z, { rot: Math.PI }, 207, "m", { hair: "short", top: 0x2a8a8a, bottom: 0x1a1a1e, acc: { headband: true } }); rn.force = 3.2; rn.g.position.y = 0.29;
     })();
     // floor 1: servers and visitors
@@ -3414,6 +3407,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       [-1, 1].forEach(function (sd) { var sh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), my); sh.position.set(sd * 0.3, 0.72, 0.02); sh.scale.set(1, 0.7, 1); p.upper.add(sh); });
     }
     function crew(name, kind, f, o, en, idn, stops) {
+      stops = stops.filter(function (q) { return !q.fs; });   // nobody sits at the bonfire on a normal day: the crew only gather there when a sur-chod puja is started from the 2nd floor
       // helpers never stand at the altar or the throne of the puja hall: only the Sangha lead or sit there
       if (kind !== "sangha") stops.forEach(function (q) { if (q.f === 2 && q.z != null && q.z < -15 && !q.keep) q.z = -14.0; });
       var blue = 0x2a5aa8, first = resolve(stops[0]), sangha = kind === "sangha";
@@ -4617,9 +4611,9 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     })();
 
     W.update = function (dt, t) {
-      var f = W.fire, k = 1 - Math.exp(-dt * 2.5); f.level += (f.goal - f.level) * k; f.goal += (0.7 - f.goal) * (1 - Math.exp(-dt * 0.25));
+      var f = W.fire, k = 1 - Math.exp(-dt * 2.5); var lit0 = !!(W.pj && W.pj.on && W.pj.venue === 0), base = lit0 ? 0.7 : 0; f.level += (f.goal - f.level) * k; f.goal += (base - f.goal) * (1 - Math.exp(-dt * (lit0 ? 0.6 : 0.9))); if (lit0 && f.goal < 0.7 && !f.wasLit) f.goal = 1.2; f.wasLit = lit0;   /* the bonfire is only lit while a sur-chod puja started from the 2nd floor is running */
       f.flames.forEach(function (q) { var fl = 1 + Math.sin(t * 9 + q.p) * 0.14 + Math.sin(t * 15 + q.p * 2) * 0.08; q.m.scale.set(f.level * 0.9 + 0.1, f.level * fl, f.level * 0.9 + 0.1); q.m.position.y = 0.8 * q.s * f.level; q.m.rotation.z = Math.sin(t * 3 + q.p) * 0.08; });
-      f.light.intensity = (14 + 22 * f.level) * (0.9 + Math.sin(t * 11) * 0.06 + Math.sin(t * 17.3) * 0.04); f.glow.scale.set(4 + f.level * 5, 4 + f.level * 5, 1);
+      var lit = f.level > 0.04; f.flames.forEach(function (q) { q.m.visible = lit; }); f.glow.visible = lit; f.light.intensity = (14 + 22 * f.level) * Math.min(1, f.level / 0.2) * (0.9 + Math.sin(t * 11) * 0.06 + Math.sin(t * 17.3) * 0.04); f.glow.scale.set(4 + f.level * 5, 4 + f.level * 5, 1);
       W.flags.forEach(function (q) { var w = Math.sin(t * 2.4 + q.i * 0.7); q.m.rotation.y = q.yaw + w * 0.35; q.m.rotation.x = Math.sin(t * 1.7 + q.i) * 0.14; });
       var cur = W.cur;
       if (cur) { W.lamps.forEach(function (lp) { var tg = lp.lit ? 1 : 0.5, s = lp.flame.scale.x; s += (tg - s) * (1 - Math.exp(-dt * 4)); var fl = 1 + Math.sin(t * 9 + lp.seed) * 0.07 + Math.sin(t * 15 + lp.seed * 2) * 0.05; lp.flame.scale.set(s, s * fl, s); if (lp.flash) lp.flash = Math.max(0, lp.flash - dt * 0.8); lp.glow.material.opacity = (0.55 + lp.flash * 0.8) * (lp.lit ? 1 : 0.7); }); candlesDecor.forEach(function (cd) { var fl = 0.9 + Math.sin(t * 9 + cd.seed) * 0.08; cd.flame.scale.set(0.9, fl, 0.9); }); }
@@ -4717,7 +4711,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }
 
     /* ---------- progress ---------- */
-    var STEPS = [["surchod", "Make a sur-chod offering at the bonfire", "Persembahan sur-chod di api unggun"], ["enter", "Enter the Center", "Masuki gedung"], ["zhambala", "Chant the Zhambala mantra", "Lantunkan mantra Zhambala"], ["book", "Visit the Dharma bookshop", "Kunjungi toko buku Dharma"], ["refuge", "Recite the Refuge Prayer (floor 2)", "Doa Perlindungan (lantai 2)"], ["four", "Recite the 4 Immeasurables", "Doa 4 Tak Terukur"], ["ngondro", "Visit all 4 Ngondro stations (floor 4)", "Kunjungi 4 stasiun Ngondro (lantai 4)"], ["roof", "Reach the Sakyamuni altar (floor 5)", "Capai altar Sakyamuni (lantai 5)"], ["nama", "Do Namaskara (full prostration)", "Lakukan Namaskara (sujud penuh)"], ["dedication", "Recite the Aspiration & Dedication", "Doa Aspirasi & Dedikasi"]];
+    var STEPS = [["surchod", "Start the sur-chod puja (floor 2) and make an offering at the bonfire", "Mulai puja sur-chod (lantai 2) dan persembahan di api unggun"], ["enter", "Enter the Center", "Masuki gedung"], ["zhambala", "Chant the Zhambala mantra", "Lantunkan mantra Zhambala"], ["book", "Visit the Dharma bookshop", "Kunjungi toko buku Dharma"], ["refuge", "Recite the Refuge Prayer (floor 2)", "Doa Perlindungan (lantai 2)"], ["four", "Recite the 4 Immeasurables", "Doa 4 Tak Terukur"], ["ngondro", "Visit all 4 Ngondro stations (floor 4)", "Kunjungi 4 stasiun Ngondro (lantai 4)"], ["roof", "Reach the Sakyamuni altar (floor 5)", "Capai altar Sakyamuni (lantai 5)"], ["nama", "Do Namaskara (full prostration)", "Lakukan Namaskara (sujud penuh)"], ["dedication", "Recite the Aspiration & Dedication", "Doa Aspirasi & Dedikasi"]];
     var merit = parseInt(sget("kk_merit", "0"), 10) || 0, done = {}; try { done = JSON.parse(sget("kk_path2", "{}")) || {}; } catch (e) { done = {}; }
     function addMerit(n) { merit += n; sset("kk_merit", String(merit)); renderMerit(); }
     function step(id) { if (done[id]) return; done[id] = 1; sset("kk_path2", JSON.stringify(done)); addMerit(3); var s = STEPS.filter(function (x) { return x[0] === id; })[0]; toast("✓ " + t(s[1], s[2])); renderPath(); }
@@ -4760,7 +4754,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }
     function pathTarget() {
       var nx = null; STEPS.forEach(function (q) { if (!nx && !done[q[0]]) nx = q[0]; }); if (!nx) return null;
-      if (nx === "surchod") return { f: 0, id: "bonfire", k: nx, hint: ["Tap the bonfire and choose the sur-chod offering.", "Ketuk api unggun dan pilih persembahan sur-chod."] };
+      if (nx === "surchod") return pj.on && pj.venue === 0 ? { f: 0, id: "bonfire", k: nx, hint: ["The sur-chod puja is on. Tap the bonfire and choose the sur-chod offering.", "Puja sur-chod sedang berlangsung. Ketuk api unggun dan pilih persembahan sur-chod."] } : { f: 2, id: "altar2", k: nx, hint: ["The bonfire is lit only during a sur-chod puja: start it from the altar on floor 2, then make your offering at the bonfire.", "Api unggun hanya menyala saat puja sur-chod: mulai dari altar di lantai 2, lalu persembahkan di api unggun."] };
       if (nx === "enter") return { f: 1, id: "door_in", k: nx, enter: true };
       if (nx === "zhambala") return { f: 1, id: "zhambala", k: nx, hint: ["Tap \"Chant\" to chant the Zhambala mantra.", "Ketuk \"Lantunkan\" untuk mantra Zhambala."] };
       if (nx === "book") return { f: 1, id: "book", k: nx, hint: ["Look at the books on the shelves.", "Lihat buku-buku di rak."] };
@@ -4997,6 +4991,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }
 
     /* ---- sur-chod ---- */
+    function fireLit() { return !!(pj.on && pj.venue === 0); }
     var OFF = [["low", "🍚", "Food & drink for beings of the lower realms", "Makanan & minuman untuk makhluk alam rendah"], ["karma", "🕯", "For beings with karmic bonds and debts to us", "Untuk makhluk yang memiliki ikatan & hutang karma dengan kita"], ["buddha", "🪷", "Offerings to the Buddhas and Bodhisattvas", "Persembahan bagi para Buddha & Bodhisattva"]];
     var offSel = { low: true, karma: true, buddha: true };
     function openSurchod() {
@@ -5200,7 +5195,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       meditate: ["🧘", function () { return t("Meditate", "Meditasi"); }, function () { openMeditate(); }],
       enter: ["🚪", function () { return t("Enter the building", "Masuki gedung"); }, function () { E.enter(); }],
       leave: ["🚪", function () { return t("Leave to the forecourt", "Keluar ke halaman"); }, function () { E.goFloor(0, "out"); }],
-      surchod: ["🔥", function () { return t("Sur-chod puja", "Puja Sur-chod"); }, function () { var s = nearest(); if (!s || s.id !== "bonfire") { goTo(W.stations.filter(function (q) { return q.id === "bonfire"; })[0], openSurchod); } else { faceTo(W.fire.x, W.fire.z); openSurchod(); } }],
+      surchod: ["🔥", function () { return t("Sur-chod puja", "Puja Sur-chod"); }, function () { if (!fireLit()) { toast(t("The bonfire is not lit. A sur-chod puja is started from the altar in the Puja Room on the 2nd floor; then everyone gathers here.", "Api unggun belum menyala. Puja sur-chod dimulai dari altar di Ruang Puja lantai 2; setelah itu semua berkumpul di sini."), 5200); return; } var s = nearest(); if (!s || s.id !== "bonfire") { goTo(W.stations.filter(function (q) { return q.id === "bonfire"; })[0], openSurchod); } else { faceTo(W.fire.x, W.fire.z); openSurchod(); } }],
       aspire: ["🪔", function () { return t("Light a candle with your aspiration", "Nyalakan lilin dengan aspirasi Anda"); }, function () { openAspire(); }],
       zchant: ["🎵", function () { return t("Chant the Zhambala mantra", "Lantunkan mantra Zhambala"); }, function () { zChant(); }],
       zmantra: ["📜", function () { return t("Mantra text", "Teks mantra"); }, function () { openPrayer("zhambala", true); }],
@@ -5704,7 +5699,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     ST.umbrellas = ["umbtake", "info"]; ST.cctv = ["info"];
     INFO.umbrellas = ["Umbrella stand. Take an umbrella when it rains and put it back afterwards.", "Tempat payung. Ambil payung saat hujan dan kembalikan setelah dipakai."];
     INFO.cctv = ["CCTV monitoring wall: live pictures from the cameras on the forecourt and on every floor.", "Dinding pemantau CCTV: gambar langsung dari kamera di halaman depan dan setiap lantai."];
-    ACT.startpuja = ["🪔", function () { return pj.on ? t("End the puja", "Akhiri puja") : t("Start a puja", "Mulai puja"); }, function () { var s = nearest(); E.pujaStart(s && s.id === "bonfire" ? 0 : (W.cur === 0 ? 0 : 2)); }];
+    ACT.startpuja = ["🪔", function () { return pj.on ? t("End the puja", "Akhiri puja") : t("Start a puja", "Mulai puja"); }, function () { E.pujaStart(2); }];
+    ACT.startsurchod = ["🔥", function () { return t("Start the sur-chod puja (bonfire)", "Mulai puja sur-chod (api unggun)"); }, function () { E.pujaStart(0); }];
     ACT.pujachant = ["🎶", function () { return t("Chant with everyone", "Melantun bersama"); }, function () { pj.joined = true; if (!me.seated) c.setPose(player, "chant", 14); else c.setPose(player, "chant", 14); sfx.bowl(196); sparkle(me.x, me.y + 2.2, me.z, 6, 0.4, 0.8); say(player, "Om Mani Padme Hum 🙏", 3000); addMerit(1); }];
     var kalpeRun = false;
     function chantKalpe() {   /* no window: the mantra lines float up out of the player's head while the whole puja recites */
@@ -5722,7 +5718,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (!pj.recited) { toast(t("Recite the Kalpe mantra first 🙏", "Bacakan mantra Kalpe dulu 🙏"), 3000); return; }
       player.eatDur = 13; player.kal.userData.cons = 0; c.setPose(player, "eat", 14); toast(t("You drink and eat the Kalpe 🍵 Sadhu!", "Anda minum dan makan Kalpe 🍵 Sadhu!"), 3600); addMerit(2); setTimeout(function () { if (pj.on || player.kal) say(player, "😋", 2400); }, 9000); setTimeout(function () { W.pjTake(player); c.setPose(player, "idle", 0); pjRefresh(); }, 14500);
     }];
-    ST.altar2.push("startpuja", "kalpetoggle"); ST.bonfire = ["surchod", "startpuja", "kalpetoggle", "info"];
+    ST.altar2.push("startpuja", "startsurchod", "kalpetoggle"); ST.bonfire = ["surchod", "startpuja", "kalpetoggle", "info"];
 
     INFO.leader = ["The throne of the puja leader. Only Rinpoche and Khenpo Norbu lead the pujas here; the Sangha sit on both sides of the aisle, facing each other.", "Singgasana pemimpin puja. Hanya Rinpoche dan Khenpo Norbu yang memimpin puja di sini; Sangha duduk di kedua sisi lorong, saling berhadapan."]; INFO.sanghaseat = ["Seats for the Sangha: monks and nuns sit in two rows facing each other, with the congregation behind them. Tap a cushion to sit.", "Tempat duduk Sangha: para bhikkhu dan bhikkhuni duduk dua baris berhadapan, umat di belakangnya. Ketuk bantal untuk duduk."]; ST.leader = ["khyenno", "info"]; ST.sanghaseat = ["khyenno", "info"]; if (ST.altar2) ST.altar2.unshift("khyenno");
     Object.keys(W.thangkaInfo || {}).forEach(function (k) { INFO["tk_" + k] = W.thangkaInfo[k]; ST["tk_" + k] = ["tkopen", "info", "pray"]; });
@@ -5844,7 +5840,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function actionIds0() {
       if (me.ride) return ["getoff", "honk"];
       var ids = [], s = nearest();
-      function addStation() { if (!s) return; var acts = (ST[s.id] || []).slice(); if (s.id === "stairs") acts = acts.filter(function (a) { return a === "up" ? W.cur < 5 : W.cur > 1; }); if (s.id === "food" && player.trayG) acts = ["plate", "trayput", "menu"]; if (s.id === "wscrape") acts = player.trayG ? ["scrape", "info"] : ["info"]; if (s.id === "wsink") acts = player.trayG ? ["washtray", "info"] : (W.dirtN > 0 ? ["washleft", "info"] : ["info"]); if (s.id === "wrack") acts = player.trayG ? ["storetray", "info"] : ["info"]; acts.forEach(function (a) { if (ids.indexOf(a) < 0) ids.push(a); }); }
+      function addStation() { if (!s) return; var acts = (ST[s.id] || []).slice(); if (s.id === "bonfire" && !pj.on) acts = acts.filter(function (a) { return a !== "startpuja" && a !== "kalpetoggle"; }); if (s.id === "altar2" && pj.on) acts = acts.filter(function (a) { return a !== "startsurchod"; }); if (s.id === "stairs") acts = acts.filter(function (a) { return a === "up" ? W.cur < 5 : W.cur > 1; }); if (s.id === "food" && player.trayG) acts = ["plate", "trayput", "menu"]; if (s.id === "wscrape") acts = player.trayG ? ["scrape", "info"] : ["info"]; if (s.id === "wsink") acts = player.trayG ? ["washtray", "info"] : (W.dirtN > 0 ? ["washleft", "info"] : ["info"]); if (s.id === "wrack") acts = player.trayG ? ["storetray", "info"] : ["info"]; acts.forEach(function (a) { if (ids.indexOf(a) < 0) ids.push(a); }); }
       if (me.seated) { if (me.seated.pc) ids.push("usepc"); ids.push(me.seated.lying ? "getup" : "stand"); if (mealReady()) ids.unshift("kalpemantra", "eatmeal"); else if (player.mealTray && !W.mealOn() && !player.trayG) ids.unshift("traypick"); addStation(); return ids; }
       if (player.mealTray && !player.trayG && trayNear()) ids.push("traypick"); if (player.trayG && !pj.on && ids.indexOf("kalpemantra") < 0) ids.push("kalpemantra"); var objs = [], np = nearNpc(), sq = nearSeat(), sb = nearBed(), sg = nearGear(), nv = nearVeh(), nr = nearRack();
       if (np) objs.push({ d: np.d, a: "talkto" }); if (sq) objs.push({ d: Math.hypot(me.x - sq.x, me.z - sq.z), a: "sit" }); if (sb) objs.push({ d: 0.8, a: "lie" }); if (sg) objs.push({ d: 0.9, a: "gear" }); if (nv) objs.push({ d: 0.9, a: "ride" });
@@ -6338,7 +6334,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (me.seated && me.seated.gear) { gT += dt; var gr2 = me.seated.gear; if (gr2.type === "pull") me.sitY = 0.62 + 0.2 * Math.sin(gT * 2.2); updateBar(); var rep = Math.floor(gT / 2.4); if (gr2.type !== "tread" && gr2.type !== "ell" && rep > gRep) { gRep = rep; toast("💪 " + rep, 900); if (rep % 5 === 0) addMerit(1); } }
       if (me.seated && me.seated.lying && !me.seated.gear) { zT -= dt; if (zT <= 0) { zT = 1.8; floatText("💤 Zzz", me.x + 0.1, me.y + 1.5, me.z - 0.9, "#cfe0ff"); } }
       if (surT > 0) { surT -= dt; if (Math.random() < dt * 14) sparkle(W.fire.x, 1.6, W.fire.z, 1, 0.4, 3.4, Math.random() < 0.5 ? 0xffb060 : 0xffe08a); }
-      if (W.cur === 0) { smokeT -= dt; if (smokeT <= 0) { smokeT = 0.22 / (0.5 + W.fire.level); for (k = 0; k < smoke.length; k++) if (smoke[k].life <= 0) { var sm2 = smoke[k]; sm2.life = 3.6; sm2.s.position.set(W.fire.x + rnd(-0.3, 0.3), 1.8, W.fire.z + rnd(-0.3, 0.3)); sm2.s.scale.set(1, 1, 1); sm2.s.visible = true; break; } } if (Math.random() < dt * 5 * W.fire.level) sparkle(W.fire.x, 1.4, W.fire.z, 1, 0.3, 2.2, 0xffa850); }
+      if (W.cur === 0) { smokeT -= dt; if (smokeT <= 0) { smokeT = 0.22 / (0.5 + W.fire.level); if (W.fire.level > 0.12) for (k = 0; k < smoke.length; k++) if (smoke[k].life <= 0) { var sm2 = smoke[k]; sm2.life = 3.6; sm2.s.position.set(W.fire.x + rnd(-0.3, 0.3), 1.8, W.fire.z + rnd(-0.3, 0.3)); sm2.s.scale.set(1, 1, 1); sm2.s.visible = true; break; } } if (Math.random() < dt * 5 * W.fire.level) sparkle(W.fire.x, 1.4, W.fire.z, 1, 0.3, 2.2, 0xffa850); }
       smoke.forEach(function (q) { if (q.life > 0) { q.life -= dt; q.s.position.y += dt * 1.6; q.s.position.x += dt * 0.35; var sc = 1 + (3.6 - q.life) * 1.1; q.s.scale.set(sc, sc, 1); q.s.material.opacity = Math.max(0, Math.min(0.5, q.life / 3.6)) * 0.8; if (q.life <= 0) q.s.visible = false; } });
       W.update(dt, tt);
       tgPlaceHook(dt); nT -= dt; if (nT <= 0) { nT = 0.12; if (state.mode === "temple") updateNear(); }
