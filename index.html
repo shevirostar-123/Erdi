@@ -1463,14 +1463,37 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     bx(OUT, 40, 9, 8, 0, 4.5, -44, M(0xc2b7a3)); bx(OUT, 20, 14, 18, -28, 7, -36, M(0xb8ad98)); bx(OUT, 30, 12, 12, 38, 6, -42, M(0xbdb29c));
     // bonfire (sur-chod fire) on the forecourt
     var FX = 0, FZ = 18.5, fire = new THREE.Group(); fire.position.set(FX, 0, FZ); OUT.add(fire);
-    for (var rk = 0; rk < 12; rk++) { var ra = rk / 12 * Math.PI * 2; var rock = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 0), M(0x6f6862, { r: 1 })); rock.position.set(Math.cos(ra) * 1.0, 0.18, Math.sin(ra) * 1.0); rock.scale.set(1, 0.7, 1.2); rock.rotation.y = ra; fire.add(rock); }
-    cy(fire, 0.95, 1.05, 0.12, 0, 0.07, 0, M(0x2a2420), 20);
-    for (var lg = 0; lg < 4; lg++) { var log = cy(fire, 0.09, 0.11, 1.5, 0, 0.3, 0, M(0x3e2615, { r: 1 }), 7); log.rotation.z = Math.PI / 2; log.rotation.y = lg * Math.PI / 4; }
+    /* square brick fire pit: four brick courses with offset joints, a flat brick cap, ash bed and stacked logs */
+    (function () {
+      var texBr = cvTex(512, 160, function (q, w, h) {
+        q.fillStyle = "#d9cdb4"; q.fillRect(0, 0, w, h);                                   // mortar
+        var rows = 4, bh = h / rows, bw = w / 8;
+        for (var r = 0; r < rows; r++) for (var k = -1; k < 9; k++) {
+          var x = k * bw + (r % 2 ? bw / 2 : 0), tone = 150 + ((r * 7 + k * 13) % 5) * 9;
+          q.fillStyle = "rgb(" + (tone + 40) + "," + (Math.round(tone * 0.42) + 10) + "," + (Math.round(tone * 0.3) + 8) + ")";
+          q.fillRect(x + 3, r * bh + 3, bw - 6, bh - 6);
+          q.fillStyle = "rgba(0,0,0,.12)"; q.fillRect(x + 3, r * bh + bh - 9, bw - 6, 6);   // shaded lower edge of each brick
+        }
+      });
+      var mBr = new THREE.MeshStandardMaterial({ map: texBr, roughness: 0.95 }), mCap = M(0xa9553a, { r: 0.9 }), mCapJ = M(0xd9cdb4, { r: 1 });
+      var HW = 1.1, TH = 0.3, WH = 0.62;                                                    // outer half width, wall thickness, wall height
+      bx(fire, 2 * HW, WH, TH, 0, WH / 2, -(HW - TH / 2), mBr); bx(fire, 2 * HW, WH, TH, 0, WH / 2, HW - TH / 2, mBr);
+      bx(fire, TH, WH, 2 * HW - 2 * TH, -(HW - TH / 2), WH / 2, 0, mBr); bx(fire, TH, WH, 2 * HW - 2 * TH, HW - TH / 2, WH / 2, 0, mBr);
+      // cap: a flat course of bricks laid along each side (visible joints)
+      for (var sd = 0; sd < 4; sd++) { var hz = sd < 2, sg = sd % 2 ? 1 : -1, n = hz ? 9 : 5, len = hz ? 2 * HW : 2 * HW - 2 * TH, bl = len / n;
+        for (var bk = 0; bk < n; bk++) { var off = -len / 2 + bl * (bk + 0.5), bxm = hz ? bx(fire, bl - 0.03, 0.05, TH + 0.06, off, WH + 0.025, sg * (HW - TH / 2), mCap) : bx(fire, TH + 0.06, 0.05, bl - 0.03, sg * (HW - TH / 2), WH + 0.025, off, mCap); } }
+      bx(fire, 2 * HW - 0.02, 0.02, 2 * HW - 0.02, 0, 0.01, 0, mCapJ);                      // footing
+      bx(fire, 2 * HW - 2 * TH, 0.1, 2 * HW - 2 * TH, 0, 0.07, 0, M(0x2a2420));              // ash bed
+      var mLog = M(0x3e2615, { r: 1 }), mChar = M(0x1a1410, { r: 1 });
+      [-0.38, 0.38].forEach(function (z) { var l = cy(fire, 0.1, 0.12, 1.5, 0, 0.23, z, mLog, 8); l.rotation.z = Math.PI / 2; cy(fire, 0.101, 0.101, 0.3, 0.76, 0.23, z, mChar, 8).rotation.z = Math.PI / 2; });
+      [-0.2, 0.2].forEach(function (x) { var l = cy(fire, 0.1, 0.1, 1.5, x, 0.42, 0, mLog, 8); l.rotation.x = Math.PI / 2; });
+      var l5 = cy(fire, 0.09, 0.09, 1.3, 0, 0.58, 0, mLog, 8); l5.rotation.z = Math.PI / 2; l5.rotation.y = 0.7;
+    })();
     var flames = [], fMat = [new THREE.MeshBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.9 }), new THREE.MeshBasicMaterial({ color: 0xffb02e, transparent: true, opacity: 0.9 }), new THREE.MeshBasicMaterial({ color: 0xfff0a0, transparent: true, opacity: 0.95 })];
     for (var fi = 0; fi < 9; fi++) { var fa = fi / 9 * Math.PI * 2, fr = fi === 0 ? 0 : 0.35, big = fi === 0 ? 1.0 : 0.6 + (fi % 3) * 0.12; var fc = new THREE.Mesh(new THREE.ConeGeometry(0.34 * big, 1.5 * big, 8), fMat[fi % 3]); fc.position.set(Math.cos(fa) * fr, 0.8 * big, Math.sin(fa) * fr); fire.add(fc); flames.push({ m: fc, s: big, p: fi * 1.3 }); }
     var fireGlow = glow(fire, 7, 0, 1.2, 0, 0.8), fireLight = new THREE.PointLight(0xff8a3a, 30, 22, 1.5); fireLight.position.set(0, 1.4, 0); fire.add(fireLight);
     W.fire = { x: FX, z: FZ, level: 0.7, goal: 0.7, g: fire, flames: flames, glow: fireGlow, light: fireLight };
-    cc(0, FX, FZ, 1.3);
+    rc(0, FX - 1.2, FX + 1.2, FZ - 1.2, FZ + 1.2);
     // seats around the fire: the puja leader's chair, the Sangha (inner arc) and the congregation (outer arc)
     (function () {
       function px(R, th) { return FX + R * Math.sin(th * Math.PI / 180); } function pz(R, th) { return FZ - R * Math.cos(th * Math.PI / 180); }
@@ -2708,7 +2731,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       g = sub(3, -1.2, -5);
       // meeting room (centre back) with a long table and chairs, and a board
       bx(g, 2.0, 0.09, 6.0, -0.4, 0.78, -14.8, mWoodL); for (var k = 0; k < 4; k++) { bx(g, 0.08, 0.76, 0.08, -1.3, 0.38, -12.2 - k * 1.7, mWoodD); bx(g, 0.08, 0.76, 0.08, 0.5, 0.38, -12.2 - k * 1.7, mWoodD); }
-      for (k = 0; k < 5; k++) [-1.6, 0.8].forEach(function (x) { bx(g, 0.5, 0.06, 0.5, x, 0.46, -12.6 - k * 1.2, M(0x2a3a4a)); bx(g, 0.5, 0.6, 0.06, x + (x < 0 ? -0.22 : 0.22), 0.75, -12.6 - k * 1.2, M(0x2a3a4a)); });
+      for (k = 0; k < 7; k++) [-1.6, 0.8].forEach(function (x) { bx(g, 0.5, 0.06, 0.5, x, 0.46, -12.6 - k * 0.78, M(0x2a3a4a)); bx(g, 0.5, 0.6, 0.06, x + (x < 0 ? -0.22 : 0.22), 0.75, -12.6 - k * 0.78, M(0x2a3a4a)); });
       bx(g, 3.4, 1.6, 0.08, 0.0, 2.2, -19.9, mWoodD); pl(g, 3.2, 1.4, 0.0, 2.2, -19.84, new THREE.MeshBasicMaterial({ color: 0xf4f6f0 })); var tx = cvTex(256, 64, function (q, w, h) { q.fillStyle = "#2a3a2e"; q.fillRect(0, 0, w, h); q.fillStyle = "#f4e6c0"; q.font = "bold 36px Georgia"; q.textAlign = "center"; q.fillText("Ruang Rapat", 128, 44); }); pl(g, 1.3, 0.32, 0.6, 3.6, -19.84, new THREE.MeshBasicMaterial({ map: tx }));
       rc(3, -1.5, 0.7, -17.9, -11.7); st(3, "meeting", -0.4, -10.8, 2.2, -0.4, -14.8); hit(g, 3, "meeting", 2.6, 1.4, 6.4, -0.4, 0.8, -14.8);
       noOff();
@@ -2893,7 +2916,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     [-5.9, -3.4].forEach(function (tx) { [-0.85, 0.85].forEach(function (dx) { [-9.6, -11.0, -12.4, -13.8].forEach(function (z) { seat(1, tx + dx, 0.45, z, dx < 0 ? Math.PI / 2 : -Math.PI / 2); }); }); });
     W.f2seats.forEach(function (q) { seat(2, q.x, 0.17, q.z, Math.PI); });
     [[1.4, -3.2], [1.4, -5.6], [1.4, -8.0]].forEach(function (q) { for (var k = 0; k < 4; k++) { seat(3, q[0] - 1.65 + k * 1.1, 0.45, q[1] + 0.8, Math.PI); seat(3, q[0] - 1.65 + k * 1.1, 0.45, q[1] - 0.8, 0); } });
-    for (var kk = 0; kk < 5; kk++) { seat(3, -2.8, 0.46, -17.6 - kk * 1.2, Math.PI / 2); seat(3, -0.4, 0.46, -17.6 - kk * 1.2, -Math.PI / 2); }
+    for (var kk = 0; kk < 7; kk++) { seat(3, -2.8, 0.46, -17.6 - kk * 0.78, Math.PI / 2); seat(3, -0.4, 0.46, -17.6 - kk * 0.78, -Math.PI / 2); }
     [-5.5, -12.5].forEach(function (zc) { [-0.6, 0.6].forEach(function (d) { seat(4, 5.8, 0.17, zc + d, Math.PI / 2); }); });
     [-2.0, -1.4, -0.8].forEach(function (x) { seat(4, x, 0.46, -2.0, Math.PI); }); [-3.6, -4.2, -4.8].forEach(function (z) { seat(4, 1.3, 0.46, z, -Math.PI / 2); });
     seat(5, 3.4, 0.6, -17.8, -Math.PI / 2); seat(5, 3.4, 0.6, -18.4, -Math.PI / 2);
@@ -2904,7 +2927,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       // floor 1
       tk(1, "medicine", "L", -14, 1.9, 2.6); tk(1, "whitetara", "L", -19.0, 1.2, 1.65, 2.6); tk(1, "amitabha", "L", -23.6, 1.0, 1.4, 2.65); tk(1, "greentara", "R", -19, 1.9, 2.6); tk(1, "chenrezig", "L", -9.0, 1.3, 2.3); tk(1, "maitreya", "F", -3.0, 1.4, 2.2); tk(1, "vajrapani", "F", 3.0, 1.4, 2.2);
       // floor 3
-      tk(3, "sakyamuni", "B", 2.9, 1.4, 2.2); tk(3, "mahakala", "L", -19.0, 1.9, 2.6); tk(3, "guru", "L", -14.6, 1.3, 2.3); tk(3, "greentara", "L", -23.7, 1.3, 2.3); tk(3, "whitetara", "B", 5.6, 1.5, 2.3);
+      tk(3, "sakyamuni", "B", 2.9, 1.4, 2.2); tk(3, "mahakala", "L", -19.0, 1.9, 2.6); tk(3, "guru", "F", -3.55, 1.3, 2.1); tk(3, "greentara", "L", -23.7, 1.3, 2.3); tk(3, "whitetara", "B", 5.6, 1.5, 2.3);
       // floor 4
       tk(4, "manjushri", "L", -14, 1.9, 2.6); tk(4, "chenrezig", "L", -19.0, 1.9, 2.6); tk(4, "amitabha", "L", -23.5, 1.3, 2.3); tk(4, "refuge", "B", -6.4, 2.0, 3.0, 2.7);
       // floor 5 (taller walls)
@@ -3075,6 +3098,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     // resolve a stop that points at a bonfire seat or a bed
     function resolve(s) {
       if (s._r) return s; s._r = true;
+      if (s.f === 3 && s.sit && s.z < -14.5 && s.z > -23.2 && (Math.abs(s.x + 0.4) < 0.1 || Math.abs(s.x + 2.8) < 0.1)) {   /* meeting room: every scheduled seat goes to its own chair at the table (no sitting on the bare floor in a row) */
+        resolve.mi = (resolve.mi || 0); var mk = resolve.mi++ % 14; s.x = mk % 2 ? -2.8 : -0.4; s.rot = mk % 2 ? Math.PI / 2 : -Math.PI / 2; s.z = -17.6 - Math.floor(mk / 2) * 0.78; }
       if (s.fs) { var arr = W.fireSeats.filter(function (q) { return q.kind === s.fs.kind; }), q2 = arr[s.fs.k || 0]; if (q2) { s.x = q2.x; s.z = q2.z; s.rot = q2.rot; s.y = s.fs.kind === "leader" ? 0.38 : 0.18; } }
       if (s.bed != null) { var b = W.beds[s.bed]; if (b) { s.x = b.x; s.z = b.z + 1.2; s.rot = 0; s.y = b.h + 0.52; s.f = b.floor; } }
       return s;
@@ -3941,16 +3966,18 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var UC = [0xc83030, 0x2a5aa8, 0x2a8a5a, 0xe0a020, 0x6a3a9a, 0x222a38, 0xd04a7a], mHandle = M(0x3a2a1c, { r: 0.6 }), mRib = M(0xb8bcc4, { m: 0.7, r: 0.3 });
       function mkUmb(col, open) {
         var g = new THREE.Group(), mc = new THREE.MeshStandardMaterial({ color: col, roughness: 0.55, side: THREE.DoubleSide });
-        cy(g, 0.014, 0.014, open ? 2.35 : 0.95, 0, open ? 1.175 : 0.475, 0, mRib, 6); tor(g, 0.05, 0.012, 0.05, 0.0, 0, mHandle, 0).rotation.x = 0; g.children[g.children.length - 1].position.set(0.05, 0.02, 0); g.children[g.children.length - 1].rotation.set(0, 0, Math.PI);
-        if (open) { var cn = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.34, 16, 1, true), mc); cn.position.y = 2.2; g.add(cn); sp(g, 0.03, 0, 2.4, 0, mRib); }
+        cy(g, 0.014, 0.014, open ? 1.75 : 0.95, 0, open ? 0.875 : 0.475, 0, mRib, 6); tor(g, 0.05, 0.012, 0.05, 0.0, 0, mHandle, 0).rotation.x = 0; g.children[g.children.length - 1].position.set(0.05, 0.02, 0); g.children[g.children.length - 1].rotation.set(0, 0, Math.PI);
+        if (open) { var cn = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.34, 16, 1, true), mc); cn.position.y = 1.62; g.add(cn); sp(g, 0.03, 0, 1.8, 0, mRib); }
         else { var cl = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.62, 8), mc); cl.position.y = 0.72; g.add(cl); }
         return g;
       }
       W.umbSet = function (p, col, open) {
         if (p.umb && (p.umb.open === open && p.umb.col === col)) return;
-        if (p.umb) { p.g.remove(p.umb.g); p.umb = null; } if (col == null) return;
-        var u = mkUmb(col, open); if (open) { u.position.set(0.44, 0.7, 0.06); u.rotation.z = 0.19; } else { u.position.set(0.44, 0.62, 0.1); u.rotation.z = -0.12; u.rotation.x = 0.1; }
-        p.g.add(u); p.umb = { g: u, open: open, col: col };
+        if (p.umb) { if (p.umb.g.parent) p.umb.g.parent.remove(p.umb.g); p.umb = null; } if (col == null) return;
+        var u = mkUmb(col, open);
+        if (open && p.arms && p.arms[1]) { u.position.set(0, -0.5, 0); p.arms[1].add(u); }   /* held in one hand: the arm is raised forward ~80 deg (see erdi3d umbrella pose) and the pole stays upright in the fist, clear of the head */
+        else { if (open) { u.position.set(0.44, 1.2, 0.5); } else { u.position.set(0.44, 0.62, 0.1); u.rotation.z = -0.12; u.rotation.x = 0.1; } p.g.add(u); }
+        p.umb = { g: u, open: open, col: col };
       };
       W.umbStands = []; W.umbSlots = []; var OUTg = OUT;
       [[-2.3, 1.7], [2.3, 1.7]].forEach(function (q, si) {
@@ -6740,11 +6767,13 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       }
       else if (w.pose === "usephone") { ax1 = -1.55 + Math.sin(t * 2.2) * 0.06; }
       if (w.worn && w.worn.watch && w.worn.watch[0]) { var wt = w.pose === "showwatch" ? 1.5708 : 0; w.wTw = (w.wTw || 0) + (wt - (w.wTw || 0)) * (1 - Math.exp(-dt * 7)); w.worn.watch[0].rotation.y = w.wTw; }
+      if (w.umb && w.umb.open && w.pose === "idle" && !w.sit) { ax1 = -1.35; az1 = -0.12; }   // open umbrella: right arm bent ~90 deg forward, fist at chest height
       var k = 1 - Math.exp(-dt * (w.pose === "bow" ? 6 : 8));
       j.ax0 += (ax0 - j.ax0) * k; j.ax1 += (ax1 - j.ax1) * k; j.az0 += (az0 - j.az0) * k; j.az1 += (az1 - j.az1) * k; j.lean += (lean - j.lean) * k; j.hx += (hx - j.hx) * k; j.sway += (sway - j.sway) * k;
       var asT = P.as == null ? 1 : P.as; if (j.as == null) j.as = 1; j.as += (asT - j.as) * k; if (Math.abs(j.as - 1) > 0.002 || w.asOn) { w.asOn = Math.abs(j.as - 1) > 0.002; w.arms[0].scale.y = w.arms[1].scale.y = j.as; w.arms[0].children[1].scale.y = w.arms[1].children[1].scale.y = 1 / j.as; }
       w.arms[0].rotation.x = j.ax0; w.arms[0].rotation.z = j.az0; w.arms[1].rotation.x = j.ax1; w.arms[1].rotation.z = j.az1;
       w.upper.rotation.x = j.lean; w.upper.rotation.z = j.sway + (moving ? Math.sin(w.phase) * 0.03 * w.amp : 0);
+      if (w.umb && w.umb.open && w.umb.g.parent === w.arms[1]) { var uq = w.umb.g.quaternion; uq.copy(w.upper.quaternion).multiply(w.arms[1].quaternion).invert(); }   // keep the pole upright whatever the arm does
       w.head.rotation.x = j.hx - j.lean * 0.35;
       w.head.rotation.y = moving || w.pose !== "idle" ? w.head.rotation.y * 0.9 : Math.sin(t * 0.5 + w.p0) * 0.12;
       if (!w.sit) { w.legs[0].rotation.x = s * w.amp; w.legs[1].rotation.x = -s * w.amp; }
