@@ -1349,6 +1349,13 @@ window.KK_DEFAULTS.sounds = {};
       var c = sn.map[id]; if (!c || !c.url) return;
       if (!sn.lib.some(function (x) { return x.url === c.url; })) { sn.lib.push({ id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), url: c.url, name: c.name || "Uploaded song" }); sn.dirty = true; }
     });
+    /* songs with the same name are the same song: keep one, point every place at it (the admin never has to clean up duplicates) */
+    var first = {}, redirect = {}, keep = [];
+    sn.lib.forEach(function (sg) { var k = (sg.name || "").trim().toLowerCase(); if (first[k]) redirect[sg.url] = first[k].url; else { first[k] = sg; keep.push(sg); } });
+    if (keep.length !== sn.lib.length) {
+      Object.keys(sn.map).forEach(function (id) { var c = sn.map[id]; if (c && redirect[c.url]) c.url = redirect[c.url]; });
+      sn.lib = keep; sn.dirty = true;
+    }
     return null;
   }
   async function openSounds() {

@@ -1417,7 +1417,7 @@ window.KK_DEFAULTS.sounds = {};
     return KK.sb.from("site_content").select("key,value").in("key", ["sounds", "sound_library"]).then(function (r) {
       (r && r.data || []).forEach(function (row) {
         if (row.key === "sounds" && row.value && typeof row.value === "object") cfg = Object.assign(cfg, row.value);
-        if (row.key === "sound_library" && row.value && Array.isArray(row.value.songs)) lib = row.value.songs.filter(function (x) { return x && x.url; });
+        if (row.key === "sound_library" && row.value && Array.isArray(row.value.songs)) var seen = {}; lib = row.value.songs.filter(function (x) { if (!x || !x.url) return false; var k = (x.name || "").trim().toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
       });
       applyMine(); S.place(place); S.page(pageId);
     }, function () {}).catch(function () {});
