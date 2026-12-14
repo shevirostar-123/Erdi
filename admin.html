@@ -455,6 +455,52 @@ gallery: {
   photos: []
 },
 
+credits: {
+  title: { en: "Credits and sources", id: "Kredit dan sumber" },
+  intro: {
+    en: "Where the materials of this website come from, and the people and tools that made it possible. The center can edit this page at any time in Admin > Credits.",
+    id: "Dari mana materi website ini berasal, serta orang dan alat yang membuatnya mungkin. Pusat dapat mengubah halaman ini kapan saja di Admin > Credits."
+  },
+  items: [
+    { group: { en: "Teachings and texts", id: "Ajaran dan teks" },
+      title: { en: "Descriptions of the lineage, teachings and practices", id: "Uraian tentang silsilah, ajaran, dan praktik" },
+      text: { en: "Written for this website in its own words as a general introduction to the Karma Kagyu lineage. They do not replace instruction from a qualified teacher. The center should add here the books, websites and teachers it wants to credit.", id: "Ditulis khusus untuk website ini dengan kata-kata sendiri sebagai pengantar umum tentang silsilah Karma Kagyu. Uraian ini tidak menggantikan bimbingan guru yang berkualifikasi. Pusat sebaiknya menambahkan di sini buku, website, dan guru yang ingin dicantumkan." }, link: "", linkLabel: "" },
+    { group: { en: "Teachings and texts", id: "Ajaran dan teks" },
+      title: { en: "Prayers and mantras", id: "Doa dan mantra" },
+      text: { en: "The traditional prayers and mantras (refuge, Zhambala, dedication and others) belong to the Buddhist tradition and its teachers. The meanings shown are short summaries in the center's own wording.", id: "Doa dan mantra tradisional (perlindungan, Zhambala, dedikasi, dan lainnya) adalah milik tradisi Buddha dan para gurunya. Arti yang ditampilkan adalah ringkasan singkat dengan kata-kata pusat sendiri." }, link: "", linkLabel: "" },
+    { group: { en: "Pictures and illustrations", id: "Gambar dan ilustrasi" },
+      title: { en: "3D center, characters, thangka-style paintings and the lineage portraits", id: "Pusat 3D, karakter, lukisan bergaya thangka, dan potret silsilah" },
+      text: { en: "Original illustrations drawn in code for this website. They are stylised artworks, not photographs, and not likenesses of the teachers.", id: "Ilustrasi asli yang digambar dengan kode untuk website ini. Semuanya karya bergaya, bukan foto, dan bukan wajah asli para guru." }, link: "", linkLabel: "" },
+    { group: { en: "Pictures and illustrations", id: "Gambar dan ilustrasi" },
+      title: { en: "Zhambala picture and gallery photos", id: "Gambar Zhambala dan foto galeri" },
+      text: { en: "Supplied by the center. They can be replaced in Admin.", id: "Disediakan oleh pusat. Dapat diganti di Admin." }, link: "", linkLabel: "" },
+    { group: { en: "Songs and sounds", id: "Lagu dan suara" },
+      title: { en: "Songs, chants and sound effects", id: "Lagu, lantunan, dan efek suara" },
+      text: { en: "Uploaded by the center in Admin > Sounds & songs. Please credit the artist, monastery or website of each file here.", id: "Diunggah oleh pusat di Admin > Sounds & songs. Silakan cantumkan di sini nama seniman, vihara, atau website dari setiap file." }, link: "", linkLabel: "" },
+    { group: { en: "Events and donations", id: "Acara dan donasi" },
+      title: { en: "Event details and QRIS codes", id: "Rincian acara dan kode QRIS" },
+      text: { en: "Provided by the center's team.", id: "Disediakan oleh tim pusat." }, link: "", linkLabel: "" },
+    { group: { en: "Design and software", id: "Desain dan perangkat lunak" },
+      title: { en: "Page layout", id: "Tata letak halaman" },
+      text: { en: "The structure of the pages is inspired by the website of Tashi Temple.", id: "Struktur halaman terinspirasi dari website Tashi Temple." }, link: "https://tashitemple.com", linkLabel: "tashitemple.com" },
+    { group: { en: "Design and software", id: "Desain dan perangkat lunak" },
+      title: { en: "Three.js", id: "Three.js" },
+      text: { en: "The 3D engine behind the center. Free software (MIT license).", id: "Mesin 3D di balik pusat ini. Perangkat lunak bebas (lisensi MIT)." }, link: "https://threejs.org", linkLabel: "threejs.org" },
+    { group: { en: "Design and software", id: "Desain dan perangkat lunak" },
+      title: { en: "Supabase", id: "Supabase" },
+      text: { en: "Database, file storage and the admin sign-in.", id: "Basis data, penyimpanan file, dan login admin." }, link: "https://supabase.com", linkLabel: "supabase.com" },
+    { group: { en: "Design and software", id: "Desain dan perangkat lunak" },
+      title: { en: "Fonts: Almendra, Spectral, Noto Serif Tibetan", id: "Huruf: Almendra, Spectral, Noto Serif Tibetan" },
+      text: { en: "From Google Fonts, under the SIL Open Font License.", id: "Dari Google Fonts, berlisensi SIL Open Font License." }, link: "https://fonts.google.com", linkLabel: "fonts.google.com" },
+    { group: { en: "Design and software", id: "Desain dan perangkat lunak" },
+      title: { en: "Hosting", id: "Hosting" },
+      text: { en: "GitHub Pages.", id: "GitHub Pages." }, link: "https://pages.github.com", linkLabel: "pages.github.com" },
+    { group: { en: "Design and software", id: "Desain dan perangkat lunak" },
+      title: { en: "Built with Claude", id: "Dibuat dengan Claude" },
+      text: { en: "This website was designed and programmed together with Claude, an AI assistant by Anthropic.", id: "Website ini dirancang dan diprogram bersama Claude, asisten AI dari Anthropic." }, link: "https://www.anthropic.com", linkLabel: "anthropic.com" }
+  ]
+},
+
 donate: {
   title: { en: "Offer support", id: "Persembahan dan dukungan" },
   intro: {
@@ -521,7 +567,7 @@ prayers: {
 /* Interface words */
 window.KK_UI = {
   en: {
-    nav: { home: "Home", about: "About", lineage: "Lineage", karmapas: "Karmapas", structure: "Structure", teachings: "Teachings", masters: "Masters", gallery: "Gallery", events: "Events", donate: "Donate" },
+    nav: { home: "Home", about: "About", lineage: "Lineage", karmapas: "Karmapas", structure: "Structure", teachings: "Teachings", masters: "Masters", gallery: "Gallery", events: "Events", donate: "Donate", credits: "Credits" },
     lampPlaceholderName: "A name, or leave it blank", lampPlaceholderWish: "A wish or dedication",
     lampButton: "Light a lamp", lampTitle: "Light a butter lamp for someone", lampLit: "Your lamp is lit.",
     scroll: "Explore", upcoming: "Upcoming", past: "Past", all: "All",
@@ -540,7 +586,7 @@ window.KK_UI = {
     exploreTitle: "Explore the Karma Kagyu", exploreSub: "Choose a page to begin.", openPage: "Open", prevPage: "Previous", nextPage: "Next", backHome: "← Home", pages: "Pages"
   },
   id: {
-    nav: { home: "Beranda", about: "Tentang", lineage: "Silsilah", karmapas: "Karmapa", structure: "Struktur", teachings: "Ajaran", masters: "Guru", gallery: "Galeri", events: "Acara", donate: "Donasi" },
+    nav: { home: "Beranda", about: "Tentang", lineage: "Silsilah", karmapas: "Karmapa", structure: "Struktur", teachings: "Ajaran", masters: "Guru", gallery: "Galeri", events: "Acara", donate: "Donasi", credits: "Kredit" },
     lampPlaceholderName: "Sebuah nama, atau kosongkan", lampPlaceholderWish: "Harapan atau dedikasi",
     lampButton: "Nyalakan pelita", lampTitle: "Nyalakan pelita mentega untuk seseorang", lampLit: "Pelita Anda telah menyala.",
     scroll: "Jelajahi", upcoming: "Akan datang", past: "Sudah lewat", all: "Semua",
@@ -851,6 +897,11 @@ window.KK_DEFAULTS.sounds = {};
       f("items", "Prayers and mantras (shown in the 3D center)", "list", { itemLabel: function (it) { return T(it.title) || "Prayer"; }, blank: function () { return { id: "p" + Date.now().toString(36), title: bi(), text: "", meaning: bi(), repeat: 1 }; },
         fields: [f("id", "Short id (refuge, immeasurables, dedication, zhambala keep their special actions)"), f("title", "Title", "i18n"), f("text", "Lines (one per line, transliteration)", "textarea"), f("meaning", "Meaning (your own wording)", "i18nlong"), f("repeat", "Repeat count (mantras, e.g. 7)", "number")] })
     ],
+    credits: [
+      f("title", "Section title", "i18n"), f("intro", "Introduction", "i18nlong"),
+      f("items", "Credits (sources, people, tools)", "list", { itemLabel: function (it) { return T(it.title) || "Credit"; }, blank: function () { return { group: bi(), title: bi(), text: bi(), link: "", linkLabel: "" }; },
+        fields: [f("group", "Group heading, e.g. Songs and sounds (items with the same heading are shown together)", "i18n"), f("title", "Title", "i18n"), f("text", "Who or where it comes from", "i18nlong"), f("link", "Link (optional), e.g. https://..."), f("linkLabel", "Link text (optional)")] })
+    ],
     donate: [
       f("title", "Section title", "i18n"), f("intro", "Introduction", "i18nlong"),
       f("empty", "Text shown when there is no QRIS yet", "i18n")
@@ -1054,6 +1105,7 @@ window.KK_DEFAULTS.sounds = {};
     { id: "teachings", label: "Teachings", key: "teachings" },
     { id: "masters", label: "Masters", key: "masters" },
     { id: "gallery", label: "Photo gallery", key: "gallery" },
+    { id: "credits", label: "Credits (sources)", key: "credits" },
     { g: "Events & donations" },
     { id: "events", label: "Events", custom: openEvents },
     { id: "qris", label: "QRIS codes", custom: openQris },
