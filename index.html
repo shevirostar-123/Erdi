@@ -1048,6 +1048,28 @@ window.KK_UI = {
    The admin can upload a song or sound for each slot ("Sounds & songs" menu).
    An empty slot keeps the built-in synthesised sound (or silence). */
 window.KK_SOUND_SLOTS = [
+  { g: "Main page: intro story (before the 3D center opens)" },
+  { id: "i_music", loop: 1, en: "Intro music (plays through the whole intro)", idn: "Musik intro (terus berputar selama intro)", note: "Starts after the visitor's first tap or key press (browsers block sound before that)." },
+  { id: "i_s1", en: "Slide 1: Karma Kagyu (title)", idn: "Slide 1: Karma Kagyu (judul)", note: "Plays once when the slide opens." },
+  { id: "i_s2", en: "Slide 2: Ka and Gyu", idn: "Slide 2: Ka dan Gyu", note: "Plays once when the slide opens." },
+  { id: "i_s3", en: "Slide 3: The golden thread", idn: "Slide 3: Benang emas", note: "Plays once when the slide opens." },
+  { id: "i_s4", en: "Slide 4: The path", idn: "Slide 4: Jalan", note: "Plays once when the slide opens." },
+  { id: "i_s5", en: "Slide 5: The center", idn: "Slide 5: Pusat", note: "Plays once when the slide opens." },
+  { id: "i_s6", en: "Slide 6: The door", idn: "Slide 6: Pintu", note: "Plays once when the slide opens." },
+  { id: "i_tap", en: "Tapping an orb or a chip in the intro", idn: "Menyentuh bola atau tombol kecil di intro", note: "Plays once per tap." },
+  { id: "i_door", en: "The door opens (Begin / Enter)", idn: "Pintu terbuka (Mulai / Masuk)", note: "Plays once." },
+  { g: "Main page: website pages (2D pages and menu)" },
+  { id: "w_music", loop: 1, en: "Website music (any page without its own song)", idn: "Musik website (halaman yang tidak punya lagu sendiri)" },
+  { id: "w_home", loop: 1, en: "Home page (2D view)", idn: "Halaman utama (tampilan 2D)" },
+  { id: "w_about", loop: 1, en: "About page", idn: "Halaman Tentang" },
+  { id: "w_lineage", loop: 1, en: "Lineage page", idn: "Halaman Silsilah" },
+  { id: "w_karmapas", loop: 1, en: "Karmapas page", idn: "Halaman Karmapa" },
+  { id: "w_structure", loop: 1, en: "Organization page", idn: "Halaman Organisasi" },
+  { id: "w_teachings", loop: 1, en: "Teachings page", idn: "Halaman Ajaran" },
+  { id: "w_masters", loop: 1, en: "Masters page", idn: "Halaman Guru" },
+  { id: "w_gallery", loop: 1, en: "Gallery page", idn: "Halaman Galeri" },
+  { id: "w_events", loop: 1, en: "Events page", idn: "Halaman Acara" },
+  { id: "w_donate", loop: 1, en: "Donate page", idn: "Halaman Donasi" },
   { g: "Places (play on repeat while you are there)" },
   { id: "p_forecourt", loop: 1, en: "Forecourt and bonfire (outside)", idn: "Halaman depan dan api unggun (luar)" },
   { id: "p_floor1", loop: 1, en: "Floor 1: hall, Zhambala altar, dining", idn: "Lantai 1: aula, altar Zhambala, ruang makan" },
@@ -1056,8 +1078,8 @@ window.KK_SOUND_SLOTS = [
   { id: "p_floor4", loop: 1, en: "Floor 4: ngondro rooms and lounge", idn: "Lantai 4: ruang ngondro dan lounge" },
   { id: "p_floor5", loop: 1, en: "Floor 5: Sakyamuni altar and exercise room", idn: "Lantai 5: altar Sakyamuni dan ruang olahraga" },
   { g: "Activities (play while the activity goes on)" },
-  { id: "a_puja", loop: 1, en: "A puja is going on", idn: "Puja sedang berlangsung", note: "Repeats until the puja ends. Other music gets quieter." },
-  { id: "a_meditate", loop: 1, en: "Meditating", idn: "Bermeditasi", note: "Repeats until you stand up. Other music gets quieter." },
+  { id: "a_puja", loop: 1, en: "A puja is going on", idn: "Puja sedang berlangsung", note: "Repeats until the puja ends. Only this song plays: place songs and lower activity songs are silenced." },
+  { id: "a_meditate", loop: 1, en: "Meditating", idn: "Bermeditasi", note: "Repeats until you stand up. Only this song plays: place songs are silenced." },
   { id: "a_walk", loop: 1, en: "Walking (footsteps)", idn: "Berjalan (langkah kaki)", note: "Repeats while your character is moving." },
   { id: "a_eat", loop: 1, en: "Eating and drinking the Kalpe", idn: "Makan dan minum Kalpe" },
   { id: "a_prostrate", loop: 1, en: "Prostrating (Namaskara)", idn: "Bersujud (Namaskara)" },
@@ -1066,7 +1088,7 @@ window.KK_SOUND_SLOTS = [
   { id: "a_wash", en: "Washing hands or dishes", idn: "Cuci tangan atau piring", note: "Plays once." },
   { id: "a_instrument", en: "Playing the instruments", idn: "Memainkan alat musik", note: "Plays once." },
   { id: "a_donate", en: "Opening the Donation Box", idn: "Membuka kotak donasi", note: "Plays once." },
-  { id: "a_surchod", en: "Sur-chod puja at the bonfire", idn: "Puja Sur-chod di api unggun", note: "Plays once." },
+  { id: "a_surchod", loop: 1, en: "Sur-chod puja at the bonfire", idn: "Puja Sur-chod di api unggun", note: "Repeats while the puja at the bonfire goes on. Only this song plays then (the bonfire song is silenced). If empty, the \"A puja is going on\" song is used." },
   { id: "a_lift", en: "Using the lift", idn: "Memakai lift", note: "Plays once." },
   { id: "a_stairs", en: "Climbing the stairs", idn: "Naik tangga", note: "Plays once. Replaces the three footstep thuds." },
   { g: "Sound effects (replace the built-in sounds)" },
@@ -1213,6 +1235,8 @@ window.KK_DEFAULTS.sounds = {};
 (function () {
   var S = (window.KK_SND = {});
   var cfg = {}, st = {}, muted = false, place = "", timer = 0, last = 0, onceAt = {};
+  try { muted = window.localStorage.getItem("kk_mute") === "1"; } catch (e) {}
+  var PAGES = (window.KK_SOUND_SLOTS || []).filter(function (s) { return s.id && /^(i_music|w_)/.test(s.id); }).map(function (s) { return s.id; });
   var PLACES = (window.KK_SOUND_SLOTS || []).filter(function (s) { return s.id && s.id.indexOf("p_") === 0; }).map(function (s) { return s.id; });
   function vol(id) { var c = cfg[id], v = c && c.vol != null ? +c.vol : 80; return Math.max(0, Math.min(100, v)) / 100; }
   S.has = function (id) { return !!(cfg[id] && cfg[id].url); };
@@ -1224,12 +1248,16 @@ window.KK_DEFAULTS.sounds = {};
     else if (s.url !== url) { s.url = url; s.a.src = url; }
     return s;
   }
-  function ducked() { return (st.a_puja && st.a_puja.want) || (st.a_meditate && st.a_meditate.want); }
+  /* Songs never overlap: while one of these activity songs is playing it is the ONLY song. Highest priority first.
+     The place song, the chanting file and the lower-priority activity songs are silenced until it ends. */
+  var EXCL = ["a_surchod", "a_puja", "a_meditate", "a_prostrate", "a_eat"];
+  function top() { for (var i = 0; i < EXCL.length; i++) { var s = st[EXCL[i]]; if (s && s.want && S.has(EXCL[i])) return EXCL[i]; } return ""; }
+  S.exclusive = top;
   function target(id, s) {
     if (!s.want || muted) return 0;
-    var m = vol(id);
-    if (id.indexOf("p_") === 0 && ducked()) m *= 0.3;
-    return m;
+    var tp = top();
+    if (tp && ((id.indexOf("p_") === 0 || id === "s_chant") || (EXCL.indexOf(id) >= 0 && id !== tp))) return 0;
+    return vol(id);
   }
   function tick() {
     var now = Date.now(), dt = Math.min(0.5, (now - last) / 1000); last = now; var busy = false;
@@ -1261,7 +1289,17 @@ window.KK_DEFAULTS.sounds = {};
     place = id || "";
     PLACES.forEach(function (p) { if (S.has(p)) S.loop(p, p === place, 2.2); });
   };
-  S.mute = function (m) { muted = !!m; kick(); };
+  /* the song of the intro / of a 2D website page (one at a time, cross-faded). id "" = none.
+     A "w_xxx" page without its own song falls back to "w_music". */
+  var pageId = "";
+  S.page = function (id) {
+    pageId = id || "";
+    var use = S.has(pageId) ? pageId : (pageId.indexOf("w_") === 0 && S.has("w_music") ? "w_music" : "");
+    PAGES.forEach(function (p) { if (S.has(p)) S.loop(p, p === use, 2); });
+  };
+  S.anyPage = function () { return PAGES.some(function (p) { return S.has(p); }) || S.has("i_door"); };
+  S.isMuted = function () { return muted; };
+  S.mute = function (m) { muted = !!m; try { window.localStorage.setItem("kk_mute", muted ? "1" : "0"); } catch (e) {} kick(); };
   S.stopAll = function () { Object.keys(st).forEach(function (id) { st[id].want = false; st[id].fade = 0.3; }); kick(); };
   /* load the uploaded list (public read). Without Supabase only KK_DEFAULTS.sounds is used. */
   S.load = function () {
@@ -1270,10 +1308,10 @@ window.KK_DEFAULTS.sounds = {};
     if (!(KK && KK.configured && KK.sb)) return Promise.resolve();
     return KK.sb.from("site_content").select("value").eq("key", "sounds").maybeSingle().then(function (r) {
       if (r && r.data && r.data.value && typeof r.data.value === "object") cfg = Object.assign(cfg, r.data.value);
-      S.place(place);
+      S.place(place); S.page(pageId);
     }, function () {}).catch(function () {});
   };
-  S.load();
+  S.ready = S.load();
 })();
 
 </script>
@@ -4545,9 +4583,9 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       ["bowl", "bell", "drum", "cymbal", "horn", "coin", "wish", "whoosh"].forEach(function (nm) {
         var orig = sfx[nm]; sfx[nm] = function () { if (SND.once("s_" + nm)) return; return orig.apply(this, arguments); };
       });
-      var origChant = sfx.chant; sfx.chant = function (on) { if (SND.has("s_chant")) { SND.loop("s_chant", !!on, 1.5); return; } return origChant.apply(this, arguments); };
+      var origChant = sfx.chant; sfx.chant = function (on) { if (SND.has("s_chant")) { SND.loop("s_chant", !!on, 1.5); return; } if (on && SND.exclusive()) return origChant.call(this, false); return origChant.apply(this, arguments); };
     }
-    var ACTSND = { surchod: "a_surchod", donate: "a_donate", play: "a_instrument", wash: "a_wash", washleft: "a_wash", dishwash: "a_wash", drinkwater: "a_drink", lift: "a_lift", up: "a_stairs", down: "a_stairs" };
+    var ACTSND = { donate: "a_donate", play: "a_instrument", wash: "a_wash", washleft: "a_wash", dishwash: "a_wash", drinkwater: "a_drink", lift: "a_lift", up: "a_stairs", down: "a_stairs" };
     var sndT = 0, sndPlace = null, sndPos = null, sndWalk = false, sndSeat = false, drinkUntil = 0;
     function sndPoll(dt) {
       if (!SND) return; sndT += dt; if (sndT < 0.25) return; sndT = 0;
@@ -4558,7 +4596,9 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var seated = !!me.seated; if (seated && !sndSeat) SND.once("a_sit"); sndSeat = seated;
       SND.loop("a_eat", player.pose === "eat" && Date.now() > drinkUntil, 0.4);
       SND.loop("a_prostrate", player.pose === "prone", 0.4);
-      SND.loop("a_puja", !!pj.on, 1.5);
+      var scSong = !!pj.on && pj.venue === 0 && SND.has("a_surchod");   /* the puja at the bonfire uses the sur-chod song if one is uploaded */
+      SND.loop("a_surchod", scSong, 1.5); SND.loop("a_puja", !!pj.on && !scSong, 1.5);
+      if (SND.exclusive() && chantNodes) origChant.call(sfx, false);   /* the built-in humming stops while a song plays */
       SND.loop("a_meditate", !!med, 1.5);
     }
 
@@ -7477,8 +7517,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 #kkIntro .ki-flags i{display:block;width:clamp(22px,4.4vw,40px);height:clamp(26px,5vw,46px);margin-top:12px;transform-origin:50% 0;animation:kiSway 3.2s ease-in-out infinite;box-shadow:0 4px 14px rgba(0,0,0,.35)}\
 #kkIntro .ki-top{position:absolute;top:70px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;z-index:5}\
 #kkIntro button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}\
-#kkIntro .ki-skip,#kkIntro .ki-lang{background:rgba(19,14,20,.55);border:1px solid var(--gold,#d9a441);color:var(--gold-2,#f2b84b);padding:.35rem 1rem;border-radius:99px;font-size:1rem;backdrop-filter:blur(6px)}\
-#kkIntro .ki-skip:hover,#kkIntro .ki-lang:hover{background:var(--gold,#d9a441);color:#130e14}\
+#kkIntro .ki-skip,#kkIntro .ki-lang,#kkIntro .ki-snd{background:rgba(19,14,20,.55);border:1px solid var(--gold,#d9a441);color:var(--gold-2,#f2b84b);padding:.35rem 1rem;border-radius:99px;font-size:1rem;backdrop-filter:blur(6px)}\
+#kkIntro .ki-skip:hover,#kkIntro .ki-lang:hover,#kkIntro .ki-snd:hover{background:var(--gold,#d9a441);color:#130e14}\
 #kkIntro .ki-stage{position:absolute;inset:112px 0 92px;display:flex;align-items:center;justify-content:center;padding:0 18px;perspective:1200px}\
 #kkIntro .ki-s{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px 4px;max-width:880px;margin:0 auto}\
 #kkIntro .ki-s.in{animation:kiIn .7s cubic-bezier(.2,.8,.2,1) both}\
@@ -7542,7 +7582,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 #kkIntro.dolly .ki-stage,#kkIntro.dolly .ki-s{overflow:visible}\
 #kkIntro.dolly .ki-s>*:not(.ki-door){opacity:0!important;transition:opacity .5s}\
 #kkIntro.dolly .ki-door{transform:scale(16)}\
-#kkIntro.dolly .ki-nav,#kkIntro.dolly .ki-skip,#kkIntro.dolly .ki-lang{opacity:0;pointer-events:none;transition:opacity .4s}\
+#kkIntro.dolly .ki-nav,#kkIntro.dolly .ki-skip,#kkIntro.dolly .ki-lang,#kkIntro.dolly .ki-snd{opacity:0;pointer-events:none;transition:opacity .4s}\
 #kkIntro.flash:after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff8dc,#ffd36e 50%,transparent 80%);opacity:0;animation:kiFlash 2s ease-in forwards;pointer-events:none}\
 #kkIntro .ki-wait{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:6;background:rgba(11,7,19,.55);font-family:var(--display,serif);font-size:1.5rem;color:var(--gold-2,#f2b84b);animation:kiBreath 1.6s ease-in-out infinite}\
 #kkIntro.wait .ki-wait{display:flex}\
@@ -7606,7 +7646,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       burstAt(chips.children[i], 16);
     }
     function maxLit() { var m = 0; for (var k in lit) if (+k > m) m = +k; return m; }
-    items.forEach(function (it, i) { var b = el('<button type="button" class="chip"><i>' + it.ic + "</i><em>" + esc(it.n) + "</em></button>"); b.addEventListener("click", function () { show(i); }); chips.appendChild(b); });
+    items.forEach(function (it, i) { var b = el('<button type="button" class="chip"><i>' + it.ic + "</i><em>" + esc(it.n) + "</em></button>"); b.addEventListener("click", function () { sndOnce("i_tap"); show(i); }); chips.appendChild(b); });
     show(0);
   }
 
@@ -7623,7 +7663,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         '<p class="ki-note" aria-live="polite">' + esc(T("Tap each glowing orb.", "Ketuk setiap bola yang bercahaya.")) + "</p>";
     }, wire: function (box) {
       var seen = {}, note = box.querySelector(".ki-note"), orbs = box.querySelector(".ki-orbs");
-      box.querySelectorAll(".orb").forEach(function (o) { o.addEventListener("click", function () {
+      box.querySelectorAll(".orb").forEach(function (o) { o.addEventListener("click", function () { sndOnce("i_tap");
         var k = o.getAttribute("data-o"); seen[k] = 1; o.classList.add("on"); burstAt(o, 26);
         if (seen.ka && seen.gyu) { orbs.classList.add("merged"); setTimeout(function () { burstAt(orbs, 60); }, 700); note.innerHTML = "<b>Kagyu</b> — " + esc(T("teachings passed by word of mouth, from teacher to student, mind to mind. 'Karma' names the branch led by the Karmapas, the lineage's great heads.", "ajaran yang diturunkan dari mulut ke mulut, dari guru kepada murid, dari batin ke batin. 'Karma' menamai cabang yang dipimpin para Karmapa, pemimpin agung garis silsilah ini.")); }
         else note.innerHTML = k === "ka" ? "<b>Ka</b> — " + esc(T("the Buddha's words, the teachings themselves.", "sabda Buddha, yaitu ajaran itu sendiri.")) : "<b>Gyu</b> — " + esc(T("lineage: an unbroken line handed on from one person to the next.", "garis silsilah: rantai tak terputus yang diteruskan dari satu orang kepada orang berikutnya."));
@@ -7680,12 +7720,25 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
   }
   function flagsHtml() { var c = ["#2a5aa8", "#f2f2e8", "#c83030", "#2a8a5a", "#f0c030"], s = ""; for (var i = 0; i < 14; i++) s += '<i style="background:' + c[i % 5] + ";animation-delay:-" + (i * 0.37).toFixed(2) + 's"></i>'; return s; }
 
+  /* uploaded songs / sounds for the intro (admin "Sounds & songs"): nothing happens while no file is uploaded */
+  function snd() { return window.KK_SND || null; }
+  function sndOnce(id) { var S = snd(); if (S) S.once(id); }
+  function sndBtn() {
+    var S = snd(), b = root && root.querySelector(".ki-snd"); if (!b) return;
+    b.hidden = !(S && S.anyPage()); if (b.hidden) return;
+    var m = S.isMuted(); b.textContent = m ? "🔇" : "🔊"; b.setAttribute("aria-label", m ? T("Sound on", "Suara nyala") : T("Sound off", "Suara mati"));
+  }
+  function sndStart() {
+    var S = snd(); if (!S) return;
+    var go2 = function () { if (root) { S.page("i_music"); sndBtn(); } };
+    go2(); if (S.ready && S.ready.then) S.ready.then(go2, go2);
+  }
   function go(n, dir) {
     if (busy || opening || n < 0 || n >= SCENES.length || n === idx && stage.children.length) return;
     busy = true; var old = stage.querySelector(".ki-s:not(.out)"), sc = SCENES[n];
     var box = el('<section class="ki-s in' + (dir < 0 ? " back" : "") + '" aria-label="' + esc(sc.dot) + '">' + sc.build() + "</section>"); stage.appendChild(box);
     if (old) { old.classList.add("out"); setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 460); }
-    idx = n; root.style.setProperty("--hue", (n * 38) % 360 + "deg");
+    sndOnce("i_s" + (n + 1)); idx = n; root.style.setProperty("--hue", (n * 38) % 360 + "deg");
     box.querySelectorAll("[data-next]").forEach(function (b) { b.addEventListener("click", next); });
     if (sc.wire) sc.wire(box);
     root.querySelector(".ki-back").hidden = n === 0; var nx = root.querySelector(".ki-next"); nx.hidden = n === SCENES.length - 1;
@@ -7699,7 +7752,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
   function chrome() {
     var dots = SCENES.map(function (s, i) { return '<button type="button" aria-label="' + esc(s.dot) + '"></button>'; }).join("");
     root.querySelector(".ki-wait").textContent = T("Opening the center…", "Membuka pusat…"); root.querySelector(".ki-skip").textContent = T("Skip intro ›", "Lewati intro ›");
-    root.querySelector(".ki-lang").textContent = KK.lang === "id" ? "English" : "Bahasa Indonesia";
+    root.querySelector(".ki-lang").textContent = KK.lang === "id" ? "English" : "Bahasa Indonesia"; sndBtn();
     root.querySelector(".ki-back").textContent = "‹ " + T("Back", "Kembali"); root.querySelector(".ki-next").textContent = T("Next", "Lanjut") + " ›";
     root.querySelector(".ki-dots").innerHTML = dots;
     root.querySelectorAll(".ki-dots button").forEach(function (d, i) { d.addEventListener("click", function () { go(i, i < idx ? -1 : 1); }); });
@@ -7716,7 +7769,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }, function () { close(); });
   }
   function openDoor() {
-    if (opening) return; opening = performance.now(); var d = root.querySelector(".ki-door"), b = root.querySelector("[data-open]");
+    if (opening) return; opening = performance.now(); sndOnce("i_door"); var d = root.querySelector(".ki-door"), b = root.querySelector("[data-open]");
     if (d) d.classList.add("open"); if (b) { b.disabled = true; b.textContent = T("Entering…", "Masuk…"); }
     burstAt(d, 80); setTimeout(function () { if (root) root.classList.add("dolly"); }, 1000); setTimeout(function () { if (root) root.classList.add("flash"); }, 2000);
     setTimeout(function () { if (root && !doneFlag) root.classList.add("wait"); }, 3400);
@@ -7729,10 +7782,11 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     root.classList.add("gone"); setTimeout(function () { stop(); }, 950);
   }
   function stop() {
+    try { var S0 = snd(); if (S0) S0.page(""); } catch (e) {}
     cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", onResize);
     if (root && root.parentNode) root.parentNode.removeChild(root); document.documentElement.style.overflow = ""; document.body.style.overflow = "";
     try { var s = document.getElementById("kkIntroCss"); if (s) s.parentNode.removeChild(s); } catch (e) {}
-    root = null; window.KKIntro.active = false;
+    root = null; window.KKIntro.active = false; try { if (window.KK_pageSnd) window.KK_pageSnd(); } catch (e) {}
   }
   function onKey(e) {
     if (!root) return; var k = e.key;
@@ -7744,11 +7798,13 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
   function start() {
     if (root) return; window.KKIntro.active = true;
     var css = document.createElement("style"); css.id = "kkIntroCss"; css.textContent = CSS; document.head.appendChild(css);
-    root = el('<div id="kkIntro" role="dialog" aria-modal="true" aria-label="Karma Kagyu"><canvas class="ki-sky" aria-hidden="true"></canvas><div class="ki-glow"></div>' + mandala() + '<div class="ki-flags" aria-hidden="true">' + flagsHtml() + '</div><div class="ki-top"><button type="button" class="ki-lang"></button><button type="button" class="ki-skip"></button></div><div class="ki-stage"></div><div class="ki-wait"></div><nav class="ki-nav"><button type="button" class="nb ki-back"></button><div class="ki-dots"></div><button type="button" class="nb ki-next"></button></nav></div>');
+    root = el('<div id="kkIntro" role="dialog" aria-modal="true" aria-label="Karma Kagyu"><canvas class="ki-sky" aria-hidden="true"></canvas><div class="ki-glow"></div>' + mandala() + '<div class="ki-flags" aria-hidden="true">' + flagsHtml() + '</div><div class="ki-top"><button type="button" class="ki-lang"></button><button type="button" class="ki-snd" hidden></button><button type="button" class="ki-skip"></button></div><div class="ki-stage"></div><div class="ki-wait"></div><nav class="ki-nav"><button type="button" class="nb ki-back"></button><div class="ki-dots"></div><button type="button" class="nb ki-next"></button></nav></div>');
     document.body.appendChild(root); document.documentElement.style.overflow = "hidden"; document.body.style.overflow = "hidden";
     stage = root.querySelector(".ki-stage"); sky = root.querySelector(".ki-sky"); ctx = sky.getContext("2d");
     sizeSky(); chrome(); go(0, 1); raf = requestAnimationFrame(frame);
     root.querySelector(".ki-skip").addEventListener("click", skip);
+    root.querySelector(".ki-snd").addEventListener("click", function () { var S = snd(); if (S) { S.mute(!S.isMuted()); sndBtn(); } });
+    sndStart();
     root.querySelector(".ki-next").addEventListener("click", next); root.querySelector(".ki-back").addEventListener("click", prev);
     root.querySelector(".ki-lang").addEventListener("click", function () {
       var b = document.getElementById("langBtn"); if (b) b.click(); else KK.setLang(KK.lang === "en" ? "id" : "en");
@@ -8137,6 +8193,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     });
     $("#top").hidden = isPage;
     syncNav(); syncBack3D(); syncHome3D();
+    pageSnd();
     if (isPage) {
       // the 3D world only runs on the home page
       if (hero.classList.contains("has3d")) { suspended3D = true; stop3D(); }
@@ -8158,6 +8215,17 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     try { sessionStorage.removeItem("kk_ret3d"); } catch (e) {}
     setMode("temple"); KK3D.restoreState(st);
   }
+  /* uploaded songs for the 2D website pages (admin "Sounds & songs", group "Main page"). The intro and the 3D center play their own sounds. */
+  function pageSnd() {
+    var S = window.KK_SND; if (!S) return;
+    if (window.KKIntro && KKIntro.active) return;
+    var id = "";
+    if (current !== "top") id = "w_" + current;
+    else if (!hero.classList.contains("has3d")) id = "w_home";
+    S.page(id);
+  }
+  window.KK_pageSnd = pageSnd;
+  if (window.KK_SND && KK_SND.ready) KK_SND.ready.then(function () { pageSnd(); });
   var initDone = false;
   window.addEventListener("hashchange", route);
 
@@ -8315,12 +8383,12 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     if (!window.KK3D) { hero.classList.add("no3d"); hero.classList.remove("can3d"); return Promise.resolve(false); }
     hero.classList.remove("no3d");
     return KK3D.start({ host: hero, getEvents: function () { return state.events || []; }, onAd: function (id) { focusEv = id; eFilter = "upcoming"; try { var st = KK3D.getState(); if (st) sessionStorage.setItem("kk_ret3d", JSON.stringify(st)); } catch (e) {} if (location.hash === "#events") route(); else location.hash = "#events"; }, onLamp: lampAction, onNear: onNear, day: isDay, onSay: function () {}, getContent: function (k) { return C(k); }, go: function (p) { try { var st = KK3D.getState(); if (st) sessionStorage.setItem("kk_ret3d", JSON.stringify(st)); } catch (e) {} location.hash = "#" + p; }, onLight: function (slot, name, wish) { $("#lampName").value = name; $("#lampWish").value = wish; lightLamp(slot); }, onDonate: function () { var q = state.qris || []; if (q.length) openPay({ qris: q[0] }); else location.hash = "#donate"; }, onBack: function () { setMode("hero"); }, onDay: function (d) { isDay = d; try { localStorage.setItem("kk_day", d ? "1" : "0"); } catch (e) {} renderTod(); } }).then(function (ok) {
-      if (ok) { hero.classList.add("has3d"); KK3D.setLamps(loadLamps()); }
+      if (ok) { hero.classList.add("has3d"); KK3D.setLamps(loadLamps()); pageSnd(); }
       else { hero.classList.add("no3d"); hero.classList.remove("can3d"); }
       renderShell(); syncHome3D(); return ok;
     });
   }
-  function stop3D() { if (window.KK3D) KK3D.stop(); hero.classList.remove("has3d", "temple"); hero.classList.add("no3d", "can3d"); setMode("hero"); renderShell(); syncHome3D(); }
+  function stop3D() { if (window.KK3D) KK3D.stop(); hero.classList.remove("has3d", "temple"); hero.classList.add("no3d", "can3d"); setMode("hero"); renderShell(); syncHome3D(); pageSnd(); }
   /* "Enter the Center" works from the 2D page too: it switches to 3D, remembers that choice and walks straight in */
   $("#enterBtn").addEventListener("click", function () {
     if (hero.classList.contains("has3d")) { setMode("temple"); return; }

@@ -566,6 +566,28 @@ window.KK_UI = {
    The admin can upload a song or sound for each slot ("Sounds & songs" menu).
    An empty slot keeps the built-in synthesised sound (or silence). */
 window.KK_SOUND_SLOTS = [
+  { g: "Main page: intro story (before the 3D center opens)" },
+  { id: "i_music", loop: 1, en: "Intro music (plays through the whole intro)", idn: "Musik intro (terus berputar selama intro)", note: "Starts after the visitor's first tap or key press (browsers block sound before that)." },
+  { id: "i_s1", en: "Slide 1: Karma Kagyu (title)", idn: "Slide 1: Karma Kagyu (judul)", note: "Plays once when the slide opens." },
+  { id: "i_s2", en: "Slide 2: Ka and Gyu", idn: "Slide 2: Ka dan Gyu", note: "Plays once when the slide opens." },
+  { id: "i_s3", en: "Slide 3: The golden thread", idn: "Slide 3: Benang emas", note: "Plays once when the slide opens." },
+  { id: "i_s4", en: "Slide 4: The path", idn: "Slide 4: Jalan", note: "Plays once when the slide opens." },
+  { id: "i_s5", en: "Slide 5: The center", idn: "Slide 5: Pusat", note: "Plays once when the slide opens." },
+  { id: "i_s6", en: "Slide 6: The door", idn: "Slide 6: Pintu", note: "Plays once when the slide opens." },
+  { id: "i_tap", en: "Tapping an orb or a chip in the intro", idn: "Menyentuh bola atau tombol kecil di intro", note: "Plays once per tap." },
+  { id: "i_door", en: "The door opens (Begin / Enter)", idn: "Pintu terbuka (Mulai / Masuk)", note: "Plays once." },
+  { g: "Main page: website pages (2D pages and menu)" },
+  { id: "w_music", loop: 1, en: "Website music (any page without its own song)", idn: "Musik website (halaman yang tidak punya lagu sendiri)" },
+  { id: "w_home", loop: 1, en: "Home page (2D view)", idn: "Halaman utama (tampilan 2D)" },
+  { id: "w_about", loop: 1, en: "About page", idn: "Halaman Tentang" },
+  { id: "w_lineage", loop: 1, en: "Lineage page", idn: "Halaman Silsilah" },
+  { id: "w_karmapas", loop: 1, en: "Karmapas page", idn: "Halaman Karmapa" },
+  { id: "w_structure", loop: 1, en: "Organization page", idn: "Halaman Organisasi" },
+  { id: "w_teachings", loop: 1, en: "Teachings page", idn: "Halaman Ajaran" },
+  { id: "w_masters", loop: 1, en: "Masters page", idn: "Halaman Guru" },
+  { id: "w_gallery", loop: 1, en: "Gallery page", idn: "Halaman Galeri" },
+  { id: "w_events", loop: 1, en: "Events page", idn: "Halaman Acara" },
+  { id: "w_donate", loop: 1, en: "Donate page", idn: "Halaman Donasi" },
   { g: "Places (play on repeat while you are there)" },
   { id: "p_forecourt", loop: 1, en: "Forecourt and bonfire (outside)", idn: "Halaman depan dan api unggun (luar)" },
   { id: "p_floor1", loop: 1, en: "Floor 1: hall, Zhambala altar, dining", idn: "Lantai 1: aula, altar Zhambala, ruang makan" },
@@ -574,8 +596,8 @@ window.KK_SOUND_SLOTS = [
   { id: "p_floor4", loop: 1, en: "Floor 4: ngondro rooms and lounge", idn: "Lantai 4: ruang ngondro dan lounge" },
   { id: "p_floor5", loop: 1, en: "Floor 5: Sakyamuni altar and exercise room", idn: "Lantai 5: altar Sakyamuni dan ruang olahraga" },
   { g: "Activities (play while the activity goes on)" },
-  { id: "a_puja", loop: 1, en: "A puja is going on", idn: "Puja sedang berlangsung", note: "Repeats until the puja ends. Other music gets quieter." },
-  { id: "a_meditate", loop: 1, en: "Meditating", idn: "Bermeditasi", note: "Repeats until you stand up. Other music gets quieter." },
+  { id: "a_puja", loop: 1, en: "A puja is going on", idn: "Puja sedang berlangsung", note: "Repeats until the puja ends. Only this song plays: place songs and lower activity songs are silenced." },
+  { id: "a_meditate", loop: 1, en: "Meditating", idn: "Bermeditasi", note: "Repeats until you stand up. Only this song plays: place songs are silenced." },
   { id: "a_walk", loop: 1, en: "Walking (footsteps)", idn: "Berjalan (langkah kaki)", note: "Repeats while your character is moving." },
   { id: "a_eat", loop: 1, en: "Eating and drinking the Kalpe", idn: "Makan dan minum Kalpe" },
   { id: "a_prostrate", loop: 1, en: "Prostrating (Namaskara)", idn: "Bersujud (Namaskara)" },
@@ -584,7 +606,7 @@ window.KK_SOUND_SLOTS = [
   { id: "a_wash", en: "Washing hands or dishes", idn: "Cuci tangan atau piring", note: "Plays once." },
   { id: "a_instrument", en: "Playing the instruments", idn: "Memainkan alat musik", note: "Plays once." },
   { id: "a_donate", en: "Opening the Donation Box", idn: "Membuka kotak donasi", note: "Plays once." },
-  { id: "a_surchod", en: "Sur-chod puja at the bonfire", idn: "Puja Sur-chod di api unggun", note: "Plays once." },
+  { id: "a_surchod", loop: 1, en: "Sur-chod puja at the bonfire", idn: "Puja Sur-chod di api unggun", note: "Repeats while the puja at the bonfire goes on. Only this song plays then (the bonfire song is silenced). If empty, the \"A puja is going on\" song is used." },
   { id: "a_lift", en: "Using the lift", idn: "Memakai lift", note: "Plays once." },
   { id: "a_stairs", en: "Climbing the stairs", idn: "Naik tangga", note: "Plays once. Replaces the three footstep thuds." },
   { g: "Sound effects (replace the built-in sounds)" },
@@ -1040,7 +1062,7 @@ window.KK_DEFAULTS.sounds = {};
     { id: "mudras", label: "Hand mudras (3D center)", key: "mudras" },
     { id: "zhambala", label: "Zhambala picture (3D center)", key: "zhambala" },
     { id: "sakyamuni", label: "Sakyamuni picture (3D center)", key: "sakyamuni" },
-    { id: "sounds", label: "🎵 Sounds & songs (3D center)", custom: openSounds },
+    { id: "sounds", label: "🎵 Sounds & songs", custom: openSounds },
     { id: "payments", label: "Payment notices", custom: openPayments },
     { g: "Account" },
     { id: "account", label: "Password & sign out", custom: openAccount }
@@ -1174,7 +1196,7 @@ window.KK_DEFAULTS.sounds = {};
         '<div class="sn-btns"><button type="button" class="btn small" data-up>' + (has ? "Replace file" : "Upload a song or sound") + "</button>" + (has ? ' <button type="button" class="btn small danger" data-rm>Remove</button>' : "") + "</div></div></div>";
     });
     panel.innerHTML = "<h1>Sounds &amp; songs</h1>" +
-      '<p class="muted">Upload a song or sound (MP3, M4A, OGG or WAV, up to 20 MB) for each place or activity. A slot left empty keeps the built-in sound. Visitors hear a place song while they are in that place, activity sounds while they do it, and the speaker button in the 3D center mutes everything. Press <b>Save all</b> when you are done.</p>' +
+      '<p class="muted">Upload a song or sound (MP3, M4A, OGG or WAV, up to 20 MB) for the main page, each place or activity. A slot left empty keeps the built-in sound. Visitors hear a place song while they are in that place, activity sounds while they do it, and the speaker button in the 3D center mutes everything. Press <b>Save all</b> when you are done.</p>' +
       '<input type="file" id="snFile" accept="audio/*" hidden>' + rows +
       '<div class="sn-save"><button type="button" class="btn primary" id="snSave"' + (sn.dirty ? "" : " disabled") + ">Save all</button> <span class=\"muted\">" + filled + " of " + total + " slots filled" + (sn.dirty ? " · unsaved changes" : "") + "</span></div>";
     var cur = null, file = $("#snFile");
