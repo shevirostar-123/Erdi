@@ -592,6 +592,7 @@ body.home3d .nav:not(.solid) { background: linear-gradient(rgba(8, 6, 22, .72), 
 @keyframes kkSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #load3d i { animation-duration: 3s; } }
 #kkGfx { gap: 6px; } #kkGfx button { padding: 7px 12px; line-height: 1.25; } #kkGfx small { opacity: .85; font-size: .78rem; } #kkGfx span { font-size: 1.1rem; }
+.kk-spd{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.kk-spd button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px!important;line-height:1.15}.kk-spd span{font-size:1.15rem}.kk-spd small{font-size:.68rem}
 
 </style>
 </head>
@@ -4065,7 +4066,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var FN = [["Forecourt · ERDI Karma Kagyu Center", "Halaman depan · ERDI Karma Kagyu Center"], ["Floor 1 · Zhambala altar, bookshop, dining", "Lantai 1 · Altar Zhambala, toko buku, makan"], ["Floor 2 · Puja Room", "Lantai 2 · Ruang Puja"], ["Floor 3 · Sangha dining, rest & meetings", "Lantai 3 · Makan Sangha, istirahat & rapat"], ["Floor 4 · Private pujas & Ngondro", "Lantai 4 · Puja pribadi & Ngondro"], ["Floor 5 · Exercise room & Sakyamuni altar", "Lantai 5 · Olahraga & altar Sakyamuni"]];
     function renderTop() {
       $h("hBack").textContent = "← " + t("Overview", "Ringkasan"); $h("hLift").textContent = "🛗 " + t("Lift", "Lift");
-      $h("hGfx").textContent = "⚙️"; $h("hGfx").title = t("Graphics quality", "Kualitas grafis"); $h("hSnd").textContent = muted ? "🔇" : "🔊"; $h("hSnd").title = muted ? t("Sound on", "Suara nyala") : t("Sound off", "Suara mati");
+      $h("hGfx").textContent = "⚙️"; $h("hGfx").title = t("Settings: graphics and speed", "Pengaturan: grafis dan kecepatan"); $h("hSnd").textContent = muted ? "🔇" : "🔊"; $h("hSnd").title = muted ? t("Sound on", "Suara nyala") : t("Sound off", "Suara mati");
       var rm = W.rainMode || "auto"; $h("hRain").textContent = rm === "rain" ? "🌧️" : rm === "dry" ? "🌤️" : "🌦️"; $h("hRain").title = t("Weather: ", "Cuaca: ") + (rm === "rain" ? t("rain", "hujan") : rm === "dry" ? t("dry", "kering") : t("auto (rainy season)", "otomatis (musim hujan)")); var day = state.todGoal > 0.5; $h("hDay").textContent = day ? "🌙" : "☀️"; $h("hDay").title = day ? t("Switch to night", "Ganti ke malam") : t("Switch to day", "Ganti ke siang");
       $h("hLook").textContent = "🧍 " + t("Look", "Tampilan"); $h("hPhone").textContent = "📱 " + t("Phone", "Ponsel"); $h("hChat").textContent = "💬 " + t("Chat", "Chat"); $h("hName").textContent = "✎ " + (myName || t("Your name", "Nama Anda")); var pn = W.cur === 0 && atTergar() ? ["Tergar Meditation Center · Jakarta", "Tergar Meditation Center · Jakarta"] : FN[W.cur]; $h("hPlace").textContent = t(pn[0], pn[1]);
     }
@@ -4191,13 +4192,16 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
     /* ---- lift ---- */
     var GFXL = [["auto", "🔄", "Automatic", "Otomatis", "Adjusts itself to keep the picture smooth", "Menyesuaikan sendiri agar gambar tetap lancar"], ["low", "🔋", "Low", "Rendah", "Fastest, blurry picture. For old phones", "Paling cepat, gambar agak buram. Untuk HP lama"], ["med", "🙂", "Medium", "Sedang", "Balanced speed and sharpness", "Seimbang antara lancar dan tajam"], ["high", "✨", "High", "Tinggi", "Sharp picture. Needs a good phone", "Gambar tajam. Perlu HP yang bagus"], ["ultra", "💎", "Ultra", "Ultra", "Sharpest, uses the most power and may lag", "Paling tajam, paling boros dan bisa patah-patah"]];
+    var SPDL = [[0.5, "🐢", "Slow", "Pelan"], [0.75, "🚶", "Easy", "Santai"], [1, "🙂", "Normal", "Normal"], [1.5, "🏃", "Fast", "Cepat"], [2, "⚡", "Very fast", "Sangat cepat"]];
     function openGfx() {
-      var cur = c.getGfx ? c.getGfx() : "auto";
-      var w = openCard('<h3>⚙️ ' + t("Graphics quality", "Kualitas grafis") + '</h3><p class="kk-mean">' + esc(t("Pick what looks good and runs smoothly on your device. Your choice is remembered.", "Pilih yang tampil bagus dan lancar di perangkat Anda. Pilihan Anda diingat.")) + '</p><div class="kk-offs" id="kkGfx">' +
-        GFXL.map(function (g) { return '<button type="button" data-g="' + g[0] + '"' + (g[0] === cur ? ' class="kk-sel"' : "") + "><span>" + g[1] + "</span><b>" + esc(t(g[2], g[3])) + "</b><br><small>" + esc(t(g[4], g[5])) + "</small></button>"; }).join("") + '</div><p class="kk-mean" id="kkGfxInfo"></p><div class="kk-btns"><button type="button" data-no="1">' + t("Close", "Tutup") + '</button></div><button type="button" class="kk-x" aria-label="Close">×</button>', "kk-keep");
+      var cur = c.getGfx ? c.getGfx() : "auto", curS = c.getSpd ? c.getSpd() : 1;
+      var w = openCard('<h3>⚙️ ' + t("Settings", "Pengaturan") + '</h3><h4>🖼️ ' + t("Graphics quality", "Kualitas grafis") + '</h4><p class="kk-mean">' + esc(t("Pick what looks good and runs smoothly on your device.", "Pilih yang tampil bagus dan lancar di perangkat Anda.")) + '</p><div class="kk-offs" id="kkGfx">' +
+        GFXL.map(function (g) { return '<button type="button" data-g="' + g[0] + '"' + (g[0] === cur ? ' class="kk-sel"' : "") + "><span>" + g[1] + "</span><b>" + esc(t(g[2], g[3])) + "</b><br><small>" + esc(t(g[4], g[5])) + "</small></button>"; }).join("") + '</div><p class="kk-mean" id="kkGfxInfo"></p><h4>🚶 ' + t("Walking speed", "Kecepatan jalan") + '</h4><p class="kk-mean">' + esc(t("How fast your character walks, runs and rides.", "Seberapa cepat karakter Anda berjalan, berlari dan berkendara.")) + '</p><div class="kk-spd" id="kkSpd">' +
+        SPDL.map(function (g) { return '<button type="button" data-s="' + g[0] + '"' + (Math.abs(g[0] - curS) < 0.01 ? ' class="kk-sel"' : "") + "><span>" + g[1] + "</span><small>" + esc(t(g[2], g[3])) + "</small></button>"; }).join("") + '</div><div class="kk-btns"><button type="button" data-no="1">' + t("Close", "Tutup") + '</button></div><button type="button" class="kk-x" aria-label="Close">×</button>', "kk-keep");
       function info() { var i = c.gfxInfo ? c.gfxInfo() : null; var el = w.querySelector("#kkGfxInfo"); if (el && i) el.textContent = t("Now drawing ", "Sekarang menggambar ") + i.w + "×" + i.h + " px"; }
       info();
       w.querySelectorAll("[data-g]").forEach(function (b) { b.addEventListener("click", function () { var v = b.getAttribute("data-g"); if (c.setGfx) c.setGfx(v); w.querySelectorAll("[data-g]").forEach(function (x) { x.classList.toggle("kk-sel", x === b); }); setTimeout(info, 100); }); });
+      w.querySelectorAll("[data-s]").forEach(function (b) { b.addEventListener("click", function () { var v = parseFloat(b.getAttribute("data-s")); if (c.setSpd) c.setSpd(v); w.querySelectorAll("[data-s]").forEach(function (x) { x.classList.toggle("kk-sel", x === b); }); }); });
       w.querySelectorAll("[data-no],.kk-x").forEach(function (b) { b.addEventListener("click", closePanel); });
     }
     function openLift() {
@@ -5613,6 +5617,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
     var renderer = new THREE.WebGLRenderer({ antialias: !narrow && (window.devicePixelRatio || 1) < 1.25, alpha: false, powerPreference: "high-performance" });
     var dpr0 = window.devicePixelRatio || 1, autoMax = Math.min(dpr0, narrow ? 1.25 : 1.5), maxPR = autoMax, curPR = maxPR, frameEma = 16;
+    var spdMul = 1; try { var sm0 = parseFloat(localStorage.getItem("kk_spd")); if (sm0 >= 0.4 && sm0 <= 2.5) spdMul = sm0; } catch (e) {}
     var GFX = { low: 0.6, med: 0.9, high: Math.min(dpr0, 1.5), ultra: Math.min(dpr0, 2.25) }, gfx = "auto";
     try { var g0 = localStorage.getItem("kk_gfx"); if (g0 === "low" || g0 === "med" || g0 === "high" || g0 === "ultra") gfx = g0; } catch (e) {}
     function applyGfx() { maxPR = gfx === "auto" ? autoMax : GFX[gfx]; curPR = maxPR; renderer.setPixelRatio(curPR); if (typeof resize === "function") resize(); }
@@ -5919,7 +5924,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
     /* ---------- the world (building, street) and its interface (HUD, prayers) ---------- */
     var W = KK3D._world({ applyLook: applyLook, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, makePerson: makePerson, SKINS: SKINS, setPose: setPose, setSit: setSit, animateWalker: animateWalker, blob: blob, label: label, R: R, hitTargets: hitTargets, envTex: envTex, mGoldB: mGoldB, mRobe: mRobe, pushOut: function (p, r, cols) { pushOut(p, r, cols); } });
-    var E = KK3D._ui({ applyLook: applyLook, DEFAULT_LOOK: DEFAULT_LOOK, SKINS: SKINS, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, me: me, player: player, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, hemi: hemi, ambient: ambient, sunLight: sunLight, setPose: setPose, goals: goals, narrow: narrow, goNear: goNear, getYaw: function () { return userYaw; }, setSit: setSit, snapRig: function () { snapRig(); }, getYaw: function () { return userYaw; }, setSit: setSit, setYaw: setYaw, applyTod: function (t) { applyTod(t); }, setDayGoal: function (d) { state.todGoal = d ? 1 : 0; }, getGfx: function () { return gfx; }, setGfx: function (v) { gfx = v; try { localStorage.setItem("kk_gfx", v); } catch (e) {} applyGfx(); }, gfxInfo: function () { return { pr: curPR, dpr: dpr0, w: renderer.domElement.width, h: renderer.domElement.height }; } }, W);
+    var E = KK3D._ui({ applyLook: applyLook, DEFAULT_LOOK: DEFAULT_LOOK, SKINS: SKINS, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, me: me, player: player, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, hemi: hemi, ambient: ambient, sunLight: sunLight, setPose: setPose, goals: goals, narrow: narrow, goNear: goNear, getYaw: function () { return userYaw; }, setSit: setSit, snapRig: function () { snapRig(); }, getYaw: function () { return userYaw; }, setSit: setSit, setYaw: setYaw, applyTod: function (t) { applyTod(t); }, setDayGoal: function (d) { state.todGoal = d ? 1 : 0; }, getGfx: function () { return gfx; }, getSpd: function () { return spdMul; }, setSpd: function (v) { spdMul = v; try { localStorage.setItem("kk_spd", String(v)); } catch (e) {} }, setGfx: function (v) { gfx = v; try { localStorage.setItem("kk_gfx", v); } catch (e) {} applyGfx(); }, gfxInfo: function () { return { pr: curPR, dpr: dpr0, w: renderer.domElement.width, h: renderer.domElement.height }; } }, W);
     if (window.KK_MODE === "tergar" && W.tgSpawn) { me.x = W.tgSpawn.stopT[0]; me.z = W.tgSpawn.stopT[1]; me.rot = Math.PI; }
 
     function resize() {
@@ -6045,14 +6050,19 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         if (d < (me.afterR || 0.45)) { var fn = me.after; me.target = null; me.after = null; me.afterR = 0; if (fn) fn(); }
         else { wishX = dx / d; wishZ = dz / d; spd = (d > 14 ? 7 : 4.4) * (me.ride ? me.ride.spd * 0.8 : 1); }
       }
+      spd *= spdMul;
       var k = 1 - Math.exp(-dt * (me.ride ? 4.5 : 10));
       me.vx += (wishX * spd - me.vx) * k; me.vz += (wishZ * spd - me.vz) * k;
-      var p = { x: me.x + me.vx * dt, z: me.z + me.vz * dt };
+      var steps = Math.max(1, Math.ceil(Math.hypot(me.vx, me.vz) * dt / 0.3));
+      for (var si = 0; si < steps; si++) {
+      var p = { x: me.x + me.vx * dt / steps, z: me.z + me.vz * dt / steps };
       if (blocked(p.x, p.z)) { if (!blocked(p.x, me.z)) p.z = me.z; else if (!blocked(me.x, p.z)) p.x = me.x; else { p.x = me.x; p.z = me.z; me.vx = me.vz = 0; if (me.target) { me.target = null; me.after = null; } } }
       if (me.ride && me.yardNo && performance.now() - me.yardNo < 150 && performance.now() - (me.yardMsg || 0) > 7000) { me.yardMsg = performance.now(); E.rideNo && E.rideNo(); }
       pushOut(p, me.ride ? me.ride.rad : 0.42);
       if (blocked(p.x, p.z)) { p.x = me.x; p.z = me.z; }
       me.x = p.x; me.z = p.z;
+        if (!me.vx && !me.vz) break;
+      }
       var sp = Math.hypot(me.vx, me.vz);
       if (sp > 0.6 && !me.ride) { if (player.pose !== "idle") player.pose = "idle"; E.cancel && E.cancel(); }
       if (sp > 0.3) { var want = Math.atan2(me.vx, me.vz); me.rot += angDiff(me.rot, want) * (1 - Math.exp(-dt * (me.ride ? 5 : 9))); }
