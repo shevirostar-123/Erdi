@@ -6118,7 +6118,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (!state.visible || document.hidden) { state.last = now; return; }
       var raw = Math.min(0.1, (now - state.last) / 1000); state.last = now; dtS += (raw - dtS) * 0.25; var dt = Math.min(0.05, dtS);
       frameEma += (raw * 1000 - frameEma) * 0.06; state.pt = (state.pt || 0) + raw;
-      if (state.pt > 0.6) { state.pt = 0; var np = curPR; if (frameEma > 19 && curPR > 0.6) np = Math.max(0.6, curPR * 0.85); else if (frameEma < 13 && curPR < maxPR) np = Math.min(maxPR, curPR * 1.08); if (Math.abs(np - curPR) > 0.01) { curPR = np; renderer.setPixelRatio(curPR); resize(); } }
+      if (state.pt > 0.6) { state.pt = 0; state.cool = Math.max(0, (state.cool || 0) - 0.6); var np = curPR, lo = Math.min(maxPR, 0.95); if (frameEma > 23 && curPR > lo) { np = Math.max(lo, curPR * 0.9); state.cool = 5; } else if (frameEma < 18.6 && curPR < maxPR && state.cool <= 0) np = Math.min(maxPR, curPR * 1.1); if (Math.abs(np - curPR) > 0.01) { curPR = np; renderer.setPixelRatio(curPR); resize(); } }
       state.t += dt; var t = state.t;
       state.idle += dt;
       if (Math.abs(state.tod - state.todGoal) > 0.001 || W.rainDirty) { W.rainDirty = false; state.tod += clamp(state.todGoal - state.tod, -dt * 0.45, dt * 0.45); applyTod(state.tod); }
