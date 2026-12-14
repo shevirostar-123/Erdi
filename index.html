@@ -4586,7 +4586,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var origChant = sfx.chant; sfx.chant = function (on) { if (SND.has("s_chant")) { SND.loop("s_chant", !!on, 1.5); return; } if (on && SND.exclusive()) return origChant.call(this, false); return origChant.apply(this, arguments); };
     }
     var ACTSND = { donate: "a_donate", play: "a_instrument", wash: "a_wash", washleft: "a_wash", dishwash: "a_wash", drinkwater: "a_drink", lift: "a_lift", up: "a_stairs", down: "a_stairs" };
-    var sndT = 0, sndPlace = null, sndPos = null, sndWalk = false, sndSeat = false, drinkUntil = 0;
+    var pjChantOn = false, sndT = 0, sndPlace = null, sndPos = null, sndWalk = false, sndSeat = false, drinkUntil = 0;
     function sndPoll(dt) {
       if (!SND) return; sndT += dt; if (sndT < 0.25) return; sndT = 0;
       var pl = W.cur === 0 ? "p_forecourt" : (W.cur >= 1 && W.cur <= 5 ? "p_floor" + W.cur : "");
@@ -4596,8 +4596,11 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var seated = !!me.seated; if (seated && !sndSeat) SND.once("a_sit"); sndSeat = seated;
       SND.loop("a_eat", player.pose === "eat" && Date.now() > drinkUntil, 0.4);
       SND.loop("a_prostrate", player.pose === "prone", 0.4);
-      var scSong = !!pj.on && pj.venue === 0 && SND.has("a_surchod");   /* the puja at the bonfire uses the sur-chod song if one is uploaded */
-      SND.loop("a_surchod", scSong, 1.5); SND.loop("a_puja", !!pj.on && !scSong, 1.5);
+      /* the puja is only heard where it is held: walk away and only the place's own song plays */
+      var pjNear = !!pj.on && pjHere();
+      if (pj.on && (pj.phase === "chant" || pj.phase === "chant2") && pjNear !== pjChantOn) { pjChantOn = pjNear; if (!prayRunning) sfx.chant(pjNear); }
+      var scSong = pjNear && pj.venue === 0 && SND.has("a_surchod");   /* the puja at the bonfire uses the sur-chod song if one is uploaded */
+      SND.loop("a_surchod", scSong, 1.5); SND.loop("a_puja", pjNear && !scSong, 1.5);
       if (SND.exclusive() && chantNodes) origChant.call(sfx, false);   /* the built-in humming stops while a song plays */
       SND.loop("a_meditate", !!med, 1.5);
     }
@@ -5252,7 +5255,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       W.pjStart(venue); sfx.bell(); sfx.cymbal && sfx.cymbal(); sfx.bowl();
       toast(venue === 0 ? t("The sur-chod puja is starting! Everyone gathers around the bonfire 🔥", "Puja sur-chod dimulai! Semua berkumpul di sekitar api unggun 🔥") : t("The puja is starting! Everyone gathers in the Puja Room 🙏", "Puja dimulai! Semua berkumpul di Ruang Puja 🙏"), 5200);
       pjRefresh();
-      pjAt(45000, function () { pj.phase = "chant"; W.pjPhase("chant"); sfx.chant(true); sfx.bowl(196); toast(t("Chanting together 🎶  Join in.", "Melantun bersama 🎶  Ikutlah."), 4200); pjRefresh(); });
+      pjAt(45000, function () { pj.phase = "chant"; W.pjPhase("chant"); pjChantOn = pjHere(); sfx.chant(pjChantOn); sfx.bowl(196); toast(t("Chanting together 🎶  Join in.", "Melantun bersama 🎶  Ikutlah."), 4200); pjRefresh(); });
       var chantBub = function () { if (pj.phase === "chant" || pj.phase === "chant2") { var a = seatedCrew(), p = a[Math.floor(Math.random() * a.length)]; if (p) say(p, pick(["Om Mani Padme Hum 🙏", "Om Ah Hum 🙏", "Karmapa Khyenno 🙏"]), 3200); } if (pj.on) pjAt(7000, chantBub); }; pjAt(50000, chantBub);
       var talk = [["Let us remember why we practise: for the benefit of all beings.", "Mari ingat mengapa kita berlatih: demi manfaat semua makhluk."], ["Offering Kalpe makes the merit of this puja grow.", "Persembahan Kalpe menambah kebajikan puja ini."], ["Recite the Kalpe mantra before you enjoy it.", "Bacalah mantra Kalpe sebelum menikmatinya."]];
       pjAt(115000, function () { pj.phase = "speech"; W.pjPhase("speech"); sfx.chant(false); pjRefresh(); toast(t("The Puja Leader speaks · Pijen translates", "Pemimpin Puja berbicara · Pijen menerjemahkan"), 4200); });
@@ -5267,7 +5270,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         var wait = function (n) { if (pj.recited || n >= 45 || !pjHere()) { enjoy(); } else pjAt(1000, function () { wait(n + 1); }); }; pjAt(12000, function () { wait(12); });
       });
       function enjoy() { if (pj.phase !== "mantra") return; pj.phase = "enjoy"; W.pjPhase("enjoy"); sfx.bowl(); pjRefresh(); toast(pj.recited || !pjHere() ? t("Now everyone enjoys the Kalpe 😋", "Sekarang semua menikmati Kalpe 😋") : t("Everyone enjoys the Kalpe. Recite the mantra first, then you may too.", "Semua menikmati Kalpe. Bacalah mantra dulu, lalu Anda boleh menikmatinya."), 5000); var a = seatedCrew(); a.slice(0, 4).forEach(function (p, i) { setTimeout(function () { if (pj.on) say(p, "😋", 2200); }, 2000 + i * 2500 * E.pujaK); }); pjAt(32000, function () { if (pj.phase === "enjoy") toChant2(); }); }
-      function toChant2() { if (pj.phase === "chant2" || !pj.on) return; pj.phase = "chant2"; W.pjPhase("chant2"); W.pjTake(player); sfx.chant(true); toast(t("Dedication chanting 🙏  Dedicate the merit to all beings.", "Lantunan dedikasi 🙏  Dedikasikan kebajikan untuk semua makhluk."), 5000); pjRefresh(); try { riseLines(prayerLinesOf("dedication"), function (l) { return 2600 + l.length * 40; }, "#ffe9a8", function () { return pj.on && pj.phase === "chant2"; }, true); } catch (e) {} pjAt(40000, function () { E.pujaEnd(false); }); }
+      function toChant2() { if (pj.phase === "chant2" || !pj.on) return; pj.phase = "chant2"; W.pjPhase("chant2"); W.pjTake(player); pjChantOn = pjHere(); sfx.chant(pjChantOn); toast(t("Dedication chanting 🙏  Dedicate the merit to all beings.", "Lantunan dedikasi 🙏  Dedikasikan kebajikan untuk semua makhluk."), 5000); pjRefresh(); try { riseLines(prayerLinesOf("dedication"), function (l) { return 2600 + l.length * 40; }, "#ffe9a8", function () { return pj.on && pj.phase === "chant2"; }, true); } catch (e) {} pjAt(40000, function () { E.pujaEnd(false); }); }
       pj.toChant2 = toChant2;
     };
     E.kalpeToggle = function () {
