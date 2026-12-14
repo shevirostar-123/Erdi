@@ -2711,11 +2711,11 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       function wallZ(x0, x1, z, h) { bx(g, x1 - x0, h || 2.5, 0.12, (x0 + x1) / 2, (h || 2.5) / 2, z, mWallW); rc(4, x0, x1, z - 0.12, z + 0.12); }
       // private puja rooms (right strip, altar on the right wall)
       [[-2, -9, "priv1"], [-9, -16, "priv2"]].forEach(function (r, i) {
-        var zc = (r[0] + r[1]) / 2; wallZ(2.4, 5, r[1]); if (i === 0) wallZ(2.4, 5, -2.0); doorWall(4, g, 2.4, r[0], r[1], zc - 1.6, 1.2);
+        var zc = (r[0] + r[1]) / 2; wallZ(1.1, 5, r[1]); if (i === 0) wallZ(1.1, 5, -2.0); if (i === 1) wallZ(1.1, 2.4, r[1]); doorWall(4, g, 1.1, r[0], r[1], zc - 1.6, 1.2);
         bx(g, 0.5, 0.8, 2.2, 4.7, 0.4, zc, M(0x7a1a28)); bx(g, 0.56, 0.08, 2.3, 4.7, 0.84, zc, mGoldI); var tb = bigBuddha(g, 4.6, 0.88, zc, 0.62, i ? dyedGold(0xf4f6ff) : null, -Math.PI / 2); [-0.7, 0.7].forEach(function (d) { candle(g, 4.55, 0.88, zc + d, 1, 0.9); });
-        cy(g, 0.36, 0.36, 0.14, 3.4, 0.08, zc - 0.6, M(0xb0282e), 14); cy(g, 0.36, 0.36, 0.14, 3.4, 0.08, zc + 0.6, M(0xd9a441), 14); bx(g, 0.7, 0.35, 0.5, 3.9, 0.18, zc, mWoodD);
-        var tx = cvTex(320, 64, function (q, w, h) { q.fillStyle = "#3a1a28"; q.fillRect(0, 0, w, h); q.fillStyle = "#f6dc9a"; q.font = "bold 26px Georgia"; q.textAlign = "center"; q.fillText("Puja Pribadi " + (i + 1), 160, 42); }); pl(g, 1.5, 0.3, 2.34, 2.75, zc, new THREE.MeshBasicMaterial({ map: tx }), -Math.PI / 2);
-        rc(4, 4.35, 5.0, zc - 1.2, zc + 1.2); st(4, r[2], 3.5, zc, 1.7, 4.7, zc); hit(g, 4, r[2], 2.4, 1.6, 2.4, 3.8, 0.8, zc);
+        cy(g, 0.36, 0.36, 0.14, 2.3, 0.08, zc - 0.6, M(0xb0282e), 14); cy(g, 0.36, 0.36, 0.14, 2.3, 0.08, zc + 0.6, M(0xd9a441), 14); bx(g, 0.7, 0.35, 0.5, 3.3, 0.18, zc, mWoodD);
+        var tx = cvTex(320, 64, function (q, w, h) { q.fillStyle = "#3a1a28"; q.fillRect(0, 0, w, h); q.fillStyle = "#f6dc9a"; q.font = "bold 26px Georgia"; q.textAlign = "center"; q.fillText("Puja Pribadi " + (i + 1), 160, 42); }); pl(g, 1.5, 0.3, 1.04, 2.75, zc, new THREE.MeshBasicMaterial({ map: tx }), -Math.PI / 2);
+        rc(4, 4.35, 5.0, zc - 1.2, zc + 1.2); st(4, r[2], 2.5, zc, 1.7, 4.7, zc); hit(g, 4, r[2], 2.4, 1.6, 2.4, 3.8, 0.8, zc);
       });
       // extra rest rooms (back right)
       [[-16, -20.4, "rest4a"], [-20.4, -24.9, "rest4b"]].forEach(function (r, i) {
@@ -2884,7 +2884,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     W.f2seats.forEach(function (q) { seat(2, q.x, 0.17, q.z, Math.PI); });
     [[1.4, -3.2], [1.4, -5.6], [1.4, -8.0]].forEach(function (q) { for (var k = 0; k < 4; k++) { seat(3, q[0] - 1.65 + k * 1.1, 0.45, q[1] + 0.8, Math.PI); seat(3, q[0] - 1.65 + k * 1.1, 0.45, q[1] - 0.8, 0); } });
     for (var kk = 0; kk < 5; kk++) { seat(3, -2.8, 0.46, -17.6 - kk * 1.2, Math.PI / 2); seat(3, -0.4, 0.46, -17.6 - kk * 1.2, -Math.PI / 2); }
-    [-5.5, -12.5].forEach(function (zc) { [-0.6, 0.6].forEach(function (d) { seat(4, 5.9, 0.17, zc + d, Math.PI / 2); }); });
+    [-5.5, -12.5].forEach(function (zc) { [-0.6, 0.6].forEach(function (d) { seat(4, 5.8, 0.17, zc + d, Math.PI / 2); }); });
     [-2.0, -1.4, -0.8].forEach(function (x) { seat(4, x, 0.46, -2.0, Math.PI); }); [-3.6, -4.2, -4.8].forEach(function (z) { seat(4, 1.3, 0.46, z, -Math.PI / 2); });
     seat(5, 3.4, 0.6, -17.8, -Math.PI / 2); seat(5, 3.4, 0.6, -18.4, -Math.PI / 2);
     // thangkas on the remaining floors (stylised deities and symbols only)
@@ -4704,7 +4704,32 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function goTo(s, fn) { c.goNear(s.x, s.z, function () { if (s.fx != null) faceTo(s.fx, s.fz); fn && fn(); }); }
     var seqTok = 0, namaCount = 0;
     var proneGoal = 0, proneK = 2, proneAct = false, proneSeen = false, pr = 0;
-    function prostrations(n, done2) {
+    /* a full prostration lies about 2.4 m long in the facing direction: make sure nothing (table, dais, statue, wall) is in the way, else step back first */
+    function proneFree(px, pz, rot) {
+      var cols = W.cols[W.cur] || [], fx = Math.sin(rot), fz = Math.cos(rot), sx = fz, sz = -fx;
+      for (var a = -0.3; a <= 2.45; a += 0.2) for (var b = -0.4; b <= 0.4; b += 0.4) {
+        var x = px + fx * a + sx * b, z = pz + fz * a + sz * b; if (W.blocked(x, z)) return false;
+        for (var i = 0; i < cols.length; i++) { var q = cols[i]; if (q.t === "c") { if (Math.hypot(x - q.x, z - q.z) < q.r + 0.08) return false; } else if (x > q.x0 - 0.08 && x < q.x1 + 0.08 && z > q.z0 - 0.08 && z < q.z1 + 0.08) return false; }
+      }
+      return true;
+    }
+    function legFree(ax, az, bx, bz) {
+      var cols = W.cols[W.cur] || [], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.2);
+      for (var k = 1; k <= n; k++) { var x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n; if (W.blocked(x, z)) return false; if (Math.hypot(x - ax, z - az) < 0.7) continue; for (var i = 0; i < cols.length; i++) { var q = cols[i]; if (q.t === "c") { if (Math.hypot(x - q.x, z - q.z) < q.r + 0.3) return false; } else { var qx = Math.max(q.x0, Math.min(x, q.x1)), qz = Math.max(q.z0, Math.min(z, q.z1)); if (Math.hypot(x - qx, z - qz) < 0.3) return false; } } }
+      return true;
+    }
+    function clearForProne(cont) {
+      var rot = me.rot, bx0 = -Math.sin(rot), bz0 = -Math.cos(rot);
+      if (proneFree(me.x, me.z, rot)) { cont(); return; }
+      for (var d = 0.2; d <= 4.2; d += 0.2) {
+        var nx = me.x + bx0 * d, nz = me.z + bz0 * d;
+        if (proneFree(nx, nz, rot) && legFree(me.x, me.z, nx, nz)) { toast(t("Stepping back to make room to prostrate.", "Mundur sedikit agar ada ruang untuk bersujud."), 2400); c.goNear(nx, nz, function () { me.vx = me.vz = 0; me.rot = rot; player.g.rotation.y = rot; cont(); }, 0.25); return; }
+      }
+      toast(t("Not enough open floor here to prostrate. Try a bigger open space in front of the altar.", "Lantai di sini kurang lapang untuk bersujud. Cari tempat yang lebih luas di depan altar."), 4200);
+    }
+    E.proneFree = proneFree;
+    function prostrations(n, done2) { E.cancel(); clearForProne(function () { prostrations0(n, done2); }); }
+    function prostrations0(n, done2) {
       E.cancel(); anchorHere(); var tok = ++seqTok, i2 = 0;
       function at(ms, fn) { setTimeout(function () { if (tok === seqTok) fn(); }, ms); }
       (function one() {
