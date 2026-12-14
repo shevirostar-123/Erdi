@@ -7691,15 +7691,18 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 @keyframes kiPop{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}\
 @keyframes kiFlash{0%{opacity:0}55%{opacity:.95}100%{opacity:0}}\
 @media (max-width:560px){#kkIntro .ki-top{top:62px}#kkIntro .ki-stage{inset:104px 0 84px}#kkIntro .ki-chips.line:before{display:none}#kkIntro .ki-nav button.nb{min-width:72px;padding:.5rem .8rem}}\
-#kkIntro .ki-dock{position:absolute;left:50%;top:50%;width:min(76vh,580px,92vw);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity 1.6s ease;-webkit-mask-image:radial-gradient(circle,#000 54%,transparent 71%);mask-image:radial-gradient(circle,#000 54%,transparent 71%)}\
-#kkIntro .ki-dock.on{opacity:.5}\
-#kkIntro .ki-dock.end{opacity:.72}\
-#kkIntro .ki-dock svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:scale(1.07);filter:blur(7px);transition:opacity 2.2s ease,transform 4s ease,filter 2.2s ease}\
-#kkIntro .ki-dock svg.cur{opacity:1;transform:scale(1);filter:none}\
-#kkIntro .ki-fname{position:absolute;left:0;right:0;bottom:92px;text-align:center;pointer-events:none;font-family:var(--display,serif);color:#f6dfa4;font-size:clamp(1.1rem,3vw,1.4rem);text-shadow:0 1px 14px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8);opacity:0;transition:opacity .7s ease;padding:0 12px}\
-#kkIntro .ki-fname.on{opacity:.95}\
-#kkIntro .ki-fname b{font-weight:600;letter-spacing:.02em}\
-#kkIntro .ki-fname i{display:block;font-size:.85em;opacity:.9;margin-top:.1rem}\
+#kkIntro .ki-pic{position:absolute;top:50%;width:clamp(84px,15vw,230px);aspect-ratio:3/4;transform:translateY(-58%);opacity:0;transition:opacity 1.6s ease;pointer-events:none;z-index:1}\
+#kkIntro .ki-pic.on{opacity:1}\
+#kkIntro .ki-pic.l{left:clamp(8px,2.6vw,52px)}\
+#kkIntro .ki-pic.r{right:clamp(8px,2.6vw,52px)}\
+#kkIntro .ki-pic .fr{position:absolute;inset:0;border:2px solid #e8b84b;border-radius:12px 12px 5px 5px;overflow:hidden;background:#150c1c;box-shadow:0 0 34px rgba(242,184,75,.32),0 10px 30px rgba(0,0,0,.6),inset 0 0 0 3px rgba(21,12,28,.7);transition:box-shadow 1.6s ease}\
+#kkIntro .ki-pic.end .fr{box-shadow:0 0 70px rgba(255,214,120,.85),0 10px 30px rgba(0,0,0,.6),inset 0 0 0 3px rgba(21,12,28,.7)}\
+#kkIntro .ki-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;opacity:0;transform:scale(1.07);transition:opacity 2.4s ease,transform 7s ease}\
+#kkIntro .ki-pic img.cur{opacity:1;transform:scale(1)}\
+#kkIntro .ki-pic .cap{position:absolute;left:-14%;right:-14%;top:100%;margin-top:.55rem;text-align:center;font-family:var(--display,serif);color:#f6dfa4;font-size:clamp(.8rem,1.5vw,1.05rem);line-height:1.25;text-shadow:0 1px 12px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8);transition:opacity .6s ease}\
+#kkIntro .ki-pic .cap b{display:block;font-weight:600}\
+#kkIntro .ki-pic .cap i{display:block;opacity:.85;font-size:.88em}\
+@media (max-width:700px){#kkIntro .ki-pic{top:15.5%;width:78px;transform:none}#kkIntro .ki-pic .cap{font-size:.7rem;left:-20%;right:-20%;margin-top:.3rem}#kkIntro .ki-pic .cap i{display:none}}\
 @media (prefers-reduced-motion:reduce){#kkIntro *{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}';
 
   /* ---------- content ---------- */
@@ -7826,81 +7829,66 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     go2(); if (S.ready && S.ready.then) S.ready.then(go2, go2);
   }
 
-  /* ---------- the faces of the lineage: slowly dissolve from one teacher to the next, ending with Sakyamuni Buddha ----------
-     Stylised portraits (original drawings in the style of the site, not photographs and not likenesses). */
-  var FACES = [
-    { n: "Ogyen Trinley Dorje", r: function () { return T("The 17th Karmapa · born 1985", "Karmapa ke-17 · lahir 1985"); }, hat: "crown", skin: "#c99572", robe: "#8e1f2f", robe2: "#e0a93a", bg: ["#5a2a52", "#170c24"] },
-    { n: "Rangjung Rigpe Dorje", r: function () { return T("The 16th Karmapa · 1924–1981", "Karmapa ke-16 · 1924–1981"); }, hat: "crown", skin: "#c18a66", robe: "#a42a2a", robe2: "#d9962c", bg: ["#5a3a2a", "#1a0e12"] },
-    { n: "Dusum Khyenpa", r: function () { return T("The 1st Karmapa · 1110–1193", "Karmapa ke-1 · 1110–1193"); }, hat: "crown", skin: "#c99a74", robe: "#7a1d1d", robe2: "#c98a2a", bg: ["#3d2a5a", "#120c22"] },
-    { n: "Gampopa", r: function () { return T("Physician and monk · 1079–1153", "Tabib dan biksu · 1079–1153"); }, hat: "cap", skin: "#c8956c", robe: "#9a2a2a", robe2: "#e6b84a", bg: ["#2f4a5a", "#0e1620"] },
-    { n: "Milarepa", r: function () { return T("Yogi and poet · 1052–1135", "Yogi dan penyair · 1052–1135"); }, hat: "short", ear: 1, skin: "#c08a64", robe: "#efe8d6", robe2: "#d8cfb8", bg: ["#2a4a44", "#0b1816"] },
-    { n: "Marpa", r: function () { return T("The Translator · 1012–1097", "Sang Penerjemah · 1012–1097"); }, hat: "bun", beard: 1, skin: "#c28c66", robe: "#6a4a2a", robe2: "#b98a4a", bg: ["#4a3a22", "#16100a"] },
-    { n: "Naropa", r: function () { return T("Scholar turned yogi · 1016–1100", "Cendekiawan menjadi yogi · 1016–1100"); }, hat: "bun", beads: 1, skin: "#8a5a3c", robe: "#a84a22", robe2: "#d99a3a", bg: ["#4a2a1c", "#150c0a"] },
-    { n: "Tilopa", r: function () { return T("Indian mahasiddha · 988–1069", "Mahasiddha India · 988–1069"); }, hat: "matted", fish: 1, stache: 1, skin: "#8f6140", robe: "#5a3a6a", robe2: "#c8923a", bg: ["#2a3a6a", "#0b0e20"] },
-    { n: "Sakyamuni Buddha", r: function () { return T("The Buddha · the source of it all", "Sang Buddha · sumber segalanya"); }, hat: "buddha", skin: "#e4b56a", robe: "#d98a1f", robe2: "#f0b84a", bg: ["#6a4a14", "#1a1006"], last: 1 }
-  ];
-  function faceSvg(f, i) {
-    var k = "kf" + i, h = f.hat, dk = "#2a1a14", hair = h === "buddha" ? "#243a8a" : "#1c1410", o = "";
-    o += '<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="' + k + 'b" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="' + f.bg[0] + '"/><stop offset="1" stop-color="' + f.bg[1] + '"/></radialGradient><radialGradient id="' + k + 'h" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>';
-    o += '<circle cx="100" cy="100" r="98" fill="url(#' + k + 'b)"/><circle cx="100" cy="100" r="97" fill="none" stroke="#e8b84b" stroke-opacity=".55" stroke-width="1.6"/>';
-    if (h === "buddha") o += '<circle cx="100" cy="90" r="64" fill="url(#' + k + 'h)"/><circle cx="100" cy="90" r="58" fill="none" stroke="#f6d27a" stroke-width="2.2" stroke-opacity=".9"/>';
-    else o += '<circle cx="100" cy="88" r="50" fill="url(#' + k + 'h)" opacity=".55"/>';
-    if (h === "matted") o += '<path d="M66 70 Q40 96 48 150 M72 74 Q54 110 60 156 M134 70 Q160 96 152 150 M128 74 Q146 110 140 156" stroke="' + hair + '" stroke-width="9" stroke-linecap="round" fill="none"/>';
-    if (h === "bun" || h === "matted") o += '<circle cx="100" cy="40" r="13" fill="' + hair + '"/><path d="M90 50 Q100 56 110 50" stroke="' + f.robe2 + '" stroke-width="3" fill="none"/>';
-    /* shoulders, robe, collar */
-    o += '<path d="M14 200 C24 150 64 140 100 140 C136 140 176 150 186 200 Z" fill="' + f.robe + '"/><path d="M68 141 L100 178 L132 141 L120 136 L100 158 L80 136 Z" fill="' + f.robe2 + '"/>';
-    if (h === "buddha") o += '<path d="M82 140 L100 172 L118 140 Z" fill="' + f.skin + '"/>';
-    if (f.beads) o += [0, 1, 2, 3, 4, 5, 6].map(function (j) { var a = 0.25 + j * 0.42; return '<circle cx="' + (100 - Math.cos(a) * 26).toFixed(1) + '" cy="' + (140 + Math.sin(a) * 18).toFixed(1) + '" r="3.2" fill="#f4ecd8"/>'; }).join("");
-    /* neck, ears, head */
-    o += '<path d="M88 118 h24 v26 q-12 9 -24 0 z" fill="' + f.skin + '"/><path d="M88 132 q12 8 24 0 v-8 h-24z" fill="#000" opacity=".12"/>';
-    var el = h === "buddha" ? 19 : 11;
-    o += '<ellipse cx="66" cy="' + (h === "buddha" ? 104 : 96) + '" rx="6.5" ry="' + el + '" fill="' + f.skin + '"/><ellipse cx="134" cy="' + (h === "buddha" ? 104 : 96) + '" rx="6.5" ry="' + el + '" fill="' + f.skin + '"/>';
-    o += '<ellipse cx="100" cy="92" rx="34" ry="40" fill="' + f.skin + '"/>';
-    /* hair / headwear */
-    if (h === "short") o += '<path d="M66 90 Q62 54 100 52 Q138 54 134 90 Q126 70 100 68 Q74 70 66 90Z" fill="' + hair + '"/>';
-    if (h === "bun" || h === "matted") o += '<path d="M66 90 Q62 54 100 52 Q138 54 134 90 Q126 72 100 70 Q74 72 66 90Z" fill="' + hair + '"/>';
-    if (h === "cap") o += '<path d="M64 76 Q100 26 136 76 Q100 62 64 76Z" fill="#e6b84a"/><path d="M64 76 Q100 62 136 76 L136 82 Q100 68 64 82Z" fill="#a42a2a"/>';
-    if (h === "crown") o += '<path d="M62 78 L65 42 L83 54 L100 26 L117 54 L135 42 L138 78 Q100 62 62 78Z" fill="#15121c"/><path d="M62 78 Q100 62 138 78 L138 86 Q100 70 62 86Z" fill="#e8b84b"/><circle cx="100" cy="56" r="4.2" fill="#e8b84b"/><circle cx="100" cy="56" r="1.8" fill="#b02a2a"/>';
-    if (h === "buddha") o += '<path d="M66 86 Q66 56 100 54 Q134 56 134 86 Q118 72 100 72 Q82 72 66 86Z" fill="' + hair + '"/><circle cx="100" cy="46" r="14" fill="' + hair + '"/><path d="M100 18 Q92 32 100 40 Q108 32 100 18Z" fill="#f6b43a"/>' + [[78, 66], [90, 60], [110, 60], [122, 66], [72, 76], [128, 76]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="3" fill="#33509e"/>'; }).join("") + '<circle cx="100" cy="76" r="2.4" fill="#c4302a"/>';
-    /* face */
-    o += '<path d="M80 84 q9 -5 18 -1 M102 83 q9 -4 18 1" stroke="' + dk + '" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M82 92 q8 6 16 0 M102 92 q8 6 16 0" stroke="' + dk + '" stroke-width="2.3" stroke-linecap="round" fill="none"/>';
-    o += '<path d="M100 96 q-4 11 0 15 q4 -1 5 -3" stroke="#000" stroke-opacity=".28" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M91 113 q9 6 18 0" stroke="#7a2e22" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
-    o += '<circle cx="80" cy="106" r="7" fill="#e8806a" opacity=".22"/><circle cx="120" cy="106" r="7" fill="#e8806a" opacity=".22"/>';
-    if (f.stache) o += '<path d="M88 108 Q100 103 112 108 Q100 111 88 108Z" fill="' + hair + '"/>';
-    if (f.beard) o += '<path d="M70 102 Q72 138 100 143 Q128 138 130 102 Q118 126 100 126 Q82 126 70 102Z" fill="#2a2018"/><path d="M87 108 Q100 101 113 108 Q100 113 87 108Z" fill="#2a2018"/><path d="M91 113 q9 5 18 0" stroke="#7a2e22" stroke-width="2.2" fill="none"/>';
-    if (f.ear) o += '<path d="M130 78 q22 2 20 26 q-3 8 -12 6 q-8 -6 -8 -32z" fill="' + f.skin + '" stroke="#000" stroke-opacity=".25" stroke-width="1.2"/><path d="M140 92 q4 4 3 10" stroke="#000" stroke-opacity=".25" stroke-width="1.2" fill="none"/>';
-    if (f.fish) o += '<g transform="translate(138 160) rotate(-18)"><ellipse cx="0" cy="0" rx="19" ry="8" fill="#f0b84a"/><path d="M17 0 L30 -9 L30 9Z" fill="#e0a02a"/><circle cx="-10" cy="-1.5" r="1.8" fill="#2a1a14"/></g>';
-    return o + "</svg>";
+  /* ---------- the Karmapa pictures (from the Karmapas section) on the left and right of the title, slowly changing.
+     Order: from the newest Karmapa back to the first, ending with the picture of Sakyamuni Buddha, then it starts over. ---------- */
+  var picT = 0, pics = [], picAlive = 0;
+  function picList() {
+    var get = window.KK_C; if (!get) return null;
+    var k, sk; try { k = get("karmapas"); sk = get("sakyamuni"); } catch (e) { return null; }
+    if (!k) return null;
+    var out = (Array.isArray(k.list) ? k.list : []).filter(function (p) { return p && p.image; }).sort(function (x, y) { return (+y.n || 0) - (+x.n || 0); }).map(function (p) {
+      return { img: p.image, n: p.name || "", r: (p.n ? T(p.n + (p.n === 1 ? "st" : p.n === 2 ? "nd" : p.n === 3 ? "rd" : "th") + " Karmapa", "Karmapa ke-" + p.n) : "") + (p.years ? " · " + p.years : "") };
+    });
+    if (sk && sk.image) out.push({ img: sk.image, n: T("Sakyamuni Buddha", "Buddha Sakyamuni"), r: T("The source of it all", "Sumber segalanya"), last: 1 });
+    return out;
   }
-  var faceT = 0, dock = null, nameEl = null;
-  function stopFaces() {
-    clearInterval(faceT); faceT = 0; var d = dock, n = nameEl; dock = nameEl = null;
-    [d, n].forEach(function (e) { if (!e) return; e.classList.remove("on", "end"); setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 1800); });
+  function stopPics() {
+    picAlive++; clearTimeout(picT); picT = 0;
+    pics.forEach(function (e) { e.classList.remove("on"); setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 1800); }); pics = [];
   }
-  function startFaces() {
-    stopFaces(); if (!root) return;
-    var d = el('<div class="ki-dock" aria-hidden="true">' + FACES.map(faceSvg).join("") + "</div>"), nm = el('<div class="ki-fname" aria-hidden="true"></div>');
-    var ref = root.querySelector(".ki-top"); root.insertBefore(d, ref); root.insertBefore(nm, ref); dock = d; nameEl = nm;
-    var svgs = d.querySelectorAll("svg"), i = -1;
-    function show(n) {
-      if (!dock) return; i = n; var f = FACES[n];
-      for (var k = 0; k < svgs.length; k++) svgs[k].classList.toggle("cur", k === n);
-      d.classList.toggle("end", !!f.last);
-      nm.classList.remove("on"); setTimeout(function () { if (nameEl !== nm) return; nm.innerHTML = "<b>" + esc(f.n) + "</b><i>" + esc(f.r()) + "</i>"; nm.classList.add("on"); }, 500);
+  function startPics() {
+    stopPics(); if (!root) return; var my = picAlive, tries = 0;
+    function begin(list) {
+      if (my !== picAlive || !root || !list.length) return;
+      var ref = root.querySelector(".ki-top"), P = ["l", "r"].map(function (side) {
+        var e = el('<div class="ki-pic ' + side + '" aria-hidden="true"><div class="fr"><img alt=""><img alt=""></div><div class="cap"></div></div>'); root.insertBefore(e, ref); pics.push(e);
+        return { e: e, im: e.querySelectorAll("img"), cap: e.querySelector(".cap"), k: 0 };
+      });
+      var j = 0, wait = 4600;
+      function put(pn, item) {
+        var cur = pn.e.querySelector("img.cur"), nx = pn.im[0] === cur ? pn.im[1] : pn.im[0], pre = new Image();
+        function go2() {
+          if (my !== picAlive) return;
+          nx.src = item.img; if (cur) cur.classList.remove("cur"); nx.classList.add("cur"); pn.e.classList.add("on"); pn.e.classList.toggle("end", !!item.last);
+          pn.cap.style.opacity = 0; setTimeout(function () { if (my !== picAlive) return; pn.cap.innerHTML = "<b>" + esc(item.n) + "</b><i>" + esc(item.r) + "</i>"; pn.cap.style.opacity = 1; }, 600);
+        }
+        pre.onload = pre.onerror = go2; pre.src = item.img;
+      }
+      function step() {
+        if (my !== picAlive) return;
+        var item = list[j % list.length], pn = P[j % 2]; put(pn, item);
+        var last = j % list.length === list.length - 1; j++;
+        if (list.length === 1 && j > 1) return;                       /* only one picture: keep it */
+        if (last) { var other = P[(j) % 2]; other.e.classList.remove("end"); }
+        picT = setTimeout(step, last ? wait + 3500 : wait);
+      }
+      setTimeout(step, 400);
     }
-    setTimeout(function () { if (dock !== d) return; d.classList.add("on"); show(0); }, 300);
-    faceT = setInterval(function () { if (dock !== d) { clearInterval(faceT); return; } if (i < FACES.length - 1) show(i + 1); else { clearInterval(faceT); faceT = 0; } }, 4600);
+    (function poll() {                                                /* the content may still be loading when the intro starts */
+      if (my !== picAlive) return; var l = picList();
+      if (l) { begin(l); return; } if (++tries < 40) picT = setTimeout(poll, 400);
+    })();
   }
 
   function go(n, dir) {
     if (busy || opening || n < 0 || n >= SCENES.length || n === idx && stage.children.length) return;
-    busy = true; stopFaces(); var old = stage.querySelector(".ki-s:not(.out)"), sc = SCENES[n];
+    busy = true; stopPics(); var old = stage.querySelector(".ki-s:not(.out)"), sc = SCENES[n];
     var box = el('<section class="ki-s in' + (dir < 0 ? " back" : "") + '" aria-label="' + esc(sc.dot) + '">' + sc.build() + "</section>"); stage.appendChild(box);
     if (old) { old.classList.add("out"); setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 460); }
     sndOnce("i_s" + (n + 1)); idx = n; root.style.setProperty("--hue", (n * 38) % 360 + "deg");
     box.querySelectorAll("[data-next]").forEach(function (b) { b.addEventListener("click", next); });
     if (sc.wire) sc.wire(box);
-    if (n === 0) startFaces();
+    if (n === 0) startPics();
     root.querySelector(".ki-back").hidden = n === 0; var nx = root.querySelector(".ki-next"); nx.hidden = n === SCENES.length - 1;
     nx.classList.toggle("go", n === 0);
     root.querySelectorAll(".ki-dots button").forEach(function (d, i) { d.classList.toggle("on", i === n); d.setAttribute("aria-current", i === n ? "step" : "false"); });
@@ -7943,7 +7931,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
   }
   function stop() {
     try { var S0 = snd(); if (S0) S0.page(""); } catch (e) {}
-    clearInterval(faceT); faceT = 0; dock = nameEl = null;
+    picAlive++; clearTimeout(picT); picT = 0; pics = [];
     cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", onResize);
     if (root && root.parentNode) root.parentNode.removeChild(root); document.documentElement.style.overflow = ""; document.body.style.overflow = "";
     try { var s = document.getElementById("kkIntroCss"); if (s) s.parentNode.removeChild(s); } catch (e) {}
@@ -7996,6 +7984,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
   var state = null;
   var ui = function () { return KK.ui(); };
   var C = function (key) { return KK.contentKey(state, key); };
+  window.KK_C = function (key) { return state ? C(key) : null; };   /* lets the intro read the Karmapa pictures once the content is loaded */
 
   /* ---------- small drawings ---------- */
   var LOTUS = '<svg class="lotus" viewBox="0 0 120 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M60 36C52 28 52 14 60 4c8 10 8 24 0 32z"/><path d="M60 36C46 32 38 22 38 12c10 2 18 10 22 24z"/><path d="M60 36c14-4 22-14 22-24-10 2-18 10-22 24z"/><path d="M60 36C40 36 26 30 20 20c12 0 30 4 40 16z"/><path d="M60 36c20 0 34-6 40-16-12 0-30 4-40 16z"/><path d="M8 36h104" opacity=".5"/></g></svg>';
