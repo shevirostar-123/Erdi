@@ -142,6 +142,11 @@ textarea { min-height: 7rem; resize: vertical; }
 .sn-save { position: sticky; bottom: 0; padding: .8rem 0; background: #fffdf8; display: flex; gap: .8rem; align-items: center; border-top: 1px solid var(--line); margin-top: 1rem; }
 @media (max-width: 720px) { .sn-row { grid-template-columns: 1fr; } }
 
+.sn-h2 { margin: 1.6rem 0 .5rem; font-size: 1.25rem; color: var(--maroon-2); }
+.sn-pick { display: flex; align-items: center; gap: .5rem; font-size: .95rem; }
+.sn-pick select { flex: 1; min-width: 0; padding: .4rem .5rem; font: inherit; }
+.sn-lib input[data-sname] { width: 100%; padding: .35rem .5rem; font: inherit; font-weight: 600; }
+
 </style>
 </head>
 <body>
@@ -1226,55 +1231,94 @@ window.KK_DEFAULTS.sounds = {};
   }
 
   /* ---------- sounds & songs: placeholders for places and activities in the 3D center ---------- */
-  var sn = { map: {}, dirty: false };
+  var sn = { map: {}, lib: [], dirty: false };
   async function openSounds() {
     ctx.root = null;
     panel.innerHTML = "<p>Loading…</p>";
     var r = await sb.from("site_content").select("value").eq("key", "sounds").maybeSingle();
     if (r.error) { panel.innerHTML = '<p class="msg">' + esc(errText(r.error)) + "</p>"; return; }
+    var r2 = await sb.from("site_content").select("value").eq("key", "sound_library").maybeSingle();
     sn.map = r.data && r.data.value && typeof r.data.value === "object" ? clone(r.data.value) : {};
-    sn.dirty = false; drawSounds();
+    sn.lib = r2.data && r2.data.value && Array.isArray(r2.data.value.songs) ? clone(r2.data.value.songs) : [];
+    sn.dirty = false;
+    /* songs uploaded straight into a slot (older versions) are added to the library so they can be reused */
+    Object.keys(sn.map).forEach(function (id) {
+      var c = sn.map[id]; if (!c || !c.url) return;
+      if (!sn.lib.some(function (x) { return x.url === c.url; })) { sn.lib.push({ id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), url: c.url, name: c.name || "Uploaded song" }); sn.dirty = true; }
+    });
+    drawSounds();
   }
+  function songByUrl(u) { return sn.lib.filter(function (x) { return x.url === u; })[0]; }
   function drawSounds() {
-    var slots = window.KK_SOUND_SLOTS, total = 0, filled = 0, rows = "";
+    var y = window.scrollY, slots = window.KK_SOUND_SLOTS, total = 0, filled = 0, rows = "", lib = "";
+    sn.lib.forEach(function (sg) {
+      var used = Object.keys(sn.map).filter(function (k) { return sn.map[k] && sn.map[k].url === sg.url; }).length;
+      lib += '<div class="sn-row sn-lib" data-song="' + esc(sg.id) + '"><div class="sn-name"><input type="text" data-sname value="' + esc(sg.name) + '" aria-label="Song name"><br><small class="muted">' + (used ? "Used in " + used + " place" + (used > 1 ? "s" : "") : "Not used yet") + '</small></div>' +
+        '<div class="sn-ctl"><audio controls preload="none" src="' + esc(sg.url) + '"></audio><div class="sn-btns"><button type="button" class="btn small danger" data-sdel>Delete from library</button></div></div></div>';
+    });
     slots.forEach(function (sl) {
       if (sl.g) { rows += '<h3 class="sn-g">' + esc(sl.g) + "</h3>"; return; }
       total++;
       var c = sn.map[sl.id], has = !!(c && c.url); if (has) filled++;
+      var cur = has ? songByUrl(c.url) : null;
+      var opts = '<option value="">— none (built-in sound) —</option>' + sn.lib.map(function (sg) { return '<option value="' + esc(sg.id) + '"' + (cur && cur.id === sg.id ? " selected" : "") + ">" + esc(sg.name) + "</option>"; }).join("");
       rows += '<div class="sn-row" data-id="' + sl.id + '"><div class="sn-name"><b>' + esc(sl.en) + '</b><br><small class="muted">' + esc(sl.idn) + (sl.note ? " · " + esc(sl.note) : (sl.loop ? " · Repeats" : " · Plays once")) + "</small></div>" +
-        '<div class="sn-ctl">' + (has
-          ? '<audio controls preload="none" src="' + esc(c.url) + '"></audio><div class="muted sn-meta">' + esc(c.name || "uploaded file") + '</div><label class="sn-vol">Volume <input type="range" min="0" max="100" value="' + (c.vol != null ? c.vol : 80) + '" data-vol> <span data-volv>' + (c.vol != null ? c.vol : 80) + "%</span></label>"
-          : '<span class="muted">Empty. The built-in sound (or silence) is used.</span>') +
-        '<div class="sn-btns"><button type="button" class="btn small" data-up>' + (has ? "Replace file" : "Upload a song or sound") + "</button>" + (has ? ' <button type="button" class="btn small danger" data-rm>Remove</button>' : "") + "</div></div></div>";
+        '<div class="sn-ctl"><label class="sn-pick">Song <select data-sel>' + opts + "</select></label>" + (has
+          ? '<audio controls preload="none" src="' + esc(c.url) + '"></audio><label class="sn-vol">Volume <input type="range" min="0" max="100" value="' + (c.vol != null ? c.vol : 80) + '" data-vol> <span data-volv>' + (c.vol != null ? c.vol : 80) + "%</span></label>"
+          : '<span class="muted">No song chosen. The built-in sound (or silence) is used.</span>') +
+        '<div class="sn-btns"><button type="button" class="btn small" data-up>Upload a new song for this place</button></div></div></div>';
     });
     panel.innerHTML = "<h1>Sounds &amp; songs</h1>" +
-      '<p class="muted">Upload a song or sound (MP3, M4A, OGG or WAV, up to 20 MB) for the main page, each place or activity. A slot left empty keeps the built-in sound. Only ONE sound or song plays at a time (priority: short effects, then activity songs, chanting, the place song, footsteps, page music); while an uploaded sound plays, the built-in sounds stay silent. Visitors hear a place song while they are in that place, activity sounds while they do it, and the speaker button in the 3D center mutes everything. Press <b>Save all</b> when you are done.</p>' +
-      '<input type="file" id="snFile" accept="audio/*" hidden>' + rows +
-      '<div class="sn-save"><button type="button" class="btn primary" id="snSave"' + (sn.dirty ? "" : " disabled") + ">Save all</button> <span class=\"muted\">" + filled + " of " + total + " slots filled" + (sn.dirty ? " · unsaved changes" : "") + "</span></div>";
-    var cur = null, file = $("#snFile");
-    $$(".sn-row", panel).forEach(function (row) {
-      var id = row.dataset.id;
-      var up = $("[data-up]", row), rm = $("[data-rm]", row), vl = $("[data-vol]", row);
-      up.onclick = function () { cur = id; file.click(); };
-      if (rm) rm.onclick = function () { delete sn.map[id]; sn.dirty = true; drawSounds(); };
-      if (vl) vl.oninput = function () { sn.map[id].vol = +vl.value; sn.dirty = true; $("[data-volv]", row).textContent = vl.value + "%"; $("#snSave").disabled = false; var a = $("audio", row); if (a) a.volume = +vl.value / 100; };
+      '<p class="muted">Step 1: upload your songs and sounds once into the <b>song library</b> (MP3, M4A, OGG or WAV, up to 20 MB each). Step 2: for every place, activity or page, <b>choose which song to play</b> from the list. The same song can be used in many places. A place left on "none" keeps the built-in sound. Only ONE sound or song plays at a time (priority: short effects, then activity songs, chanting, the place song, footsteps, page music). Press <b>Save all</b> when you are done.</p>' +
+      '<input type="file" id="snFile" accept="audio/*" multiple hidden>' +
+      '<h2 class="sn-h2">Song library (' + sn.lib.length + ')</h2>' + (lib || '<p class="muted">No songs yet. Press the button to upload your first song.</p>') +
+      '<div class="sn-btns" style="margin:.6rem 0 1.2rem"><button type="button" class="btn primary" id="snAdd">+ Upload songs to the library</button></div>' +
+      '<h2 class="sn-h2">Choose the song for each place</h2>' + rows +
+      '<div class="sn-save"><button type="button" class="btn primary" id="snSave"' + (sn.dirty ? "" : " disabled") + ">Save all</button> <span class=\"muted\">" + filled + " of " + total + " places have a song" + (sn.dirty ? " · unsaved changes" : "") + "</span></div>";
+    window.scrollTo(0, y);
+    var target = null, file = $("#snFile");
+    function dirty() { sn.dirty = true; var b = $("#snSave"); if (b) b.disabled = false; }
+    $("#snAdd").onclick = function () { target = null; file.click(); };
+    $$(".sn-lib", panel).forEach(function (row) {
+      var sg = sn.lib.filter(function (x) { return x.id === row.dataset.song; })[0]; if (!sg) return;
+      $("[data-sname]", row).oninput = function () { var v = this.value.trim() || "Song"; Object.keys(sn.map).forEach(function (k) { if (sn.map[k] && sn.map[k].url === sg.url) sn.map[k].name = v; }); sg.name = v; $$("select[data-sel] option", panel).forEach(function (o) { if (o.value === sg.id) o.textContent = v; }); dirty(); };
+      $("[data-sdel]", row).onclick = function () {
+        var used = Object.keys(sn.map).filter(function (k) { return sn.map[k] && sn.map[k].url === sg.url; });
+        if (!confirm('Delete "' + sg.name + '" from the library?' + (used.length ? " It is used in " + used.length + " place(s); they will go back to the built-in sound." : ""))) return;
+        used.forEach(function (k) { delete sn.map[k]; }); sn.lib = sn.lib.filter(function (x) { return x !== sg; }); dirty(); drawSounds();
+      };
+    });
+    $$(".sn-row[data-id]", panel).forEach(function (row) {
+      var id = row.dataset.id, sel = $("[data-sel]", row), vl = $("[data-vol]", row);
+      sel.onchange = function () {
+        var sg = sn.lib.filter(function (x) { return x.id === sel.value; })[0];
+        if (!sg) delete sn.map[id]; else sn.map[id] = { url: sg.url, name: sg.name, vol: sn.map[id] && sn.map[id].vol != null ? sn.map[id].vol : 80 };
+        dirty(); drawSounds();
+      };
+      $("[data-up]", row).onclick = function () { target = id; file.click(); };
+      if (vl) vl.oninput = function () { sn.map[id].vol = +vl.value; dirty(); $("[data-volv]", row).textContent = vl.value + "%"; var a = $("audio", row); if (a) a.volume = +vl.value / 100; };
     });
     file.onchange = async function () {
-      var f = this.files[0]; this.value = ""; if (!f || !cur) return;
-      if (f.type.indexOf("audio/") !== 0 && !/\.(mp3|m4a|ogg|oga|wav|aac|flac|webm)$/i.test(f.name)) { toast("Please choose an audio file (MP3, M4A, OGG or WAV).", true); return; }
-      if (f.size > 20 * 1024 * 1024) { toast("The file is larger than 20 MB. Please use a shorter or compressed version.", true); return; }
-      var id = cur; toast("Uploading " + f.name + "…");
-      try {
-        var url = await KK.uploadSound(f);
-        sn.map[id] = { url: url, name: f.name, vol: sn.map[id] && sn.map[id].vol != null ? sn.map[id].vol : 80 };
-        sn.dirty = true; drawSounds(); toast("Uploaded. Press Save all to publish it.");
-      } catch (err) { toast("Upload failed: " + errText(err) + " (the audio storage may not be set up yet: run the latest supabase/setup.sql)", true); }
+      var fs = Array.prototype.slice.call(this.files || []); this.value = ""; if (!fs.length) return;
+      var pick = target, added = 0; target = null;
+      for (var i = 0; i < fs.length; i++) {
+        var f = fs[i];
+        if (f.type.indexOf("audio/") !== 0 && !/\.(mp3|m4a|ogg|oga|wav|aac|flac|webm)$/i.test(f.name)) { toast(f.name + ": please choose an audio file (MP3, M4A, OGG or WAV).", true); continue; }
+        if (f.size > 20 * 1024 * 1024) { toast(f.name + " is larger than 20 MB. Please use a shorter or compressed version.", true); continue; }
+        toast("Uploading " + f.name + "…");
+        try {
+          var url = await KK.uploadSound(f), sg = { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), url: url, name: f.name.replace(/\.[a-z0-9]+$/i, "") };
+          sn.lib.push(sg); added++;
+          if (pick && i === 0) sn.map[pick] = { url: url, name: sg.name, vol: sn.map[pick] && sn.map[pick].vol != null ? sn.map[pick].vol : 80 };
+        } catch (err) { toast("Upload failed: " + errText(err) + " (the audio storage may not be set up yet: run the latest supabase/setup.sql)", true); break; }
+      }
+      if (added) { sn.dirty = true; drawSounds(); toast("Uploaded " + added + " song" + (added > 1 ? "s" : "") + ". Press Save all to publish."); }
     };
     $("#snSave").onclick = async function () {
       this.disabled = true;
-      var w = await sb.from("site_content").upsert({ key: "sounds", value: sn.map, updated_at: new Date().toISOString() });
+      var w = await sb.from("site_content").upsert([{ key: "sounds", value: sn.map, updated_at: new Date().toISOString() }, { key: "sound_library", value: { songs: sn.lib }, updated_at: new Date().toISOString() }]);
       if (w.error) { toast("Could not save: " + errText(w.error), true); this.disabled = false; }
-      else { sn.dirty = false; toast("Saved. The 3D center now plays these sounds."); drawSounds(); }
+      else { sn.dirty = false; toast("Saved. The website and the 3D center now play these songs."); drawSounds(); }
     };
   }
 
