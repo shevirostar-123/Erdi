@@ -4602,7 +4602,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       })();
     }
     function finishPrayer(item) {
-      if (item.id === "kalpe") { addMerit(3); if (pj.on) { pj.recited = true; pj.joined = true; toast(t("Now you may enjoy the Kalpe 🍵", "Sekarang Anda boleh menikmati Kalpe 🍵"), 3600); pjRefresh(); } else toast(t("May all beings be nourished. ", "Semoga semua makhluk tercukupi. ") + "🙏"); return; }
+      if (item.id === "kalpe") { if (pj.on || Date.now() - (E._kalpeMerit || 0) > 120000) { E._kalpeMerit = Date.now(); addMerit(3); } if (pj.on) { pj.recited = true; pj.joined = true; toast(t("Now you may enjoy the Kalpe 🍵", "Sekarang Anda boleh menikmati Kalpe 🍵"), 3600); pjRefresh(); } else toast(t("May all beings be nourished. ", "Semoga semua makhluk tercukupi. ") + "🙏"); return; }
       if (sacredOk()) addMerit(item.id === "zhambala" ? 4 : 3); else toast(t("No merit here. Chant in front of a statue, a thangka, or in a puja.", "Tidak ada pahala di sini. Lafalkan di depan arca, thangka, atau saat puja."), 4800);
       if (item.id === "refuge") step("refuge"); else if (item.id === "immeasurables") step("four"); else if (item.id === "dedication") { step("dedication"); floatText(t("Dedicated by ", "Didedikasikan oleh ") + (myName || t("you", "Anda")), me.x, me.y + 3.4, me.z); sparkle(me.x, me.y + 2, me.z, 18, 1.2, 1.8); W.beamBoost = 1; } else if (item.id === "zhambala") { step("zhambala"); sparkle(me.x, me.y + 1.8, me.z, 16, 1.2, 1.6, 0xffe08a); } else if (item.id === "vajrasattva") { markNg(2); sparkle(me.x, me.y + 3, me.z, 18, 0.7, -1.2, 0xe8f4ff); } else if (item.id === "mandala") markNg(3); else if (item.id === "guruyoga") markNg(4);
       toast(t("May all beings be happy. ", "Semoga semua makhluk berbahagia. ") + "🙏");
@@ -4889,7 +4889,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       ng1c: ["🎵", function () { return t("Chant the Refuge prayer", "Lafalkan Doa Perlindungan"); }, function () { ngChant(1); }],
       ng4: ["📿", function () { return t("Guru Yoga: Karmapa Khyenno", "Guru Yoga: Karmapa Khyenno"); }, function () { ngondro(4); }],
       rem: ["🖼", function () { return t("Read the reminder", "Baca pengingat"); }, function () { var s = nearest(); if (s) { toast(infoOf(s.id), 9000); c.setPose(player, "pray", 2.5); addMerit(1); } }],
-      sakpray: ["☀️", function () { return t("Pray & send the light", "Berdoa & pancarkan cahaya"); }, function () { E.do("pray"); W.beamBoost = 1.4; sfx.bell(); sfx.wish(); addMerit(2); floatText(t("May the light reach all beings", "Semoga cahaya menjangkau semua makhluk"), me.x, me.y + 3.4, me.z); step("roof"); }]
+      sakpray: ["☀️", function () { return t("Pray & send the light", "Berdoa & pancarkan cahaya"); }, function () { runAct("pray"); W.beamBoost = 1.4; sfx.bell(); sfx.wish(); addMerit(2); floatText(t("May the light reach all beings", "Semoga cahaya menjangkau semua makhluk"), me.x, me.y + 3.4, me.z); step("roof"); }]
     };
     function ngondro(n) {
       var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz);
@@ -4951,7 +4951,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }];
     function infoOf(id) { if (REMT[id]) return t(REMT[id][0], REMT[id][1]); var x = INFO[id]; return x ? t(x[0], x[1]) : ""; }
     var ST = {
-      door_out: ["enter", "info"], sign: ["info"], bonfire: ["surchod", "info"], door_in: ["leave"], zhambala: ["zchant", "exchange", "aspire", "zmantra", "nama", "pray"], donate: ["donate"], book: ["p_lineage", "p_teach", "p_hist"], food: ["menu", "plate"],
+      door_out: ["enter", "info"], sign: ["info"], bonfire: ["surchod", "info"], door_in: ["leave"], zhambala: ["zchant", "exchange", "aspire", "zmantra", "nama", "pray"], donate: ["donate"], book: ["p_lineage", "p_teach", "p_hist"], food: ["menu", "plate", "kalpemantra"],
       lift: ["lift"], stairs: ["up", "down"], altar2: ["pr_refuge", "pr_four", "pr_ded", "nama"], throne: ["info"], deities: ["pray", "info"], shelf2: ["pray", "info"],
       rest1: ["info"], rest2: ["info"], rest3: ["info"], rest4: ["info"], rest4a: ["info"], rest4b: ["info"], ngondro1: ["ng1", "ng1c", "pr_refuge1"], ngondro2: ["ng2", "ng2t"], ngondro3: ["ng3", "ng3t"], ngondro4: ["ng4", "ng4t"], rem1: ["rem"], rem2: ["rem"], rem3: ["rem"], rem4: ["rem"],
       priv1: ["pray", "info"], priv2: ["pray", "info"], meeting: ["info"], lounge: ["info"], gym: ["info"], sak: ["sakpray", "nama", "pr_ded"]
@@ -5312,7 +5312,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     ACT.pujachant = ["🎶", function () { return t("Chant with everyone", "Melantun bersama"); }, function () { pj.joined = true; if (!me.seated) c.setPose(player, "chant", 14); else c.setPose(player, "chant", 14); sfx.bowl(196); sparkle(me.x, me.y + 2.2, me.z, 6, 0.4, 0.8); say(player, "Om Mani Padme Hum 🙏", 3000); addMerit(1); }];
     var kalpeRun = false;
     function chantKalpe() {   /* no window: the mantra lines float up out of the player's head while the whole puja recites */
-      if (kalpeRun) return; kalpeRun = true; pj.joined = true; closePanel();
+      if (kalpeRun) return; kalpeRun = true; if (pj.on) pj.joined = true; closePanel(); if (!pj.on) toast(t("The Kalpe mantra rises from your head. It blesses the food and drink you are about to enjoy.", "Mantra Kalpe naik dari kepala Anda. Ini memberkahi makanan dan minuman yang akan Anda nikmati."), 4600);
       var ls = KALPE.text.split("\n").map(function (l) { return l.trim(); }).filter(Boolean), n = 0;
       c.setPose(player, "chant", 600); sfx.bowl(196); sfx.chant(true);
       (function next() {
@@ -5320,7 +5320,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         var l = ls[n++]; floatText(l, me.x, me.y + 3.1, me.z, "#ffe9a8"); sparkle(me.x, me.y + 2.2, me.z, 3, 0.4, 0.8); setTimeout(next, 1900 + l.length * 62);
       })();
     }
-    ACT.kalpemantra = ["🙏", function () { return t("Recite the Kalpe mantra", "Bacakan mantra Kalpe"); }, function () { chantKalpe(); }];
+    ACT.kalpemantra = ["🙏", function () { return pj.on ? t("Recite the Kalpe mantra", "Bacakan mantra Kalpe") : t("Chant the Kalpe mantra (bless food & drink)", "Lantunkan mantra Kalpe (berkahi makanan & minuman)"); }, function () { chantKalpe(); }];
     ACT.kalpeenjoy = ["😋", function () { return t("Enjoy the Kalpe", "Nikmati Kalpe"); }, function () {
       if (!pj.on || !player.kal) { toast(t("There is no Kalpe in your hand yet.", "Belum ada Kalpe di tangan Anda."), 2400); return; }
       if (!pj.recited) { toast(t("Recite the Kalpe mantra first 🙏", "Bacakan mantra Kalpe dulu 🙏"), 3000); return; }
@@ -5449,8 +5449,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (me.ride) return ["getoff", "honk"];
       var ids = [], s = nearest();
       function addStation() { if (!s) return; var acts = (ST[s.id] || []).slice(); if (s.id === "stairs") acts = acts.filter(function (a) { return a === "up" ? W.cur < 5 : W.cur > 1; }); if (s.id === "food" && player.trayG) acts = ["plate", "trayput", "menu"]; if (s.id === "wscrape") acts = player.trayG ? ["scrape", "info"] : ["info"]; if (s.id === "wsink") acts = player.trayG ? ["washtray", "info"] : ["info"]; if (s.id === "wrack") acts = player.trayG ? ["storetray", "info"] : ["info"]; acts.forEach(function (a) { if (ids.indexOf(a) < 0) ids.push(a); }); }
-      if (me.seated) { ids.push(me.seated.lying ? "getup" : "stand"); if (mealReady()) ids.unshift("eatmeal"); else if (player.mealTray && !W.mealOn() && !player.trayG) ids.unshift("traypick"); addStation(); return ids; }
-      if (player.mealTray && !player.trayG && trayNear()) ids.push("traypick"); var objs = [], np = nearNpc(), sq = nearSeat(), sb = nearBed(), sg = nearGear(), nv = nearVeh(), nr = nearRack();
+      if (me.seated) { ids.push(me.seated.lying ? "getup" : "stand"); if (mealReady()) ids.unshift("kalpemantra", "eatmeal"); else if (player.mealTray && !W.mealOn() && !player.trayG) ids.unshift("traypick"); addStation(); return ids; }
+      if (player.mealTray && !player.trayG && trayNear()) ids.push("traypick"); if (player.trayG && !pj.on && ids.indexOf("kalpemantra") < 0) ids.push("kalpemantra"); var objs = [], np = nearNpc(), sq = nearSeat(), sb = nearBed(), sg = nearGear(), nv = nearVeh(), nr = nearRack();
       if (np) objs.push({ d: np.d, a: "talkto" }); if (sq) objs.push({ d: Math.hypot(me.x - sq.x, me.z - sq.z), a: "sit" }); if (sb) objs.push({ d: 0.8, a: "lie" }); if (sg) objs.push({ d: 0.9, a: "gear" }); if (nv) objs.push({ d: 0.9, a: "ride" });
       if (nr) objs.push({ d: Math.hypot(me.x - nr.ax, me.z - nr.az) * 0.8, a: shoesOn ? "shoeput" : "shoetake" });
       if (s) objs.push({ d: Math.hypot(me.x - s.x, me.z - s.z) * 0.7, a: "__st" });   // the place's own actions rank by how close you stand to its spot
@@ -5472,7 +5472,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     E.tap = function (id) { if (me.ride) return; var s = W.stations.filter(function (q) { return q.id === id && q.floor === W.cur; })[0]; if (!s) return; goTo(s, function () { chipsFor = null; updateNear(); if (/^tk_/.test(id) && window.KK_TEACH) openThangka(id.slice(3)); }); };
     function runAct(a) { var d = ACT[a]; if (!d) return; if (panel && a !== "prayers") { if (a === "pray" || a === "bow" || a === "nama") closePanel(); } d[2](); }
     /* every practice opens with a short introduction: what it is, why we do it, the benefits. It can be skipped, or switched off for good. */
-    var INTRO_MAP = { surchod: "surchod", startpuja: "puja", pujachant: "puja", ng1: "ng1", ng1c: "ng1", ng2: "ng2", ng3: "ng3", ng4: "ng4", khyenno: "khyenno", nama: "nama", zchant: "zhambala", aspire: "candle", mudra: "mudra", kalpemantra: "kalpe", p_teach: "teachings", pr_refuge: "refuge", pr_refuge1: "refuge", pr_four: "immeasurables", pr_ded: "dedication", namkha: "namkha" }, introSeen = {};
+    var INTRO_MAP = { surchod: "surchod", startpuja: "puja", pujachant: "puja", ng1: "ng1", ng1c: "ng1", ng2: "ng2", ng3: "ng3", ng4: "ng4", khyenno: "khyenno", nama: "nama", zchant: "zhambala", aspire: "candle", mudra: "mudra", kalpemantra: "kalpe", pray: "pray", bow: "pray", sakpray: "sakpray", eatmeal: "meal", washtray: "service", scrape: "service", storetray: "service", meditate: "meditate", p_teach: "teachings", pr_refuge: "refuge", pr_refuge1: "refuge", pr_four: "immeasurables", pr_ded: "dedication", namkha: "namkha" }, introSeen = {};
     function LL(a) { return a ? t(a[0], a[1]) : ""; }
     function introOff(k) { return sget("kk_intro_off_" + k, "") === "1"; }
     function showIntro(k, go) {
@@ -6371,12 +6371,12 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
   KK3D._jakarta = function (THREE, parent) {
     var R = 560, VS = 1.4, hc = H * (PI2 * R / W) * VS,   // VS stretches the skyline upwards so the landmarks rise above the neighbouring roofs
-         meshes = [null, null], ready = [false, false], last = { t: -1, r: -1 }, req = { t: 1, r: 0 };
+         meshes = [null, null], ready = [false, false], last = { t: -1, r: -1 }, req = { t: 1, r: 0 }, yaw = 0;
     function make(night) {
       var tx = new THREE.CanvasTexture(paint(night));
       tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.repeat.x = -1; tx.offset.x = 0.5; tx.anisotropy = 4; tx.generateMipmaps = true; tx.minFilter = THREE.LinearMipmapLinearFilter;
       var m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, hc, 128, 1, true), new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: 0 }));
-      m.position.y = -40 * (R / 300) + hc / 2; m.renderOrder = -7; m.frustumCulled = false; m.userData.cuS = 1; m.visible = false; parent.add(m);
+      m.position.y = -40 * (R / 300) + hc / 2; m.renderOrder = -7; m.frustumCulled = false; m.userData.cuS = 1; m.visible = false; m.rotation.y = yaw; parent.add(m);
       meshes[night ? 1 : 0] = m; ready[night ? 1 : 0] = true; last.t = -1; update(req.t, req.r);
     }
     setTimeout(function () { make(false); setTimeout(function () { make(true); }, 60); }, 40);   // painted after the first frame, so the page opens quickly
@@ -6387,7 +6387,9 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var dim = 1 - 0.2 * rk;
       for (var i = 0; i < 2; i++) { var m = meshes[i]; if (!m) continue; var o = i === 0 ? dayO : 1 - dayO; m.material.opacity = o; m.visible = o > 0.01; m.material.color.setRGB(dim, dim, dim * 1.02); }
     }
-    return { update: update, R: R };
+    /* turn the whole panorama about the vertical axis (the rooftop Buddha altar looks out the other way, so Monas and the other landmarks must be in front of it) */
+    function setYaw(a) { if (a === yaw) return; yaw = a; for (var i = 0; i < 2; i++) if (meshes[i]) meshes[i].rotation.y = a; }
+    return { update: update, setYaw: setYaw, R: R };
   };
 })();
 
@@ -6911,7 +6913,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var N = PRESET.night, D = PRESET.day;
       ["top", "mid", "hor", "fog", "hemiS", "hemiG", "dir", "amb", "cloud", "win", "deep"].forEach(function (k) { cur[k].copy(N[k]).lerp(D[k], t); });
       var rk = (W && W.rainK) || 0; if (rk > 0) { var gr = new THREE.Color(0.3, 0.33, 0.38).multiplyScalar(0.2 + 0.8 * t); ["top", "mid", "hor", "fog", "cloud"].forEach(function (k) { cur[k].lerp(gr, rk * 0.72); }); }
-      if (jak) jak.update(t, rk);
+      if (jak) { jak.update(t, rk); if (jak.setYaw) jak.setYaw(W.cur === 5 ? Math.PI : 0); }
       skyUni.uTop.value.copy(cur.top); skyUni.uMid.value.copy(cur.mid); skyUni.uHor.value.copy(cur.hor);
       scene.fog.color.copy(cur.fog); scene.fog.near = N.fogNear + (D.fogNear - N.fogNear) * t; scene.fog.far = N.fogFar + (D.fogFar - N.fogFar) * t;
       hemi.color.copy(cur.hemiS); hemi.groundColor.copy(cur.hemiG); hemi.intensity = N.hemi + (D.hemi - N.hemi) * t;
@@ -7086,10 +7088,30 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       ["Eight hand gestures that present offerings: water for the mouth and feet, flowers, incense, light, perfume, food and music.", "Delapan gerakan tangan yang mempersembahkan: air untuk mulut dan kaki, bunga, dupa, cahaya, wewangian, makanan dan musik."],
       ["Gestures let the body join the prayer. We offer more than we could ever place on an altar, by imagination and gesture.", "Gerakan membuat tubuh ikut berdoa. Kita mempersembahkan lebih dari yang bisa diletakkan di altar, lewat bayangan dan gerak."],
       ["Builds merit, focus and respect, and it brings the offering prayer to life.", "Membangun pahala, fokus dan rasa hormat, serta menghidupkan doa persembahan."]],
-    kalpe: ["🍵", ["Kalpe (blessed food and drink)", "Kalpe (makanan dan minuman berkah)"],
-      ["In the middle of a puja the helpers serve food and drink. Before enjoying it we recite the Kalpe mantra so it is blessed.", "Di tengah puja para pembantu menyajikan makanan dan minuman. Sebelum menikmatinya kita melafalkan mantra Kalpe agar menjadi berkah."],
-      ["Eating can be a practice too. We offer the food first, then receive it with gratitude and share its goodness with all.", "Makan pun bisa menjadi latihan. Kita mempersembahkan dahulu, lalu menerimanya dengan syukur dan membagi kebaikannya dengan semua."],
-      ["Gratitude, mindfulness while eating, a feeling of togetherness, and a nourishing end to the practice.", "Rasa syukur, kesadaran saat makan, rasa kebersamaan, dan penutup latihan yang menyehatkan."]],
+    kalpe: ["🍵", ["Kalpe mantra (blessing food and drink)", "Mantra Kalpe (memberkahi makanan dan minuman)"],
+      ["A short mantra said before we eat or drink. In a puja the helpers serve the Kalpe and everyone recites it first. You can also chant it by yourself, anywhere, whenever you are about to have a meal or a drink.", "Mantra pendek yang dibaca sebelum makan atau minum. Dalam puja para pembantu menyajikan Kalpe dan semua membacanya lebih dulu. Anda juga dapat melantunkannya sendiri, di mana saja, setiap kali hendak makan atau minum."],
+      ["Eating can be a practice too. We offer the food first, then receive it with gratitude and share its goodness with all beings. The words rise from your head as you chant.", "Makan pun bisa menjadi latihan. Kita mempersembahkan dahulu, lalu menerimanya dengan syukur dan membagi kebaikannya dengan semua makhluk. Kata-katanya naik dari kepala Anda saat melantun."],
+      ["Gratitude, mindfulness while eating, a feeling of togetherness, and a meal that nourishes body and mind.", "Rasa syukur, kesadaran saat makan, rasa kebersamaan, dan makanan yang menyehatkan badan dan batin."]],
+    pray: ["🙏", ["Prayer and bowing", "Berdoa dan sujud"],
+      ["Joining the hands, or bowing, in front of a statue, a thangka or an altar. We bring the mind to the Buddha, the Dharma and the Sangha and say a silent wish.", "Merangkapkan tangan, atau membungkuk, di depan arca, thangka atau altar. Kita mengarahkan batin kepada Buddha, Dharma dan Sangha dan mengucapkan harapan dalam hati."],
+      ["The body shows respect and the mind follows. It softens pride and reminds us what we practise for: the benefit of all beings.", "Tubuh menunjukkan hormat dan batin mengikutinya. Ini melunakkan kesombongan dan mengingatkan tujuan latihan kita: manfaat semua makhluk."],
+      ["A calmer mind, respect, a little merit, and a good motivation for what you do next.", "Batin lebih tenang, rasa hormat, sedikit pahala, dan motivasi baik untuk apa yang Anda lakukan berikutnya."]],
+    sakpray: ["☀️", ["Pray and send the light", "Berdoa dan pancarkan cahaya"],
+      ["At the Sakyamuni altar on the top floor you pray and a beam of light rises from the altar into the sky.", "Di altar Sakyamuni di lantai atas Anda berdoa dan seberkas cahaya naik dari altar ke langit."],
+      ["The light stands for the Buddha's blessing and our wish that it reaches everyone, including those far from here, across the whole of Jakarta.", "Cahaya melambangkan berkah Buddha dan harapan kita agar menjangkau semua orang, termasuk yang jauh dari sini, di seluruh Jakarta."],
+      ["Opens the heart, grows a wish for others, and gathers merit.", "Membuka hati, menumbuhkan harapan untuk orang lain, dan mengumpulkan pahala."]],
+    meal: ["🍴", ["Eating and drinking mindfully", "Makan dan minum dengan sadar"],
+      ["You sit with your tray and eat and drink slowly. Before the first bite you can chant the Kalpe mantra.", "Anda duduk dengan nampan dan makan serta minum perlahan. Sebelum suapan pertama Anda dapat melantunkan mantra Kalpe."],
+      ["Food comes from the work and kindness of many beings. Eating with attention keeps gratitude alive and keeps the body strong enough to practise.", "Makanan datang dari kerja dan kebaikan banyak makhluk. Makan dengan penuh perhatian menjaga rasa syukur dan menjaga tubuh cukup kuat untuk berlatih."],
+      ["Better digestion, less waste, gratitude, and energy for study and meditation.", "Pencernaan lebih baik, tidak banyak sisa, rasa syukur, dan tenaga untuk belajar dan bermeditasi."]],
+    service: ["🚰", ["Cleaning up (selfless service)", "Membereskan (pelayanan tanpa pamrih)"],
+      ["After the meal you scrape the leftovers, wash the plate, cups and utensils and put the clean ones on the rack.", "Setelah makan Anda membuang sisa, mencuci piring, gelas dan peralatan, lalu menaruh yang bersih di rak."],
+      ["Looking after the shared place is a practice of its own. It is a way of giving, and it keeps the center clean for everyone who comes next.", "Merawat tempat bersama adalah latihan tersendiri. Ini cara memberi, dan menjaga pusat tetap bersih bagi semua yang datang berikutnya."],
+      ["A tidy kitchen, a humble mind, generosity in action, and a little merit.", "Dapur yang rapi, batin yang rendah hati, kedermawanan dalam tindakan, dan sedikit pahala."]],
+    meditate: ["🧘", ["Meditation", "Meditasi"],
+      ["You sit and rest the mind. A short guide helps you settle, and you can choose how long to stay.", "Anda duduk dan mengistirahatkan batin. Panduan singkat membantu Anda tenang, dan Anda dapat memilih berapa lama."],
+      ["The mind is the source of happiness and trouble. By getting to know it, a little at a time, we meet our thoughts with more calm and kindness.", "Batin adalah sumber kebahagiaan dan kesulitan. Dengan mengenalnya sedikit demi sedikit, kita menghadapi pikiran dengan lebih tenang dan lembut."],
+      ["Calm, focus, less stress, and a kinder way of meeting others.", "Ketenangan, fokus, stres berkurang, dan cara yang lebih ramah dalam menghadapi orang lain."]],
     refuge: ["📜", ["Refuge prayer", "Doa Perlindungan"],
       ["The prayer in which we go for refuge to the Buddha as teacher, the Dharma as the path and the Sangha as companions.", "Doa saat kita berlindung kepada Buddha sebagai guru, Dharma sebagai jalan dan Sangha sebagai sahabat."],
       ["Refuge is what makes a person a Buddhist and what points every practice in the right direction.", "Perlindungan menjadikan seseorang Buddhis dan mengarahkan setiap latihan ke arah yang benar."],
