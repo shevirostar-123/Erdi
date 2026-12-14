@@ -147,6 +147,9 @@ textarea { min-height: 7rem; resize: vertical; }
 .sn-pick select { flex: 1; min-width: 0; padding: .4rem .5rem; font: inherit; }
 .sn-lib input[data-sname] { width: 100%; padding: .35rem .5rem; font: inherit; font-weight: 600; }
 
+.lang-row.tr-busy textarea, .lang-row.tr-busy input { background: #fbf3dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ctext y='13' font-size='13'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E") no-repeat right .5rem top .5rem; }
+.lang-row.tr-busy b::after { content: "…"; }
+
 </style>
 </head>
 <body>
@@ -1091,6 +1094,37 @@ window.KK_DEFAULTS.sounds = {};
     if (t === "bool") v = el.checked;
     if (t === "nullable") v = v || null;
     setPath(ctx.root, el.dataset.p, v);
+  });
+  /* ---- automatic translation: type in the English or the Indonesian box and the other one fills itself in ---- */
+  var autoTxt = {}, trTimer = {}, trNoted = false;
+  function trOne(txt, from, to) {
+    var g = "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=" + from + "&tl=" + to + "&q=" + encodeURIComponent(txt);
+    return fetch(g).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { var o = ""; (j[0] || []).forEach(function (q) { o += q[0] || ""; }); if (!o) throw 0; return o; })
+      .catch(function () {
+        return fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(txt) + "&langpair=" + from + "|" + to).then(function (r) { return r.json(); }).then(function (j) { var o = j && j.responseData && j.responseData.translatedText; if (!o || /MYMEMORY WARNING|QUERY LENGTH/i.test(o)) throw 0; return o; });
+      });
+  }
+  function trText(txt, from, to) {   /* line by line so paragraphs and line breaks stay as they are */
+    return Promise.all(txt.split("\n").map(function (ln) { return ln.trim() ? trOne(ln, from, to) : Promise.resolve(ln); })).then(function (a) { return a.join("\n"); });
+  }
+  function autoTranslate(el) {
+    var m = /^(.*)\.(en|id)$/.exec(el.dataset.p || ""); if (!m || !ctx.root) return;
+    var from = m[2], to = from === "en" ? "id" : "en", op = m[1] + "." + to, other = panel.querySelector('[data-p="' + op + '"]'), txt = el.value;
+    if (!other || txt.trim().length < 2) return;
+    /* only fill the other box when it is empty or still holds an earlier automatic translation: never overwrite what you typed yourself */
+    if (other.value.trim() && other.value !== autoTxt[op]) return;
+    var row = other.closest(".lang-row"); row && row.classList.add("tr-busy");
+    trText(txt, from, to).then(function (out) {
+      if (el.value !== txt) return;   // typed on meanwhile: a newer run will follow
+      if (other.value.trim() && other.value !== autoTxt[op]) return;
+      other.value = out; autoTxt[op] = out; setPath(ctx.root, op, out);
+      if (!trNoted) { trNoted = true; toast("Translated automatically into " + (to === "id" ? "Indonesian" : "English") + ". Please check it, and edit if needed."); }
+    }).catch(function () { if (!trNoted) { trNoted = true; toast("Automatic translation is not available right now. Please type the other language yourself."); } })
+      .then(function () { row && row.classList.remove("tr-busy"); });
+  }
+  panel.addEventListener("input", function (e) {
+    var el = e.target; if (!el.dataset || !/\.(en|id)$/.test(el.dataset.p || "") || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") || el.type === "file") return;
+    clearTimeout(trTimer[el.dataset.p]); trTimer[el.dataset.p] = setTimeout(function () { autoTranslate(el); }, 1300);
   });
   panel.addEventListener("change", async function (e) {
     var el = e.target;
