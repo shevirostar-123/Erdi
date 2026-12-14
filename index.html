@@ -1044,6 +1044,44 @@ window.KK_UI = {
 };
 
 
+/* ---------- Sound slots (placeholders) ----------
+   The admin can upload a song or sound for each slot ("Sounds & songs" menu).
+   An empty slot keeps the built-in synthesised sound (or silence). */
+window.KK_SOUND_SLOTS = [
+  { g: "Places (play on repeat while you are there)" },
+  { id: "p_forecourt", loop: 1, en: "Forecourt and bonfire (outside)", idn: "Halaman depan dan api unggun (luar)" },
+  { id: "p_floor1", loop: 1, en: "Floor 1: hall, Zhambala altar, dining", idn: "Lantai 1: aula, altar Zhambala, ruang makan" },
+  { id: "p_floor2", loop: 1, en: "Floor 2: puja hall", idn: "Lantai 2: aula puja" },
+  { id: "p_floor3", loop: 1, en: "Floor 3: meeting room and rest rooms", idn: "Lantai 3: ruang rapat dan kamar istirahat" },
+  { id: "p_floor4", loop: 1, en: "Floor 4: ngondro rooms and lounge", idn: "Lantai 4: ruang ngondro dan lounge" },
+  { id: "p_floor5", loop: 1, en: "Floor 5: Sakyamuni altar and exercise room", idn: "Lantai 5: altar Sakyamuni dan ruang olahraga" },
+  { g: "Activities (play while the activity goes on)" },
+  { id: "a_puja", loop: 1, en: "A puja is going on", idn: "Puja sedang berlangsung", note: "Repeats until the puja ends. Other music gets quieter." },
+  { id: "a_meditate", loop: 1, en: "Meditating", idn: "Bermeditasi", note: "Repeats until you stand up. Other music gets quieter." },
+  { id: "a_walk", loop: 1, en: "Walking (footsteps)", idn: "Berjalan (langkah kaki)", note: "Repeats while your character is moving." },
+  { id: "a_eat", loop: 1, en: "Eating and drinking the Kalpe", idn: "Makan dan minum Kalpe" },
+  { id: "a_prostrate", loop: 1, en: "Prostrating (Namaskara)", idn: "Bersujud (Namaskara)" },
+  { id: "a_sit", en: "Sitting down", idn: "Duduk", note: "Plays once." },
+  { id: "a_drink", en: "Drinking water at the dispenser", idn: "Minum air di dispenser", note: "Plays once." },
+  { id: "a_wash", en: "Washing hands or dishes", idn: "Cuci tangan atau piring", note: "Plays once." },
+  { id: "a_instrument", en: "Playing the instruments", idn: "Memainkan alat musik", note: "Plays once." },
+  { id: "a_donate", en: "Opening the Donation Box", idn: "Membuka kotak donasi", note: "Plays once." },
+  { id: "a_surchod", en: "Sur-chod puja at the bonfire", idn: "Puja Sur-chod di api unggun", note: "Plays once." },
+  { id: "a_lift", en: "Using the lift", idn: "Memakai lift", note: "Plays once." },
+  { id: "a_stairs", en: "Climbing the stairs", idn: "Naik tangga", note: "Plays once. Replaces the three footstep thuds." },
+  { g: "Sound effects (replace the built-in sounds)" },
+  { id: "s_chant", loop: 1, en: "Chanting (all prayers, mantras, pujas)", idn: "Lantunan (semua doa, mantra, puja)", note: "Repeats while anyone chants. Replaces the built-in humming drone." },
+  { id: "s_bowl", en: "Singing bowl", idn: "Mangkuk nyanyi" },
+  { id: "s_bell", en: "Bell", idn: "Lonceng" },
+  { id: "s_drum", en: "Drum", idn: "Drum" },
+  { id: "s_cymbal", en: "Cymbals", idn: "Simbal" },
+  { id: "s_horn", en: "Long horn (dungchen)", idn: "Terompet panjang (dungchen)" },
+  { id: "s_coin", en: "Coin / offering", idn: "Koin / persembahan" },
+  { id: "s_wish", en: "Wish granted", idn: "Permohonan terkabul" },
+  { id: "s_whoosh", en: "Whoosh (bonfire flare, flush)", idn: "Desir (api menyala, siram)" }
+];
+window.KK_DEFAULTS.sounds = {};
+
 </script>
 <script>
 /* Data layer: talks to Supabase when configured, otherwise uses built-in defaults. */
@@ -1141,6 +1179,14 @@ window.KK_UI = {
     if (up.error) throw up.error;
     return KK.sb.storage.from("media").getPublicUrl(path).data.publicUrl;
   };
+  /* Upload a song / sound to the public "sounds" bucket (admin only). Returns public URL. */
+  KK.uploadSound = async function (file) {
+    var ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp3";
+    var path = "audio/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+    var up = await KK.sb.storage.from("sounds").upload(path, file, { contentType: file.type || "audio/mpeg", upsert: false });
+    if (up.error) throw up.error;
+    return KK.sb.storage.from("sounds").getPublicUrl(path).data.publicUrl;
+  };
   KK.resize = function (file, maxSide) {
     return new Promise(function (resolve, reject) {
       var img = new Image();
@@ -1160,6 +1206,77 @@ window.KK_UI = {
 
 </script>
 <button type="button" id="back3d" class="back3d" hidden></button>
+<script>
+/* Sound manager: plays the songs / sounds the admin uploaded for places and activities.
+   Slots are listed in KK_SOUND_SLOTS (defaults.js); uploaded files are stored in site_content key "sounds"
+   as { slotId: { url, vol, name } }. An empty slot returns false / does nothing, so the built-in sounds stay. */
+(function () {
+  var S = (window.KK_SND = {});
+  var cfg = {}, st = {}, muted = false, place = "", timer = 0, last = 0, onceAt = {};
+  var PLACES = (window.KK_SOUND_SLOTS || []).filter(function (s) { return s.id && s.id.indexOf("p_") === 0; }).map(function (s) { return s.id; });
+  function vol(id) { var c = cfg[id], v = c && c.vol != null ? +c.vol : 80; return Math.max(0, Math.min(100, v)) / 100; }
+  S.has = function (id) { return !!(cfg[id] && cfg[id].url); };
+  S.config = function () { return cfg; };
+  function playEl(a) { try { var p = a.play(); if (p && p.catch) p.catch(function () { /* blocked until the visitor taps: retried by the timer */ }); } catch (e) {} }
+  function ensure(id) {
+    var s = st[id], url = cfg[id].url;
+    if (!s) { var a = new Audio(); a.preload = "auto"; a.loop = true; a.src = url; a.volume = 0; s = st[id] = { a: a, v: 0, want: false, fade: 1, url: url }; }
+    else if (s.url !== url) { s.url = url; s.a.src = url; }
+    return s;
+  }
+  function ducked() { return (st.a_puja && st.a_puja.want) || (st.a_meditate && st.a_meditate.want); }
+  function target(id, s) {
+    if (!s.want || muted) return 0;
+    var m = vol(id);
+    if (id.indexOf("p_") === 0 && ducked()) m *= 0.3;
+    return m;
+  }
+  function tick() {
+    var now = Date.now(), dt = Math.min(0.5, (now - last) / 1000); last = now; var busy = false;
+    Object.keys(st).forEach(function (id) {
+      var s = st[id], t = target(id, s), step = dt / Math.max(0.05, s.fade);
+      if (t > 0 && s.a.paused) playEl(s.a);
+      if (s.v < t) s.v = Math.min(t, s.v + step); else if (s.v > t) s.v = Math.max(t, s.v - step);
+      try { s.a.volume = Math.max(0, Math.min(1, s.v)); } catch (e) {}
+      if (s.v <= 0.001 && t === 0 && !s.a.paused) { s.a.pause(); try { s.a.currentTime = 0; } catch (e) {} }
+      if (s.v !== t || (t > 0 && s.a.paused)) busy = true;
+    });
+    if (!busy) { clearInterval(timer); timer = 0; }
+  }
+  function kick() { if (!timer) { last = Date.now(); timer = setInterval(tick, 80); } }
+  /* repeat a slot while "on" is true */
+  S.loop = function (id, on, fade) {
+    if (!S.has(id)) return false;
+    var s = ensure(id); s.want = !!on; s.fade = fade || 1; kick(); return true;
+  };
+  /* play a slot once. Returns true if a file is uploaded for it (so the built-in sound is skipped) */
+  S.once = function (id) {
+    if (!S.has(id)) return false;
+    if (muted) return true;
+    var now = Date.now(); if (onceAt[id] && now - onceAt[id] < 250) return true; onceAt[id] = now;
+    var a = new Audio(cfg[id].url); a.volume = vol(id); playEl(a); return true;
+  };
+  /* the ambient song of the place you are in (one at a time, cross-faded) */
+  S.place = function (id) {
+    place = id || "";
+    PLACES.forEach(function (p) { if (S.has(p)) S.loop(p, p === place, 2.2); });
+  };
+  S.mute = function (m) { muted = !!m; kick(); };
+  S.stopAll = function () { Object.keys(st).forEach(function (id) { st[id].want = false; st[id].fade = 0.3; }); kick(); };
+  /* load the uploaded list (public read). Without Supabase only KK_DEFAULTS.sounds is used. */
+  S.load = function () {
+    cfg = Object.assign({}, (window.KK_DEFAULTS || {}).sounds || {});
+    var KK = window.KK;
+    if (!(KK && KK.configured && KK.sb)) return Promise.resolve();
+    return KK.sb.from("site_content").select("value").eq("key", "sounds").maybeSingle().then(function (r) {
+      if (r && r.data && r.data.value && typeof r.data.value === "object") cfg = Object.assign(cfg, r.data.value);
+      S.place(place);
+    }, function () {}).catch(function () {});
+  };
+  S.load();
+})();
+
+</script>
 <script>
 /* Which part of the world this build contains: "erdi" (ERDI Karma Kagyu Center) or "tergar" (Tergar Meditation Center Jakarta).
    The two live in separate GitHub repositories and are linked by the "Ojek online" stop. */
@@ -4421,6 +4538,30 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       }
     };
 
+    /* uploaded songs / sounds (admin "Sounds & songs"): an uploaded file replaces the built-in synthesised sound of the same name */
+    var SND = window.KK_SND || null;
+    if (SND) {
+      SND.mute(muted);
+      ["bowl", "bell", "drum", "cymbal", "horn", "coin", "wish", "whoosh"].forEach(function (nm) {
+        var orig = sfx[nm]; sfx[nm] = function () { if (SND.once("s_" + nm)) return; return orig.apply(this, arguments); };
+      });
+      var origChant = sfx.chant; sfx.chant = function (on) { if (SND.has("s_chant")) { SND.loop("s_chant", !!on, 1.5); return; } return origChant.apply(this, arguments); };
+    }
+    var ACTSND = { surchod: "a_surchod", donate: "a_donate", play: "a_instrument", wash: "a_wash", washleft: "a_wash", dishwash: "a_wash", drinkwater: "a_drink", lift: "a_lift", up: "a_stairs", down: "a_stairs" };
+    var sndT = 0, sndPlace = null, sndPos = null, sndWalk = false, sndSeat = false, drinkUntil = 0;
+    function sndPoll(dt) {
+      if (!SND) return; sndT += dt; if (sndT < 0.25) return; sndT = 0;
+      var pl = W.cur === 0 ? "p_forecourt" : (W.cur >= 1 && W.cur <= 5 ? "p_floor" + W.cur : "");
+      if (pl !== sndPlace) { sndPlace = pl; SND.place(pl); }
+      var mv = !!sndPos && sndPos.f === W.cur && Math.abs(me.x - sndPos.x) + Math.abs(me.z - sndPos.z) > 0.04 && !me.ride; sndPos = { x: me.x, z: me.z, f: W.cur };
+      if (mv !== sndWalk) { sndWalk = mv; SND.loop("a_walk", mv, 0.25); }
+      var seated = !!me.seated; if (seated && !sndSeat) SND.once("a_sit"); sndSeat = seated;
+      SND.loop("a_eat", player.pose === "eat" && Date.now() > drinkUntil, 0.4);
+      SND.loop("a_prostrate", player.pose === "prone", 0.4);
+      SND.loop("a_puja", !!pj.on, 1.5);
+      SND.loop("a_meditate", !!med, 1.5);
+    }
+
     /* ---------- progress ---------- */
     var STEPS = [["surchod", "Make a sur-chod offering at the bonfire", "Persembahan sur-chod di api unggun"], ["enter", "Enter the Center", "Masuki gedung"], ["zhambala", "Chant the Zhambala mantra", "Lantunkan mantra Zhambala"], ["book", "Visit the Dharma bookshop", "Kunjungi toko buku Dharma"], ["refuge", "Recite the Refuge Prayer (floor 2)", "Doa Perlindungan (lantai 2)"], ["four", "Recite the 4 Immeasurables", "Doa 4 Tak Terukur"], ["ngondro", "Visit all 4 Ngondro stations (floor 4)", "Kunjungi 4 stasiun Ngondro (lantai 4)"], ["roof", "Reach the Sakyamuni altar (floor 5)", "Capai altar Sakyamuni (lantai 5)"], ["nama", "Do Namaskara (full prostration)", "Lakukan Namaskara (sujud penuh)"], ["dedication", "Recite the Aspiration & Dedication", "Doa Aspirasi & Dedikasi"]];
     var merit = parseInt(sget("kk_merit", "0"), 10) || 0, done = {}; try { done = JSON.parse(sget("kk_path2", "{}")) || {}; } catch (e) { done = {}; }
@@ -4511,7 +4652,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (a) { E.do(a); return; }
       if (b.id === "hBack") opts.onBack && opts.onBack();
       else if (b.id === "hGfx") openGfx();
-      else if (b.id === "hSnd") { muted = !muted; sset("kk_mute", muted ? "1" : "0"); if (muted) sfx.chant(false); else { ac(); sfx.bell(); } renderTop(); }
+      else if (b.id === "hSnd") { muted = !muted; sset("kk_mute", muted ? "1" : "0"); SND && SND.mute(muted); if (muted) sfx.chant(false); else { ac(); sfx.bell(); } renderTop(); }
       else if (b.id === "hRain") { var rm0 = W.rainMode || "auto", nx = rm0 === "auto" ? "rain" : rm0 === "rain" ? "dry" : "auto"; W.setRainMode(nx); renderTop(); toast(nx === "rain" ? t("Weather: it rains 🌧️", "Cuaca: hujan 🌧️") : nx === "dry" ? t("Weather: dry ☀️", "Cuaca: kering ☀️") : t("Weather: automatic rainy season 🌦️", "Cuaca: musim hujan otomatis 🌦️"), 2600); }
       else if (b.id === "hDay") { var d = state.todGoal < 0.5; c.setDayGoal(d); opts.onDay && opts.onDay(d); renderTop(); }
       else if (b.id === "hHide") setHudMode(hudMode + 1);
@@ -5248,6 +5389,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     /* water dispenser (one on every floor): fill a cup and drink */
     function drinkWater() {
       if (E.busy || player.trayG || me.seated) return;
+      if (SND && SND.has("a_drink")) drinkUntil = Date.now() + 6500;
       faceSt(); c.setPose(player, "reach", 1.5); sfx.whoosh && sfx.whoosh(); sparkle(me.x, me.y + 1.0, me.z, 8, 0.25, 0.4, 0x9fd8ff);
       toast(t("You fill a cup with water. 💧", "Anda mengisi gelas dengan air. 💧"), 2200);
       setTimeout(function () { c.setPose(player, "eat", 2.4); player.eatPh = Math.PI / 2; var n = 0, iv = setInterval(function () { player.eatPh += 0.5; if (++n > 20) clearInterval(iv); }, 120); }, 1600);
@@ -5538,7 +5680,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     ST.mudra = ["mudra", "info"]; ST.wc = ["flush", "wash", "info"];
     INFO.mudra = ["Learning corner: the eight offerings (water, foot-water, flowers, incense, light, perfume, food, music) with their offering mudras and mantras.", "Sudut belajar: delapan persembahan (air, air kaki, bunga, dupa, cahaya, wewangian, makanan, musik) beserta mudra dan mantranya."];
     INFO.wc = ["Restroom: toilet and wash basin.", "Toilet: kloset dan wastafel."]; INFO.stairs = ["The stairs at the back of the building. Go up or down one floor.", "Tangga di bagian belakang gedung. Naik atau turun satu lantai."]; INFO.lift = ["The lift at the back of the building, to every floor.", "Lift di bagian belakang gedung, ke semua lantai."];
-    function climb(n) { toast(t("Climbing the stairs…", "Menaiki tangga…"), 1500); [0, 320, 640].forEach(function (d) { setTimeout(function () { sfx.thud(); }, d); }); setTimeout(function () { E.goFloor(n, "stairs"); }, 900); }
+    function climb(n) { toast(t("Climbing the stairs…", "Menaiki tangga…"), 1500); if (!(SND && SND.has("a_stairs"))) [0, 320, 640].forEach(function (d) { setTimeout(function () { sfx.thud(); }, d); }); setTimeout(function () { E.goFloor(n, "stairs"); }, 900); }
     ACT.up[2] = function () { if (W.cur < 5) climb(W.cur + 1); }; ACT.down[2] = function () { if (W.cur > 1) climb(W.cur - 1); };
     /* ---------- chips for the station you stand at ---------- */
     /* the actions for whatever is closest, in priority order: objects you can use first (nearest first), then the place's own actions.
@@ -5570,7 +5712,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (s.id === "book" && !force) step("enter");
     }
     E.tap = function (id) { if (me.ride) return; var s = W.stations.filter(function (q) { return q.id === id && q.floor === W.cur; })[0]; if (!s) return; goTo(s, function () { chipsFor = null; updateNear(); if (/^tk_/.test(id) && window.KK_TEACH) openThangka(id.slice(3)); }); };
-    function runAct(a) { var d = ACT[a]; if (!d) return; if (panel && a !== "prayers") { if (a === "pray" || a === "bow" || a === "nama") closePanel(); } d[2](); }
+    function runAct(a) { var d = ACT[a]; if (!d) return; if (SND && ACTSND[a]) SND.once(ACTSND[a]); if (panel && a !== "prayers") { if (a === "pray" || a === "bow" || a === "nama") closePanel(); } d[2](); }
     /* every practice opens with a short introduction: what it is, why we do it, the benefits. It can be skipped, or switched off for good. */
     var INTRO_MAP = { surchod: "surchod", startpuja: "puja", pujachant: "puja", ng1: "ng1", ng1c: "ng1", ng2: "ng2", ng3: "ng3", ng4: "ng4", khyenno: "khyenno", nama: "nama", zchant: "zhambala", aspire: "candle", mudra: "mudra", kalpemantra: "kalpe", pray: "pray", bow: "pray", sakpray: "sakpray", eatmeal: "meal", washtray: "service", washleft: "service", scrape: "service", storetray: "service", meditate: "meditate", p_teach: "teachings", pr_refuge: "refuge", pr_refuge1: "refuge", pr_four: "immeasurables", pr_ded: "dedication", namkha: "namkha" }, introSeen = {};
     function LL(a) { return a ? t(a[0], a[1]) : ""; }
@@ -6028,7 +6170,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
     /* ---------- per frame ---------- */
     var nT = 0, mT = 0;
-    E.update = function (dt, tt) { adUpdate(dt, tt); bubbleTick(dt); medUpdate(dt); phUpdate(dt);
+    E.update = function (dt, tt) { sndPoll(dt); adUpdate(dt, tt); bubbleTick(dt); medUpdate(dt); phUpdate(dt);
       if (actAnchor && !E.busy && (actAnchor.f !== W.cur || Math.hypot(me.x - actAnchor.x, me.z - actAnchor.z) > 0.9)) { E.cancel(); c.setPose(player, "idle"); }
       if (panel && panelAnchor && !panelKeep && (panelAnchor.f !== W.cur || Math.hypot(me.x - panelAnchor.x, me.z - panelAnchor.z) > 2.4)) { closePanel(); } rideUpdate(dt);
       var k;
@@ -6184,7 +6326,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var tgZoneT = 0;
     var tgPlaceHook = function (dt) { tgZoneT -= dt; if (tgZoneT > 0) return; tgZoneT = 0.5; var z = atTergar() ? 1 : 0; if (z !== tgZone) { tgZone = z; renderTop(); } };
     E.refresh = refresh;
-    E.dispose = function () { sfx.chant(false); stopPrayer(); hud.remove(); fade.remove(); layer.remove(); window.removeEventListener("keydown", escKey); try { AC && AC.close(); } catch (e) {} };
+    E.dispose = function () { sfx.chant(false); SND && SND.stopAll(); stopPrayer(); hud.remove(); fade.remove(); layer.remove(); window.removeEventListener("keydown", escKey); try { AC && AC.close(); } catch (e) {} };
     player.g.userData.keep = true; refresh();
     return E;
   };

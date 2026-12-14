@@ -131,6 +131,17 @@ textarea { min-height: 7rem; resize: vertical; }
 .lib-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 560px) { .imgbox { grid-template-columns: 1fr; } .dz { width: 100%; max-width: 220px; } }
 
+/* sounds & songs */
+.sn-g { margin: 1.6rem 0 .4rem; font-size: 1.05rem; color: var(--maroon-2); }
+.sn-row { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(240px, 1.4fr); gap: 1rem; align-items: start; padding: .7rem .8rem; background: var(--paper); border: 1px solid var(--line); margin-bottom: .5rem; }
+.sn-ctl { display: flex; flex-direction: column; gap: .4rem; }
+.sn-ctl audio { width: 100%; height: 36px; }
+.sn-vol { font-size: .9rem; display: flex; align-items: center; gap: .5rem; }
+.sn-vol input { flex: 1; }
+.sn-meta { font-size: .85rem; word-break: break-all; }
+.sn-save { position: sticky; bottom: 0; padding: .8rem 0; background: #fffdf8; display: flex; gap: .8rem; align-items: center; border-top: 1px solid var(--line); margin-top: 1rem; }
+@media (max-width: 720px) { .sn-row { grid-template-columns: 1fr; } }
+
 </style>
 </head>
 <body>
@@ -551,6 +562,44 @@ window.KK_UI = {
 };
 
 
+/* ---------- Sound slots (placeholders) ----------
+   The admin can upload a song or sound for each slot ("Sounds & songs" menu).
+   An empty slot keeps the built-in synthesised sound (or silence). */
+window.KK_SOUND_SLOTS = [
+  { g: "Places (play on repeat while you are there)" },
+  { id: "p_forecourt", loop: 1, en: "Forecourt and bonfire (outside)", idn: "Halaman depan dan api unggun (luar)" },
+  { id: "p_floor1", loop: 1, en: "Floor 1: hall, Zhambala altar, dining", idn: "Lantai 1: aula, altar Zhambala, ruang makan" },
+  { id: "p_floor2", loop: 1, en: "Floor 2: puja hall", idn: "Lantai 2: aula puja" },
+  { id: "p_floor3", loop: 1, en: "Floor 3: meeting room and rest rooms", idn: "Lantai 3: ruang rapat dan kamar istirahat" },
+  { id: "p_floor4", loop: 1, en: "Floor 4: ngondro rooms and lounge", idn: "Lantai 4: ruang ngondro dan lounge" },
+  { id: "p_floor5", loop: 1, en: "Floor 5: Sakyamuni altar and exercise room", idn: "Lantai 5: altar Sakyamuni dan ruang olahraga" },
+  { g: "Activities (play while the activity goes on)" },
+  { id: "a_puja", loop: 1, en: "A puja is going on", idn: "Puja sedang berlangsung", note: "Repeats until the puja ends. Other music gets quieter." },
+  { id: "a_meditate", loop: 1, en: "Meditating", idn: "Bermeditasi", note: "Repeats until you stand up. Other music gets quieter." },
+  { id: "a_walk", loop: 1, en: "Walking (footsteps)", idn: "Berjalan (langkah kaki)", note: "Repeats while your character is moving." },
+  { id: "a_eat", loop: 1, en: "Eating and drinking the Kalpe", idn: "Makan dan minum Kalpe" },
+  { id: "a_prostrate", loop: 1, en: "Prostrating (Namaskara)", idn: "Bersujud (Namaskara)" },
+  { id: "a_sit", en: "Sitting down", idn: "Duduk", note: "Plays once." },
+  { id: "a_drink", en: "Drinking water at the dispenser", idn: "Minum air di dispenser", note: "Plays once." },
+  { id: "a_wash", en: "Washing hands or dishes", idn: "Cuci tangan atau piring", note: "Plays once." },
+  { id: "a_instrument", en: "Playing the instruments", idn: "Memainkan alat musik", note: "Plays once." },
+  { id: "a_donate", en: "Opening the Donation Box", idn: "Membuka kotak donasi", note: "Plays once." },
+  { id: "a_surchod", en: "Sur-chod puja at the bonfire", idn: "Puja Sur-chod di api unggun", note: "Plays once." },
+  { id: "a_lift", en: "Using the lift", idn: "Memakai lift", note: "Plays once." },
+  { id: "a_stairs", en: "Climbing the stairs", idn: "Naik tangga", note: "Plays once. Replaces the three footstep thuds." },
+  { g: "Sound effects (replace the built-in sounds)" },
+  { id: "s_chant", loop: 1, en: "Chanting (all prayers, mantras, pujas)", idn: "Lantunan (semua doa, mantra, puja)", note: "Repeats while anyone chants. Replaces the built-in humming drone." },
+  { id: "s_bowl", en: "Singing bowl", idn: "Mangkuk nyanyi" },
+  { id: "s_bell", en: "Bell", idn: "Lonceng" },
+  { id: "s_drum", en: "Drum", idn: "Drum" },
+  { id: "s_cymbal", en: "Cymbals", idn: "Simbal" },
+  { id: "s_horn", en: "Long horn (dungchen)", idn: "Terompet panjang (dungchen)" },
+  { id: "s_coin", en: "Coin / offering", idn: "Koin / persembahan" },
+  { id: "s_wish", en: "Wish granted", idn: "Permohonan terkabul" },
+  { id: "s_whoosh", en: "Whoosh (bonfire flare, flush)", idn: "Desir (api menyala, siram)" }
+];
+window.KK_DEFAULTS.sounds = {};
+
 </script>
 <script>
 /* Data layer: talks to Supabase when configured, otherwise uses built-in defaults. */
@@ -647,6 +696,14 @@ window.KK_UI = {
     var up = await KK.sb.storage.from("media").upload(path, blob, { contentType: blob.type || "image/png", upsert: false });
     if (up.error) throw up.error;
     return KK.sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+  };
+  /* Upload a song / sound to the public "sounds" bucket (admin only). Returns public URL. */
+  KK.uploadSound = async function (file) {
+    var ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp3";
+    var path = "audio/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+    var up = await KK.sb.storage.from("sounds").upload(path, file, { contentType: file.type || "audio/mpeg", upsert: false });
+    if (up.error) throw up.error;
+    return KK.sb.storage.from("sounds").getPublicUrl(path).data.publicUrl;
   };
   KK.resize = function (file, maxSide) {
     return new Promise(function (resolve, reject) {
@@ -983,6 +1040,7 @@ window.KK_UI = {
     { id: "mudras", label: "Hand mudras (3D center)", key: "mudras" },
     { id: "zhambala", label: "Zhambala picture (3D center)", key: "zhambala" },
     { id: "sakyamuni", label: "Sakyamuni picture (3D center)", key: "sakyamuni" },
+    { id: "sounds", label: "🎵 Sounds & songs (3D center)", custom: openSounds },
     { id: "payments", label: "Payment notices", custom: openPayments },
     { g: "Account" },
     { id: "account", label: "Password & sign out", custom: openAccount }
@@ -1090,6 +1148,59 @@ window.KK_UI = {
       }
       if (fail) { toast("Could not save: " + errText(fail), true); this.disabled = false; }
       else { pl.dirty = {}; toast("Saved. The website is updated."); drawPlacer(); }
+    };
+  }
+
+  /* ---------- sounds & songs: placeholders for places and activities in the 3D center ---------- */
+  var sn = { map: {}, dirty: false };
+  async function openSounds() {
+    ctx.root = null;
+    panel.innerHTML = "<p>Loading…</p>";
+    var r = await sb.from("site_content").select("value").eq("key", "sounds").maybeSingle();
+    if (r.error) { panel.innerHTML = '<p class="msg">' + esc(errText(r.error)) + "</p>"; return; }
+    sn.map = r.data && r.data.value && typeof r.data.value === "object" ? clone(r.data.value) : {};
+    sn.dirty = false; drawSounds();
+  }
+  function drawSounds() {
+    var slots = window.KK_SOUND_SLOTS, total = 0, filled = 0, rows = "";
+    slots.forEach(function (sl) {
+      if (sl.g) { rows += '<h3 class="sn-g">' + esc(sl.g) + "</h3>"; return; }
+      total++;
+      var c = sn.map[sl.id], has = !!(c && c.url); if (has) filled++;
+      rows += '<div class="sn-row" data-id="' + sl.id + '"><div class="sn-name"><b>' + esc(sl.en) + '</b><br><small class="muted">' + esc(sl.idn) + (sl.note ? " · " + esc(sl.note) : (sl.loop ? " · Repeats" : " · Plays once")) + "</small></div>" +
+        '<div class="sn-ctl">' + (has
+          ? '<audio controls preload="none" src="' + esc(c.url) + '"></audio><div class="muted sn-meta">' + esc(c.name || "uploaded file") + '</div><label class="sn-vol">Volume <input type="range" min="0" max="100" value="' + (c.vol != null ? c.vol : 80) + '" data-vol> <span data-volv>' + (c.vol != null ? c.vol : 80) + "%</span></label>"
+          : '<span class="muted">Empty. The built-in sound (or silence) is used.</span>') +
+        '<div class="sn-btns"><button type="button" class="btn small" data-up>' + (has ? "Replace file" : "Upload a song or sound") + "</button>" + (has ? ' <button type="button" class="btn small danger" data-rm>Remove</button>' : "") + "</div></div></div>";
+    });
+    panel.innerHTML = "<h1>Sounds &amp; songs</h1>" +
+      '<p class="muted">Upload a song or sound (MP3, M4A, OGG or WAV, up to 20 MB) for each place or activity. A slot left empty keeps the built-in sound. Visitors hear a place song while they are in that place, activity sounds while they do it, and the speaker button in the 3D center mutes everything. Press <b>Save all</b> when you are done.</p>' +
+      '<input type="file" id="snFile" accept="audio/*" hidden>' + rows +
+      '<div class="sn-save"><button type="button" class="btn primary" id="snSave"' + (sn.dirty ? "" : " disabled") + ">Save all</button> <span class=\"muted\">" + filled + " of " + total + " slots filled" + (sn.dirty ? " · unsaved changes" : "") + "</span></div>";
+    var cur = null, file = $("#snFile");
+    $$(".sn-row", panel).forEach(function (row) {
+      var id = row.dataset.id;
+      var up = $("[data-up]", row), rm = $("[data-rm]", row), vl = $("[data-vol]", row);
+      up.onclick = function () { cur = id; file.click(); };
+      if (rm) rm.onclick = function () { delete sn.map[id]; sn.dirty = true; drawSounds(); };
+      if (vl) vl.oninput = function () { sn.map[id].vol = +vl.value; sn.dirty = true; $("[data-volv]", row).textContent = vl.value + "%"; $("#snSave").disabled = false; var a = $("audio", row); if (a) a.volume = +vl.value / 100; };
+    });
+    file.onchange = async function () {
+      var f = this.files[0]; this.value = ""; if (!f || !cur) return;
+      if (f.type.indexOf("audio/") !== 0 && !/\.(mp3|m4a|ogg|oga|wav|aac|flac|webm)$/i.test(f.name)) { toast("Please choose an audio file (MP3, M4A, OGG or WAV).", true); return; }
+      if (f.size > 20 * 1024 * 1024) { toast("The file is larger than 20 MB. Please use a shorter or compressed version.", true); return; }
+      var id = cur; toast("Uploading " + f.name + "…");
+      try {
+        var url = await KK.uploadSound(f);
+        sn.map[id] = { url: url, name: f.name, vol: sn.map[id] && sn.map[id].vol != null ? sn.map[id].vol : 80 };
+        sn.dirty = true; drawSounds(); toast("Uploaded. Press Save all to publish it.");
+      } catch (err) { toast("Upload failed: " + errText(err) + " (the audio storage may not be set up yet: run the latest supabase/setup.sql)", true); }
+    };
+    $("#snSave").onclick = async function () {
+      this.disabled = true;
+      var w = await sb.from("site_content").upsert({ key: "sounds", value: sn.map, updated_at: new Date().toISOString() });
+      if (w.error) { toast("Could not save: " + errText(w.error), true); this.disabled = false; }
+      else { sn.dirty = false; toast("Saved. The 3D center now plays these sounds."); drawSounds(); }
     };
   }
 
