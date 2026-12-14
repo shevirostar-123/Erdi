@@ -1345,8 +1345,8 @@ window.KK_DEFAULTS.sounds = {};
   function winner() {
     if (curOnce || muted) return "";
     var w = "", r = 1e9;
-    var mine = S.has("u_song");   /* a song the visitor chose replaces the song of every place and page */
-    Object.keys(st).forEach(function (id) { if (mine && (PLACES.indexOf(id) >= 0 || PAGES.indexOf(id) >= 0)) return; if (st[id].want && S.has(id) && rank(id) < r) { r = rank(id); w = id; } });
+    var mine = S.has("u_song");   /* a song the visitor chose (3D center only) replaces the song of every place; the intro and website songs are never replaced */
+    Object.keys(st).forEach(function (id) { if (mine && st.u_song && st.u_song.want && PLACES.indexOf(id) >= 0) return; if (st[id].want && S.has(id) && rank(id) < r) { r = rank(id); w = id; } });
     return w;
   }
   S.exclusive = function () { return winner(); };
@@ -1395,6 +1395,7 @@ window.KK_DEFAULTS.sounds = {};
   S.place = function (id) {
     place = id || "";
     PLACES.forEach(function (p) { if (S.has(p)) S.loop(p, p === place, 2.2); });
+    if (S.has("u_song")) S.loop("u_song", !!place, 2.2);
   };
   /* the song of the intro / of a 2D website page (one at a time, cross-faded). id "" = none.
      A "w_xxx" page without its own song falls back to "w_music". */
@@ -1418,7 +1419,7 @@ window.KK_DEFAULTS.sounds = {};
         if (row.key === "sounds" && row.value && typeof row.value === "object") cfg = Object.assign(cfg, row.value);
         if (row.key === "sound_library" && row.value && Array.isArray(row.value.songs)) lib = row.value.songs.filter(function (x) { return x && x.url; });
       });
-      applyMine(); S.place(place); S.page(pageId); fab();
+      applyMine(); S.place(place); S.page(pageId);
     }, function () {}).catch(function () {});
   };
 
@@ -1428,7 +1429,7 @@ window.KK_DEFAULTS.sounds = {};
   function applyMine() {
     if (mineUrl && lib.length && !lib.some(function (x) { return x.url === mineUrl; })) { mineUrl = ""; try { window.localStorage.removeItem("kk_usong"); } catch (e) {} }
     if (mineUrl) cfg.u_song = { url: mineUrl, vol: 80 }; else delete cfg.u_song;
-    if (S.has("u_song")) S.loop("u_song", true, 2); else if (st.u_song) S.loop("u_song", false, 1);
+    if (S.has("u_song")) S.loop("u_song", !!place, 2); else if (st.u_song) S.loop("u_song", false, 1);
   }
   S.library = function () { return lib; };
   S.mine = function () { return mineUrl; };
@@ -1454,7 +1455,7 @@ window.KK_DEFAULTS.sounds = {};
     var cur = mineUrl, h = "<h4>🎵 " + L("Choose a song", "Pilih lagu") + "</h4>";
     function row(v, txt) { return '<label><input type="radio" name="kkm" value="' + v.replace(/"/g, "&quot;") + '"' + (v === cur ? " checked" : "") + "> <span></span></label>"; }
     h += row("", ""); lib.forEach(function (x) { h += row(x.url, ""); });
-    h += "<small>" + L("A song you pick plays everywhere instead of the usual song of each place. Choose the first option to go back.", "Lagu yang Anda pilih diputar di mana-mana menggantikan lagu biasa tiap tempat. Pilih opsi pertama untuk kembali.") + (muted ? " " + L("Sound is off: tap 🔊 to hear it.", "Suara sedang mati: ketuk 🔊 untuk mendengarnya.") : "") + "</small>";
+    h += "<small>" + L("A song you pick plays in the 3D center instead of the song of each place. The intro music is not changed. Choose the first option to go back.", "Lagu yang Anda pilih diputar di pusat 3D menggantikan lagu tiap tempat. Musik intro tidak berubah. Pilih opsi pertama untuk kembali.") + (muted ? " " + L("Sound is off: tap 🔊 to hear it.", "Suara sedang mati: ketuk 🔊 untuk mendengarnya.") : "") + "</small>";
     picker.innerHTML = h;
     var spans = picker.querySelectorAll("label span"); spans[0].textContent = L("Default: each place plays its own song", "Bawaan: tiap tempat memutar lagunya sendiri");
     lib.forEach(function (x, i) { spans[i + 1].textContent = "🎶 " + (x.name || "Song"); });
@@ -1465,13 +1466,6 @@ window.KK_DEFAULTS.sounds = {};
     picker.style.left = left + "px"; picker.style.top = top + "px";
     setTimeout(function () { document.addEventListener("pointerdown", outside, true); }, 0);
   };
-  /* a small round button for the 2D pages (the intro and the 3D center have their own button) */
-  function fab() {
-    var b = document.getElementById("kkMusFab"), hud = document.querySelector(".hud"), show = lib.length && !document.getElementById("kkIntro") && !(hud && hud.offsetParent);
-    if (show && !b) { b = document.createElement("button"); b.id = "kkMusFab"; b.type = "button"; b.textContent = "🎵"; b.setAttribute("data-kkmus", "1"); b.onclick = function () { S.picker(b); }; ensureCss(); document.body.appendChild(b); }
-    if (b) b.style.display = show ? "" : "none"; if (b) b.title = L("Choose a song", "Pilih lagu");
-  }
-  setInterval(fab, 1500);
   S.ready = S.load();
 })();
 
@@ -7991,7 +7985,6 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
   function sndOnce(id) { var S = snd(); if (S) S.once(id); }
   function sndBtn() {
     var S = snd(), b = root && root.querySelector(".ki-snd"); if (!b) return;
-    var mb = root.querySelector(".ki-mus"); if (mb) { mb.hidden = !(S && S.library && S.library().length); mb.setAttribute("aria-label", T("Choose a song", "Pilih lagu")); }
     b.hidden = !(S && S.anyPage()); if (b.hidden) return;
     var m = S.isMuted(); b.textContent = m ? "🔇" : "🔊"; b.setAttribute("aria-label", m ? T("Sound on", "Suara nyala") : T("Sound off", "Suara mati"));
   }
@@ -8154,12 +8147,11 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
   function start() {
     if (root) return; window.KKIntro.active = true;
     var css = document.createElement("style"); css.id = "kkIntroCss"; css.textContent = CSS; document.head.appendChild(css);
-    root = el('<div id="kkIntro" role="dialog" aria-modal="true" aria-label="Karma Kagyu"><canvas class="ki-sky" aria-hidden="true"></canvas><div class="ki-glow"></div>' + mandala() + '<div class="ki-flags" aria-hidden="true">' + flagsHtml() + '</div><div class="ki-top"><button type="button" class="ki-lang"></button><button type="button" class="ki-snd" hidden></button><button type="button" class="ki-mus" data-kkmus="1" hidden>🎵</button><button type="button" class="ki-skip"></button></div><div class="ki-stage"></div><div class="ki-wait"></div><nav class="ki-nav"><button type="button" class="nb ki-back"></button><div class="ki-dots"></div><button type="button" class="nb ki-next"></button></nav></div>');
+    root = el('<div id="kkIntro" role="dialog" aria-modal="true" aria-label="Karma Kagyu"><canvas class="ki-sky" aria-hidden="true"></canvas><div class="ki-glow"></div>' + mandala() + '<div class="ki-flags" aria-hidden="true">' + flagsHtml() + '</div><div class="ki-top"><button type="button" class="ki-lang"></button><button type="button" class="ki-snd" hidden></button><button type="button" class="ki-skip"></button></div><div class="ki-stage"></div><div class="ki-wait"></div><nav class="ki-nav"><button type="button" class="nb ki-back"></button><div class="ki-dots"></div><button type="button" class="nb ki-next"></button></nav></div>');
     document.body.appendChild(root); document.documentElement.style.overflow = "hidden"; document.body.style.overflow = "hidden";
     stage = root.querySelector(".ki-stage"); sky = root.querySelector(".ki-sky"); ctx = sky.getContext("2d");
     sizeSky(); chrome(); go(0, 1); raf = requestAnimationFrame(frame);
     root.querySelector(".ki-skip").addEventListener("click", skip);
-    root.querySelector(".ki-mus").addEventListener("click", function () { var S = snd(); if (S && S.picker) S.picker(this); });
     root.querySelector(".ki-snd").addEventListener("click", function () { var S = snd(); if (S) { S.mute(!S.isMuted()); sndBtn(); } });
     sndStart();
     root.querySelector(".ki-next").addEventListener("click", next); root.querySelector(".ki-back").addEventListener("click", prev);

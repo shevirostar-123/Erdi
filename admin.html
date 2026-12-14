@@ -1453,7 +1453,7 @@ window.KK_DEFAULTS.sounds = {};
           '<div class="sb-ctl"><select data-sel>' + opts + '</select><button type="button" class="btn small" data-up>+ My own song</button>' +
           (has ? '<label class="sn-vol">Volume <input type="range" min="0" max="100" value="' + (c.vol != null ? c.vol : 80) + '" data-vol> <span data-volv>' + (c.vol != null ? c.vol : 80) + "%</span></label>" : "") + "</div></div>";
       }).join("");
-      box.innerHTML = "<h2>🎵 Songs for this menu</h2><p class='muted'>Choose a song for each item, or press <b>+ My own song</b> to upload one of your own (MP3, M4A, OGG or WAV, up to 20 MB). Uploaded songs are kept in your song library (menu “Sounds &amp; songs”) and can be reused anywhere. Visitors can also pick their own song with the 🎵 button on the website.</p>" + rows +
+      box.innerHTML = "<h2>🎵 Songs for this menu</h2><p class='muted'>Choose a song for each item, or press <b>+ My own song</b> to upload one of your own (MP3, M4A, OGG or WAV, up to 20 MB). Uploaded songs are kept in your song library (menu “Sounds &amp; songs”) and can be reused anywhere. Visitors can pick their own song in the 3D center with the 🎵 button (the intro music is never changed).</p>" + rows +
         '<input type="file" class="sb-file" accept="audio/*" hidden><div class="sn-save"><button type="button" class="btn primary" data-save' + (sn.dirty ? "" : " disabled") + ">Save songs</button> <span class='muted'>" + (sn.dirty ? "unsaved changes" : "Songs are saved separately from the text below.") + "</span></div>";
       var file = $(".sb-file", box), target = null, save = $("[data-save]", box);
       function dirty() { sn.dirty = true; save.disabled = false; }
