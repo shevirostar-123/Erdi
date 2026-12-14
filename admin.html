@@ -1415,6 +1415,8 @@ window.KK_DEFAULTS.sounds = {};
         var f = fs[i];
         if (f.type.indexOf("audio/") !== 0 && !/\.(mp3|m4a|ogg|oga|wav|aac|flac|webm)$/i.test(f.name)) { toast(f.name + ": please choose an audio file (MP3, M4A, OGG or WAV).", true); continue; }
         if (f.size > 20 * 1024 * 1024) { toast(f.name + " is larger than 20 MB. Please use a shorter or compressed version.", true); continue; }
+        var nm0 = f.name.replace(/\.[a-z0-9]+$/i, ""), ex0 = sn.lib.filter(function (x) { return x.name === nm0 || x.name === f.name; })[0];
+        if (ex0) { toast(f.name + " is already in the library: the existing song is used, no duplicate added."); if (pick && i === 0) { sn.map[pick] = { url: ex0.url, name: ex0.name, vol: sn.map[pick] && sn.map[pick].vol != null ? sn.map[pick].vol : 80 }; sn.dirty = true; added++; } continue; }
         toast("Uploading " + f.name + "…");
         try {
           var url = await KK.uploadSound(f), sg = { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), url: url, name: f.name.replace(/\.[a-z0-9]+$/i, "") };
@@ -1471,6 +1473,8 @@ window.KK_DEFAULTS.sounds = {};
         var f = this.files && this.files[0]; this.value = ""; if (!f || !target) return; var pick = target; target = null;
         if (f.type.indexOf("audio/") !== 0 && !/\.(mp3|m4a|ogg|oga|wav|aac|flac|webm)$/i.test(f.name)) return toast(f.name + ": please choose an audio file (MP3, M4A, OGG or WAV).", true);
         if (f.size > 20 * 1024 * 1024) return toast(f.name + " is larger than 20 MB. Please use a shorter or compressed version.", true);
+        var nm1 = f.name.replace(/\.[a-z0-9]+$/i, ""), ex1 = sn.lib.filter(function (x) { return x.name === nm1 || x.name === f.name; })[0];
+        if (ex1) { sn.map[pick] = { url: ex1.url, name: ex1.name, vol: sn.map[pick] && sn.map[pick].vol != null ? sn.map[pick].vol : 80 }; sn.dirty = true; draw(); return toast(f.name + " is already in the library: the existing song is used, no duplicate added."); }
         toast("Uploading " + f.name + "…");
         try {
           var url = await KK.uploadSound(f), sg = { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), url: url, name: f.name.replace(/\.[a-z0-9]+$/i, "") };
