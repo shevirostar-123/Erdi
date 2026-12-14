@@ -1389,7 +1389,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var FL = 24; W.FL = FL;
     var B = new THREE.Group(); OUT.add(B);
     // ground, road, forecourt
-    var gGround = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), M(0x77756c, { r: 1 })); gGround.rotation.x = -Math.PI / 2; gGround.position.y = -0.03; OUT.add(gGround);
+    var gGround = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), M(0x77756c, { r: 1 })); gGround.rotation.x = -Math.PI / 2; gGround.position.y = -0.03; OUT.add(gGround);
     var texRoad = cvTex(256, 256, function (g, w, h) { g.fillStyle = "#3a3b3f"; g.fillRect(0, 0, w, h); for (var i = 0; i < 700; i++) { g.fillStyle = "rgba(" + (i % 2 ? "255,255,255" : "0,0,0") + ",.05)"; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, 30, 4);
     var road = new THREE.Mesh(new THREE.PlaneGeometry(240, 14), new THREE.MeshStandardMaterial({ map: texRoad, roughness: 1 })); road.rotation.x = -Math.PI / 2; road.position.set(0, 0, FL + 9.5); OUT.add(road);
     for (var li = -11; li <= 11; li++) pl(OUT, 2.2, 0.18, li * 5, 0.012, FL + 9.5, new THREE.MeshBasicMaterial({ color: 0xe8e2c8 })).rotation.x = -Math.PI / 2;
@@ -1452,9 +1452,6 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     rc(0, -27.5, -HX - 0.4, -23, 3);
     [[1, 0xd9cfbd], [-1, 0xcdbfa6]].forEach(function (q, i) { var sd = q[0], hb = new THREE.Group(); OUT.add(hb); bx(hb, 14, 8.5, FL - 2, sd * 17, 4.25, 14, M(q[1])); bx(hb, 14.6, 0.5, FL - 1.4, sd * 17, 8.7, 14, M(0x6a5a4a)); for (var r3 = 0; r3 < 2; r3++) for (var k3 = 0; k3 < 5; k3++) bx(hb, 0.1, 1.5, 2.0, sd * 9.95, 2.4 + r3 * 3.2, 6.5 + k3 * 3.6, M(0x23303a, { e: 0.3, ec: 0xffc766 })); rc(0, sd > 0 ? 10 : -24, sd > 0 ? 24 : -10, 4.7, FL + 3); });
     bx(OUT, 40, 9, 8, 0, 4.5, -44, M(0xc2b7a3)); bx(OUT, 20, 14, 18, -28, 7, -36, M(0xb8ad98)); bx(OUT, 30, 12, 12, 38, 6, -42, M(0xbdb29c));
-    // distant skyline
-    var rs = c.R || Math.random;
-    for (var sk = 0; sk < 46; sk++) { var an = sk / 46 * Math.PI * 2 + 0.07, rad = 130 + (sk * 37 % 70), hh = 18 + (sk * 53 % 60); if (Math.abs(Math.cos(an) * rad) > 50 && Math.abs(Math.sin(an) * rad - 10 - 33) < 48) continue; bx(OUT, 12 + sk * 7 % 14, hh, 12 + sk * 11 % 12, Math.cos(an) * rad, hh / 2, Math.sin(an) * rad - 10, M(0x8f94a2 - ((sk * 3) % 5) * 0x050505, { r: 1, e: 0.12 })); }
     // bonfire (sur-chod fire) on the forecourt
     var FX = 0, FZ = 18.5, fire = new THREE.Group(); fire.position.set(FX, 0, FZ); OUT.add(fire);
     for (var rk = 0; rk < 12; rk++) { var ra = rk / 12 * Math.PI * 2; var rock = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 0), M(0x6f6862, { r: 1 })); rock.position.set(Math.cos(ra) * 1.0, 0.18, Math.sin(ra) * 1.0); rock.scale.set(1, 0.7, 1.2); rock.rotation.y = ra; fire.add(rock); }
@@ -5615,6 +5612,307 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
 </script>
   <script>
+/* Jakarta backdrop: a painted 360-degree skyline that stays at the horizon behind the Center.
+   Everything is drawn on a canvas in code (no images to download): Monas, Istiqlal Mosque, Jakarta Cathedral,
+   Wisma 46 and the Sudirman towers, Gelora Bung Karno stadium, Bundaran HI and Dirgantara statues, cranes, kampung
+   roofs, palms, and the Gede-Pangrango and Salak mountains in the haze. A day and a night version cross-fade.
+   Called by erdi3d.js: KK3D._jakarta(THREE, parentGroup) -> { update(tod, rain) } */
+(function () {
+  var KK3D = (window.KK3D = window.KK3D || {});
+  var W = 4096, H = 640, BASE = 596, PI2 = Math.PI * 2;
+
+  function paint(night) {
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var g = cv.getContext("2d"), seed = 20241214;
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    function rr(a, b) { return a + (b - a) * rnd(); }
+    var HZ = night ? [66, 52, 98] : [206, 221, 239], K = 0, LIT = [255, 206, 118];
+    function mixc(c, k) {
+      var r = c[0], q = c[1], b = c[2];
+      if (night) { r = r * 0.2 + 12; q = q * 0.2 + 12; b = b * 0.26 + 34; }
+      return [r * (1 - k) + HZ[0] * k, q * (1 - k) + HZ[1] * k, b * (1 - k) + HZ[2] * k];
+    }
+    function C(c, a, kk) { var m = mixc(c, kk == null ? K : kk); return "rgba(" + (m[0] | 0) + "," + (m[1] | 0) + "," + (m[2] | 0) + "," + (a == null ? 1 : a) + ")"; }
+    function LC(a) { var k = K * 0.35; return "rgba(" + ((LIT[0] * (1 - k) + HZ[0] * k) | 0) + "," + ((LIT[1] * (1 - k) + HZ[1] * k) | 0) + "," + ((LIT[2] * (1 - k) + HZ[2] * k) | 0) + "," + (a == null ? 1 : a) + ")"; }
+    function sc(c, f) { return [Math.min(255, c[0] * f), Math.min(255, c[1] * f), Math.min(255, c[2] * f)]; }
+    function X(deg) { return (((deg % 360) + 360) % 360) / 360 * W; }
+    function wrap(x, w, fn) { fn(x); if (x + w > W) fn(x - W); if (x < 0) fn(x + W); }
+    function glow(x, y, r, col, a) {
+      var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(" + col + "," + a + ")"); gr.addColorStop(1, "rgba(" + col + ",0)");
+      g.save(); g.globalCompositeOperation = "lighter"; g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore();
+    }
+    function redLight(x, y) { if (!night) return; glow(x, y, 5, "255,40,30", 0.6); g.fillStyle = "rgba(255,90,70,1)"; g.fillRect(x - 1, y - 1, 2, 2); }
+
+    var PAL = [[184, 192, 206], [204, 202, 208], [172, 186, 202], [196, 180, 164], [166, 180, 196], [214, 210, 200], [150, 160, 176], [188, 170, 150]];
+
+    /* ---------- a tower (glass, punched or ribbon windows) ---------- */
+    function tower(x, w, h, o) {
+      wrap(x, w, function (x0) {
+        var y0 = BASE - h, base = o.c, cr = o.crown || "flat", cx = x0 + w / 2, pts = [];
+        if (cr === "slant") pts = [[x0, BASE], [x0, y0 + w * 0.5], [x0 + w, y0], [x0 + w, BASE]];
+        else if (cr === "step") pts = [[x0, BASE], [x0, y0 + h * 0.07], [x0 + w * 0.2, y0 + h * 0.07], [x0 + w * 0.2, y0], [x0 + w * 0.8, y0], [x0 + w * 0.8, y0 + h * 0.07], [x0 + w, y0 + h * 0.07], [x0 + w, BASE]];
+        else pts = [[x0, BASE], [x0, y0], [x0 + w, y0], [x0 + w, BASE]];
+        function path() { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); }
+        // antenna / spire behind the body
+        if (cr === "spire" || (o.ant && h > 100)) {
+          var al = cr === "spire" ? h * 0.2 : rr(8, 22); g.strokeStyle = C(sc(base, 0.7)); g.lineWidth = cr === "spire" ? 2 : 1; g.beginPath(); g.moveTo(cx, y0 + 1); g.lineTo(cx, y0 - al); g.stroke(); redLight(cx, y0 - al);
+        }
+        var gl = g.createLinearGradient(x0, 0, x0 + w, 0); gl.addColorStop(0, C(sc(base, 1.14))); gl.addColorStop(0.55, C(base)); gl.addColorStop(1, C(sc(base, 0.68)));
+        g.fillStyle = gl; path(); g.fill();
+        g.save(); path(); g.clip();
+        var fh = o.fh || 7.6, y, cx2;
+        if (o.style === "glass") {
+          var vg = g.createLinearGradient(0, y0, 0, BASE); vg.addColorStop(0, night ? "rgba(70,90,160,0.20)" : "rgba(235,248,255,0.34)"); vg.addColorStop(0.6, "rgba(120,170,205,0.10)"); vg.addColorStop(1, "rgba(10,40,70,0.22)"); g.fillStyle = vg; g.fillRect(x0, y0, w, h);
+          g.fillStyle = "rgba(255,255,255," + (night ? 0.04 : 0.13) + ")"; g.beginPath(); g.moveTo(x0 + w * 0.15, BASE); g.lineTo(x0 + w * 0.5, BASE); g.lineTo(x0 + w * 0.95, y0); g.lineTo(x0 + w * 0.6, y0); g.closePath(); g.fill();
+          g.fillStyle = "rgba(8,24,44,0.20)"; for (y = y0 + 5; y < BASE; y += fh) g.fillRect(x0, y, w, 1);
+          g.fillStyle = "rgba(8,24,44,0.10)"; for (cx2 = x0 + 5; cx2 < x0 + w; cx2 += 9) g.fillRect(cx2, y0, 1, h);
+          if (night) for (y = y0 + 5; y < BASE; y += fh) for (cx2 = x0 + 2; cx2 < x0 + w - 3; cx2 += 5) if (rnd() < (o.lit == null ? 0.42 : o.lit)) { g.fillStyle = LC(0.85); g.fillRect(cx2, y + 1, 3, fh - 3); }
+        } else if (o.style === "band") {
+          for (y = y0 + 6; y < BASE - 3; y += fh) { g.fillStyle = night ? (rnd() < 0.6 ? LC(0.8) : "rgba(8,10,30,0.6)") : "rgba(25,45,70,0.55)"; g.fillRect(x0 + 1, y, w - 2, fh * 0.45); if (!night) { g.fillStyle = "rgba(255,255,255,0.14)"; g.fillRect(x0 + 1, y, w - 2, 1); } }
+        } else {
+          var cw = 3, gap = o.gap || 3;
+          for (y = y0 + 6; y < BASE - 3; y += fh) for (cx2 = x0 + 2; cx2 < x0 + w - 3; cx2 += cw + gap) {
+            if (night) { if (rnd() < (o.lit == null ? 0.4 : o.lit)) { g.fillStyle = LC(0.85); g.fillRect(cx2, y, cw, fh * 0.5); } else { g.fillStyle = "rgba(6,8,24,0.35)"; g.fillRect(cx2, y, cw, fh * 0.5); } }
+            else { g.fillStyle = "rgba(30,50,75,0.62)"; g.fillRect(cx2, y, cw, fh * 0.5); g.fillStyle = "rgba(255,255,255,0.12)"; g.fillRect(cx2, y, cw, 1); }
+          }
+        }
+        g.restore();
+        g.fillStyle = C(sc(base, 1.25), 0.55); g.fillRect(x0, y0, 1, h);                       // sunlit edge
+        if (o.top) { g.fillStyle = C(sc(base, 0.6)); g.fillRect(cx - w * 0.2, y0 - 4, w * 0.4, 4); }   // rooftop plant room
+        if (night && h > 130) redLight(cx, y0 - (cr === "spire" ? h * 0.2 : 0) - 1);
+      });
+    }
+
+    /* ---------- low-rise block: flat roof with tank, or pitched roof ---------- */
+    function lowrise(x, w, h) {
+      wrap(x, w, function (x0) {
+        var y0 = BASE - h, base = PAL[(rnd() * PAL.length) | 0], pitched = rnd() < 0.4;
+        var gl = g.createLinearGradient(x0, 0, x0 + w, 0); gl.addColorStop(0, C(sc(base, 1.1))); gl.addColorStop(1, C(sc(base, 0.74))); g.fillStyle = gl; g.fillRect(x0, y0, w, h);
+        if (pitched) { g.fillStyle = C(rnd() < 0.6 ? [176, 84, 56] : [70, 92, 120]); g.beginPath(); g.moveTo(x0 - 1, y0); g.lineTo(x0 + w / 2, y0 - w * 0.28); g.lineTo(x0 + w + 1, y0); g.closePath(); g.fill(); g.fillStyle = "rgba(255,255,255,0.12)"; g.beginPath(); g.moveTo(x0 - 1, y0); g.lineTo(x0 + w / 2, y0 - w * 0.28); g.lineTo(x0 + w / 2, y0); g.closePath(); g.fill(); }
+        else { g.fillStyle = C(sc(base, 0.62)); g.fillRect(x0 - 1, y0 - 2, w + 2, 2); if (rnd() < 0.5) { g.fillStyle = C([120, 128, 140]); g.fillRect(x0 + w * 0.3, y0 - 6, 4, 4); } }
+        for (var y = y0 + 4; y < BASE - 2; y += 6) for (var cx = x0 + 2; cx < x0 + w - 2; cx += 5) {
+          if (night) { g.fillStyle = rnd() < 0.35 ? LC(0.8) : "rgba(6,8,24,0.3)"; } else g.fillStyle = "rgba(28,44,66,0.55)";
+          g.fillRect(cx, y, 2.5, 3);
+        }
+      });
+    }
+
+    /* ---------- mountains in the haze ---------- */
+    function mountain(deg, wDeg, hp, kk, peaks, col) {
+      var xs = X(deg - wDeg / 2), w = wDeg / 360 * W, i;
+      wrap(xs, w, function (x0) {
+        K = kk; var gr = g.createLinearGradient(0, BASE - hp, 0, BASE); gr.addColorStop(0, C(col, 1)); gr.addColorStop(1, C(sc(col, 1.2), 1)); g.fillStyle = gr;
+        g.beginPath(); g.moveTo(x0, BASE);
+        for (i = 0; i <= w; i += 4) {
+          var u = i / w, hh = 0, p;
+          for (p = 0; p < peaks.length; p++) { var d = Math.abs(u - peaks[p][0]) / peaks[p][1]; if (d < 1) hh = Math.max(hh, peaks[p][2] * Math.pow(1 - d, 1.35)); }
+          hh += Math.sin(i * 0.31) * 1.4 + Math.sin(i * 0.083) * 2.4;
+          g.lineTo(x0 + i, BASE - Math.max(0, hh) * hp);
+        }
+        g.lineTo(x0 + w, BASE); g.closePath(); g.fill();
+        // soft ridge shading on the sunlit side
+        g.fillStyle = C(sc(col, 1.25), 0.16); g.beginPath(); g.moveTo(x0, BASE);
+        for (i = 0; i <= w; i += 4) { var u2 = i / w, h2 = 0, p2; for (p2 = 0; p2 < peaks.length; p2++) { var d2 = Math.abs(u2 - peaks[p2][0]) / peaks[p2][1]; if (d2 < 1) h2 = Math.max(h2, peaks[p2][2] * Math.pow(1 - d2, 1.35)); } g.lineTo(x0 + i, BASE - Math.max(0, h2) * hp * (u2 < 0.5 ? 1 : 0.92)); }
+        g.lineTo(x0 + w * 0.5, BASE); g.closePath(); g.fill();
+      });
+    }
+
+    /* ---------- construction crane ---------- */
+    function crane(x, h) {
+      wrap(x, 80, function (x0) {
+        var col = night ? C([200, 150, 30]) : C([228, 168, 32]); g.strokeStyle = col; g.lineWidth = 1;
+        g.strokeRect(x0, BASE - h, 4, h); for (var y = BASE; y > BASE - h; y -= 6) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + 4, y - 6); g.stroke(); }
+        g.lineWidth = 1.4; g.beginPath(); g.moveTo(x0 - 18, BASE - h + 4); g.lineTo(x0 + 62, BASE - h + 4); g.stroke(); g.beginPath(); g.moveTo(x0 + 2, BASE - h - 10); g.lineTo(x0 + 62, BASE - h + 4); g.moveTo(x0 + 2, BASE - h - 10); g.lineTo(x0 - 18, BASE - h + 4); g.stroke();
+        g.fillStyle = col; g.fillRect(x0 - 20, BASE - h + 4, 6, 6); g.lineWidth = 0.6; g.beginPath(); g.moveTo(x0 + 50, BASE - h + 4); g.lineTo(x0 + 50, BASE - h + 30); g.stroke(); redLight(x0 + 2, BASE - h - 11);
+      });
+    }
+
+    /* ---------- palm ---------- */
+    function palm(x, ph) {
+      wrap(x, 40, function (x0) {
+        var lean = rr(-8, 8), tx = x0 + lean, ty = BASE - ph;
+        g.strokeStyle = C([96, 74, 52], 1, 0.06); g.lineWidth = 2; g.beginPath(); g.moveTo(x0, BASE + 2); g.quadraticCurveTo(x0 + lean * 0.2, BASE - ph * 0.5, tx, ty); g.stroke();
+        for (var f = 0; f < 8; f++) { var a = f / 8 * PI2 + rnd() * 0.3, len = rr(11, 19); g.strokeStyle = C(f % 2 ? [48, 104, 52] : [70, 128, 60], 1, 0.06); g.lineWidth = 2.2; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + Math.cos(a) * len * 0.6, ty - 4 + Math.sin(a) * len * 0.2, tx + Math.cos(a) * len, ty + Math.abs(Math.sin(a)) * len * 0.45 + 3); g.stroke(); }
+      });
+    }
+
+    /* ======================= landmarks ======================= */
+    function monas(cx) {
+      K = 0.1; var yb = BASE - 8, y;
+      wrap(cx - 70, 140, function () {
+        // plaza + podium
+        g.fillStyle = C([196, 190, 178]); g.beginPath(); g.moveTo(cx - 66, BASE); g.lineTo(cx - 52, yb - 6); g.lineTo(cx + 52, yb - 6); g.lineTo(cx + 66, BASE); g.closePath(); g.fill();
+        g.fillStyle = C([160, 154, 142]); for (y = yb - 4; y < BASE; y += 3) g.fillRect(cx - 66 + (BASE - y) * 0.5, y, 1, 1);
+        var pg = g.createLinearGradient(cx - 36, 0, cx + 36, 0); pg.addColorStop(0, C([236, 230, 216])); pg.addColorStop(0.6, C([214, 207, 192])); pg.addColorStop(1, C([158, 150, 138])); g.fillStyle = pg; g.fillRect(cx - 36, yb - 36, 72, 30);
+        g.fillStyle = C([120, 114, 104], 0.5); for (y = yb - 32; y < yb - 6; y += 6) g.fillRect(cx - 36, y, 72, 1);
+        // shaft: two faces
+        var yt = BASE - 262, wb = 11, wt = 4.2, ym = yb - 36;
+        var fl = g.createLinearGradient(cx - wb, 0, cx + 2, 0); fl.addColorStop(0, C([250, 247, 238])); fl.addColorStop(1, C([228, 224, 212]));
+        g.fillStyle = fl; g.beginPath(); g.moveTo(cx - wb, ym); g.lineTo(cx + 2, ym); g.lineTo(cx + 0.8, yt); g.lineTo(cx - wt, yt); g.closePath(); g.fill();
+        g.fillStyle = C([176, 171, 160]); g.beginPath(); g.moveTo(cx + 2, ym); g.lineTo(cx + wb, ym); g.lineTo(cx + wt, yt); g.lineTo(cx + 0.8, yt); g.closePath(); g.fill();
+        g.fillStyle = "rgba(120,112,98,0.09)"; for (y = ym - 12; y > yt; y -= 12) g.fillRect(cx - wb, y, wb * 2, 1);
+        g.fillStyle = "rgba(255,255,255,0.45)"; g.fillRect(cx - wb + 0.5, yt, 1, ym - yt);
+        // observation deck ("cawan")
+        var yc = BASE - 232;
+        var cg2 = g.createLinearGradient(cx - 20, 0, cx + 20, 0); cg2.addColorStop(0, C([238, 232, 218])); cg2.addColorStop(1, C([170, 164, 152]));
+        g.fillStyle = cg2; g.beginPath(); g.moveTo(cx - 12, yc + 17); g.lineTo(cx - 20, yc); g.lineTo(cx + 20, yc); g.lineTo(cx + 12, yc + 17); g.closePath(); g.fill();
+        g.fillStyle = C([70, 66, 62]); g.fillRect(cx - 19, yc + 5, 38, 4); g.fillStyle = C([40, 44, 52]); g.fillRect(cx - 17, yc + 6, 34, 2);
+        if (night) { g.fillStyle = LC(0.9); for (var wi = -16; wi < 16; wi += 4) g.fillRect(cx + wi, yc + 6, 2, 2); }
+        g.fillStyle = C([200, 194, 180]); g.fillRect(cx - 21, yc - 2, 42, 2);
+        // gold flame
+        var fb = yt + 1, ft = yt - 40, fg = g.createLinearGradient(0, ft, 0, fb); fg.addColorStop(0, night ? "rgb(255,246,190)" : "rgb(255,240,170)"); fg.addColorStop(0.45, "rgb(255,206,72)"); fg.addColorStop(1, "rgb(214,148,28)");
+        g.fillStyle = fg; g.beginPath(); g.moveTo(cx, ft); g.bezierCurveTo(cx + 9, ft + 14, cx + 8, fb - 6, cx + 4, fb); g.lineTo(cx - 4, fb); g.bezierCurveTo(cx - 8, fb - 6, cx - 9, ft + 14, cx, ft); g.fill();
+        g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.moveTo(cx - 2, ft + 10); g.quadraticCurveTo(cx - 5, ft + 22, cx - 3, fb - 4); g.lineTo(cx - 1.5, fb - 4); g.quadraticCurveTo(cx - 3, ft + 22, cx - 2, ft + 10); g.fill();
+        glow(cx, ft + 18, night ? 46 : 30, "255,214,110", night ? 0.85 : 0.32);
+        if (night) { glow(cx, yb - 20, 90, "255,236,190", 0.34); var fl2 = g.createLinearGradient(0, yb, 0, yt); fl2.addColorStop(0, "rgba(255,238,190,0.55)"); fl2.addColorStop(1, "rgba(255,238,190,0.05)"); g.fillStyle = fl2; g.beginPath(); g.moveTo(cx - wb, ym); g.lineTo(cx + wb, ym); g.lineTo(cx + wt, yt); g.lineTo(cx - wt, yt); g.closePath(); g.fill(); }
+      });
+    }
+
+    function istiqlal(cx) {
+      K = 0.16; var y;
+      wrap(cx - 150, 300, function () {
+        var wg = g.createLinearGradient(cx - 110, 0, cx + 110, 0); wg.addColorStop(0, C([240, 240, 238])); wg.addColorStop(1, C([178, 180, 184]));
+        g.fillStyle = wg; g.fillRect(cx - 110, BASE - 38, 220, 38); g.fillRect(cx - 84, BASE - 52, 168, 14);
+        g.fillStyle = C([60, 76, 96], night ? 0.3 : 0.5); for (y = BASE - 33; y < BASE - 6; y += 8) for (var wx = cx - 106; wx < cx + 106; wx += 7) g.fillRect(wx, y, 3, 5);
+        if (night) { g.fillStyle = LC(0.7); for (y = BASE - 33; y < BASE - 6; y += 8) for (var wx2 = cx - 106; wx2 < cx + 106; wx2 += 7) if (rnd() < 0.5) g.fillRect(wx2, y, 3, 5); }
+        g.fillStyle = C([120, 124, 132]); g.fillRect(cx - 112, BASE - 40, 224, 3);
+        // side domes
+        [-70, 70].forEach(function (dx) { var dg = g.createRadialGradient(cx + dx - 4, BASE - 66, 1, cx + dx, BASE - 56, 20); dg.addColorStop(0, C([248, 250, 252])); dg.addColorStop(1, C([146, 160, 178])); g.fillStyle = dg; g.beginPath(); g.ellipse(cx + dx, BASE - 52, 20, 15, 0, Math.PI, PI2); g.fill(); });
+        // great dome
+        var dm = g.createLinearGradient(cx - 52, 0, cx + 52, 0); dm.addColorStop(0, C([252, 253, 255])); dm.addColorStop(0.5, C([214, 224, 236])); dm.addColorStop(1, C([128, 144, 166]));
+        g.fillStyle = dm; g.beginPath(); g.ellipse(cx, BASE - 52, 52, 44, 0, Math.PI, PI2); g.fill();
+        g.strokeStyle = "rgba(90,106,130,0.22)"; g.lineWidth = 1; for (var rb = -4; rb <= 4; rb++) { g.beginPath(); g.moveTo(cx + rb * 12, BASE - 52); g.quadraticCurveTo(cx + rb * 8, BASE - 52 - 38, cx + rb * 1.5, BASE - 96); g.stroke(); }
+        g.strokeStyle = C([214, 184, 96]); g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx, BASE - 96); g.lineTo(cx, BASE - 110); g.stroke(); g.beginPath(); g.arc(cx + 1, BASE - 108, 3.2, 0.6, PI2 - 0.6); g.stroke();
+        if (night) glow(cx, BASE - 60, 120, "255,246,226", 0.18);
+        // minaret
+        var mx = cx + 142, mg = g.createLinearGradient(mx - 5, 0, mx + 5, 0); mg.addColorStop(0, C([246, 246, 244])); mg.addColorStop(1, C([168, 170, 176]));
+        g.fillStyle = mg; g.fillRect(mx - 4.5, BASE - 214, 9, 214); g.fillRect(mx - 7, BASE - 150, 14, 5); g.fillRect(mx - 7, BASE - 86, 14, 5); g.fillRect(mx - 6, BASE - 198, 12, 6);
+        g.fillStyle = C([226, 228, 232]); g.beginPath(); g.moveTo(mx - 6, BASE - 198); g.lineTo(mx, BASE - 232); g.lineTo(mx + 6, BASE - 198); g.closePath(); g.fill();
+        g.strokeStyle = C([200, 200, 204]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(mx, BASE - 232); g.lineTo(mx, BASE - 246); g.stroke(); redLight(mx, BASE - 246);
+        g.fillStyle = "rgba(40,56,80,0.4)"; for (y = BASE - 190; y < BASE - 10; y += 10) g.fillRect(mx - 1.5, y, 3, 5);
+      });
+    }
+
+    function cathedral(cx) {
+      K = 0.15; var base = [208, 202, 188], y;
+      wrap(cx - 60, 120, function () {
+        var bg = g.createLinearGradient(cx - 38, 0, cx + 38, 0); bg.addColorStop(0, C(sc(base, 1.1))); bg.addColorStop(1, C(sc(base, 0.74)));
+        g.fillStyle = bg; g.fillRect(cx - 36, BASE - 62, 72, 62);
+        g.fillStyle = C([72, 78, 90]); g.beginPath(); g.moveTo(cx - 40, BASE - 62); g.lineTo(cx, BASE - 98); g.lineTo(cx + 40, BASE - 62); g.closePath(); g.fill();
+        function spire(sx, sw, sh, top) { var sg = g.createLinearGradient(sx - sw / 2, 0, sx + sw / 2, 0); sg.addColorStop(0, C(sc(base, 1.12))); sg.addColorStop(1, C(sc(base, 0.7))); g.fillStyle = sg; g.fillRect(sx - sw / 2, BASE - sh, sw, sh);
+          g.fillStyle = C([66, 72, 84]); g.beginPath(); g.moveTo(sx - sw / 2 - 1, BASE - sh); g.lineTo(sx, BASE - sh - top); g.lineTo(sx + sw / 2 + 1, BASE - sh); g.closePath(); g.fill();
+          g.fillStyle = "rgba(255,255,255,0.14)"; g.beginPath(); g.moveTo(sx - sw / 2 - 1, BASE - sh); g.lineTo(sx, BASE - sh - top); g.lineTo(sx, BASE - sh); g.closePath(); g.fill();
+          g.strokeStyle = C([210, 210, 214]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(sx, BASE - sh - top); g.lineTo(sx, BASE - sh - top - 9); g.moveTo(sx - 3, BASE - sh - top - 6); g.lineTo(sx + 3, BASE - sh - top - 6); g.stroke();
+          g.fillStyle = "rgba(24,34,50,0.55)"; g.beginPath(); g.moveTo(sx - 2.5, BASE - sh + 22); g.lineTo(sx - 2.5, BASE - sh + 12); g.quadraticCurveTo(sx, BASE - sh + 6, sx + 2.5, BASE - sh + 12); g.lineTo(sx + 2.5, BASE - sh + 22); g.fill(); if (night) { g.fillStyle = LC(0.7); g.fillRect(sx - 1.5, BASE - sh + 13, 3, 8); } }
+        spire(cx - 25, 17, 96, 58); spire(cx + 25, 17, 96, 58); spire(cx, 15, 76, 34);
+        g.fillStyle = "rgba(24,34,50,0.55)"; for (y = BASE - 52; y < BASE - 10; y += 16) [-14, 0, 14].forEach(function (dx) { g.beginPath(); g.moveTo(cx + dx - 3, y + 10); g.lineTo(cx + dx - 3, y + 3); g.quadraticCurveTo(cx + dx, y - 3, cx + dx + 3, y + 3); g.lineTo(cx + dx + 3, y + 10); g.fill(); if (night) { g.fillStyle = LC(0.65); g.fillRect(cx + dx - 1.5, y + 3, 3, 6); g.fillStyle = "rgba(24,34,50,0.55)"; } });
+        g.strokeStyle = "rgba(24,34,50,0.5)"; g.beginPath(); g.arc(cx, BASE - 70, 4.5, 0, PI2); g.stroke();
+        if (night) glow(cx, BASE - 40, 70, "255,230,180", 0.14);
+      });
+    }
+
+    function stadium(cx) {
+      K = 0.3; var y;
+      wrap(cx - 130, 260, function () {
+        var rx = 124, wall = g.createLinearGradient(cx - rx, 0, cx + rx, 0); wall.addColorStop(0, C([232, 228, 222])); wall.addColorStop(1, C([150, 146, 144]));
+        g.fillStyle = wall; g.beginPath(); g.moveTo(cx - rx, BASE); g.lineTo(cx - rx + 6, BASE - 34); g.lineTo(cx + rx - 6, BASE - 34); g.lineTo(cx + rx, BASE); g.closePath(); g.fill();
+        g.fillStyle = "rgba(60,60,70,0.16)"; for (var xx = cx - rx + 8; xx < cx + rx - 8; xx += 6) g.fillRect(xx, BASE - 33, 1, 33);
+        g.fillStyle = C([205, 62, 46]); g.beginPath(); g.ellipse(cx, BASE - 38, rx - 6, 11, 0, 0, PI2); g.fill();               // red seats seen above the wall
+        var rg = g.createLinearGradient(cx - rx, 0, cx + rx, 0); rg.addColorStop(0, C([250, 248, 244])); rg.addColorStop(1, C([176, 174, 172]));
+        g.fillStyle = rg; g.beginPath(); g.ellipse(cx, BASE - 44, rx + 4, 15, 0, Math.PI, PI2); g.lineTo(cx + rx - 12, BASE - 40); g.ellipse(cx, BASE - 42, rx - 14, 9, 0, 0, Math.PI, true); g.closePath(); g.fill();   // the ring roof
+        g.strokeStyle = "rgba(90,90,100,0.22)"; g.lineWidth = 1; for (var rb = -10; rb <= 10; rb++) { g.beginPath(); g.moveTo(cx + rb * 11, BASE - 56); g.lineTo(cx + rb * 9, BASE - 42); g.stroke(); }
+        if (night) { glow(cx, BASE - 50, 150, "255,244,214", 0.26); g.fillStyle = "rgba(255,246,220,0.55)"; g.fillRect(cx - rx + 8, BASE - 36, rx * 2 - 16, 2); }
+      });
+    }
+
+    function hiStatue(cx) {   // Selamat Datang monument (Bundaran HI)
+      K = 0.18; wrap(cx - 30, 60, function () {
+        g.fillStyle = C([226, 220, 208]); g.fillRect(cx - 4, BASE - 44, 8, 44); g.fillStyle = C([160, 154, 142]); g.fillRect(cx + 1, BASE - 44, 3, 44);
+        g.fillStyle = C([206, 180, 120]); g.beginPath(); g.arc(cx - 1, BASE - 56, 3, 0, PI2); g.fill(); g.fillRect(cx - 4, BASE - 54, 7, 10); g.strokeStyle = C([206, 180, 120]); g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx - 3, BASE - 52); g.lineTo(cx - 12, BASE - 62); g.moveTo(cx + 2, BASE - 52); g.lineTo(cx + 11, BASE - 62); g.stroke();
+        g.fillStyle = C([200, 196, 186]); g.beginPath(); g.ellipse(cx, BASE - 2, 34, 5, 0, 0, PI2); g.fill();
+        g.fillStyle = night ? "rgba(150,190,255,0.45)" : "rgba(190,225,250,0.75)"; g.beginPath(); g.ellipse(cx, BASE - 3, 28, 3, 0, 0, PI2); g.fill();
+        if (night) glow(cx, BASE - 30, 38, "255,236,190", 0.35);
+      });
+    }
+
+    function dirgantara(cx) {   // Pancoran statue
+      K = 0.2; wrap(cx - 30, 60, function () {
+        g.fillStyle = C([176, 168, 154]); g.fillRect(cx - 5, BASE - 54, 10, 54); g.fillStyle = C([130, 124, 112]); g.fillRect(cx + 1, BASE - 54, 4, 54);
+        g.fillStyle = C([120, 92, 52]); g.beginPath(); g.moveTo(cx - 6, BASE - 54); g.lineTo(cx - 14, BASE - 84); g.lineTo(cx - 9, BASE - 86); g.lineTo(cx - 2, BASE - 66); g.lineTo(cx + 5, BASE - 92); g.lineTo(cx + 10, BASE - 90); g.lineTo(cx + 6, BASE - 54); g.closePath(); g.fill();
+        g.beginPath(); g.arc(cx - 2, BASE - 72, 3, 0, PI2); g.fill();
+        if (night) glow(cx, BASE - 54, 44, "255,236,190", 0.3);
+      });
+    }
+
+    /* ======================= composition ======================= */
+    var i, x, w, h, tall;
+    function cbd(deg) { var d = ((deg % 360) + 360) % 360; return (d > 38 && d < 132) || (d > 232 && d < 300) ? 1 : 0.2; }
+
+    // far haze mountains: Gede-Pangrango (south) and Salak
+    mountain(190, 64, 176, 0.74, [[0.42, 0.20, 0.9], [0.58, 0.26, 1.0], [0.8, 0.15, 0.45]], [118, 146, 176]);
+    mountain(232, 40, 120, 0.7, [[0.3, 0.2, 0.7], [0.6, 0.22, 1.0], [0.85, 0.12, 0.5]], [112, 140, 170]);
+    mountain(120, 44, 60, 0.78, [[0.3, 0.3, 0.6], [0.7, 0.3, 0.8]], [124, 150, 178]);
+
+    // far layer
+    K = 0.62;
+    for (x = 0; x < W;) { w = rr(14, 34); tall = cbd(x / W * 360); h = tall > 0.5 ? rr(64, 168) : rr(26, 74); tower(x, w, h, { c: PAL[(rnd() * PAL.length) | 0], style: rnd() < 0.55 ? "glass" : "punched", crown: rnd() < 0.3 ? "slant" : rnd() < 0.5 ? "step" : "flat", ant: rnd() < 0.3, lit: 0.34 }); x += w * rr(0.55, 0.95); }
+    // Wisma 46 and friends in the Sudirman cluster
+    K = 0.34; tower(X(62) - 14, 28, 232, { c: [170, 188, 206], style: "glass", crown: "spire", fh: 8, lit: 0.5 }); tower(X(66) - 8, 22, 188, { c: [184, 190, 200], style: "glass", crown: "slant", lit: 0.5 }); tower(X(57) - 8, 20, 170, { c: [176, 176, 186], style: "band", crown: "step", lit: 0.5 });
+    tower(X(72) - 10, 24, 150, { c: [160, 178, 196], style: "glass", crown: "flat", top: true, ant: true }); tower(X(50) - 12, 26, 136, { c: [196, 190, 180], style: "punched", crown: "step" });
+    // mid layer
+    K = 0.34;
+    for (x = 0; x < W;) { w = rr(16, 42); tall = cbd(x / W * 360); h = tall > 0.5 ? rr(52, 140) : rr(22, 62); tower(x, w, h, { c: PAL[(rnd() * PAL.length) | 0], style: rnd() < 0.5 ? "glass" : rnd() < 0.6 ? "punched" : "band", crown: rnd() < 0.25 ? "slant" : rnd() < 0.4 ? "step" : "flat", top: rnd() < 0.5, ant: rnd() < 0.25, lit: 0.4 }); x += w * rr(0.9, 1.5); }
+    K = 0.3; crane(X(88), 96); crane(X(108), 70); crane(X(-96), 84); crane(X(250), 60);
+
+    // landmarks, near the front
+    stadium(X(131)); dirgantara(X(98)); hiStatue(X(78));
+    cathedral(X(-43)); istiqlal(X(-28)); monas(X(27));
+
+    // near layer: shop-houses and kampung roofs
+    K = 0.1;
+    for (x = 0; x < W;) { w = rr(12, 28); h = rr(12, 34); lowrise(x, w, h); x += w * rr(0.8, 1.05); }
+    // trees and palms, fading into the ground haze at the bottom
+    K = 0.04;
+    for (i = 0; i < 1300; i++) {
+      var tx = rnd() * W, ty = BASE - rr(-2, 12), tr = rr(5, 11), gc = [[44, 94, 50], [62, 118, 56], [34, 78, 46], [88, 136, 66]][(rnd() * 4) | 0];
+      g.fillStyle = C(gc); g.beginPath(); g.arc(tx, ty, tr, 0, PI2); g.fill();
+      g.fillStyle = C(sc(gc, 1.35), 0.5); g.beginPath(); g.arc(tx - tr * 0.3, ty - tr * 0.35, tr * 0.5, 0, PI2); g.fill();
+    }
+    for (i = 0; i < 70; i++) palm(rnd() * W, rr(26, 58));
+    var gg = g.createLinearGradient(0, BASE - 6, 0, H); gg.addColorStop(0, C([40, 84, 46], 1, 0.06)); gg.addColorStop(0.45, C([54, 100, 58], 1, 0.3)); gg.addColorStop(1, "rgba(" + HZ[0] + "," + HZ[1] + "," + HZ[2] + ",1)");
+    g.fillStyle = gg; g.fillRect(0, BASE - 4, W, H - BASE + 4);
+
+    // film grain on the painted pixels so it does not look like a flat cut-out
+    var im = g.getImageData(0, 0, W, H), d = im.data, n = d.length, p, v;
+    for (p = 0; p < n; p += 4) { if (d[p + 3] > 8) { v = ((Math.random() - 0.5) * 9) | 0; d[p] += v; d[p + 1] += v; d[p + 2] += v; } }
+    g.putImageData(im, 0, 0);
+    return cv;
+  }
+
+  KK3D._jakarta = function (THREE, parent) {
+    var R = 560, VS = 1.4, hc = H * (PI2 * R / W) * VS,   // VS stretches the skyline upwards so the landmarks rise above the neighbouring roofs
+         meshes = [null, null], ready = [false, false], last = { t: -1, r: -1 }, req = { t: 1, r: 0 };
+    function make(night) {
+      var tx = new THREE.CanvasTexture(paint(night));
+      tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.repeat.x = -1; tx.offset.x = 0.5; tx.anisotropy = 4; tx.generateMipmaps = true; tx.minFilter = THREE.LinearMipmapLinearFilter;
+      var m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, hc, 128, 1, true), new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: 0 }));
+      m.position.y = -40 * (R / 300) + hc / 2; m.renderOrder = -7; m.frustumCulled = false; m.userData.cuS = 1; m.visible = false; parent.add(m);
+      meshes[night ? 1 : 0] = m; ready[night ? 1 : 0] = true; last.t = -1; update(req.t, req.r);
+    }
+    setTimeout(function () { make(false); setTimeout(function () { make(true); }, 60); }, 40);   // painted after the first frame, so the page opens quickly
+    function update(t, rk) {
+      req.t = t; req.r = rk;
+      if (Math.abs(t - last.t) < 0.004 && Math.abs(rk - last.r) < 0.01) return; last.t = t; last.r = rk;
+      var dayO = Math.min(1, Math.max(0, (t - 0.25) / 0.5)); dayO = dayO * dayO * (3 - 2 * dayO);
+      var dim = 1 - 0.2 * rk;
+      for (var i = 0; i < 2; i++) { var m = meshes[i]; if (!m) continue; var o = i === 0 ? dayO : 1 - dayO; m.material.opacity = o; m.visible = o > 0.01; m.material.color.setRGB(dim, dim, dim * 1.02); }
+    }
+    return { update: update, R: R };
+  };
+})();
+
+</script>
+  <script>
 /* Walkable 3D world of the ERDI Karma Kagyu Center (Jakarta): street, forecourt with bonfire, and a 5-storey Dharma center. Loads three.js on demand; if anything fails the site keeps the 2D scene.
    API: KK3D.start({host,onLamp,onNear,onBack,onDay,onDonate,go,getContent,day}) -> Promise<boolean>, KK3D.setMode('hero'|'temple'), KK3D.setLamps([{slot,name}]),
    KK3D.pulse(slot), KK3D.setDay(bool), KK3D.act(), KK3D.snap(), KK3D.stop() */
@@ -5725,6 +6023,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       fragmentShader: "uniform vec3 uTop,uMid,uHor; varying vec3 vP; void main(){ float h=clamp(vP.y,0.,1.); vec3 c=mix(uHor,uMid,smoothstep(0.0,0.3,h)); c=mix(c,uTop,smoothstep(0.22,0.95,h)); gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}"
     }));
     dome.renderOrder = -10; skyG.add(dome);
+    var jak = KK3D._jakarta ? KK3D._jakarta(THREE, skyG) : null;   // painted Jakarta skyline behind the Center
     var starMats = [];
     for (var layer = 0; layer < 2; layer++) {
       var sn = narrow ? 450 : 900, spos = new Float32Array(sn * 3);
@@ -6129,6 +6428,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var N = PRESET.night, D = PRESET.day;
       ["top", "mid", "hor", "fog", "hemiS", "hemiG", "dir", "amb", "cloud", "win", "deep"].forEach(function (k) { cur[k].copy(N[k]).lerp(D[k], t); });
       var rk = (W && W.rainK) || 0; if (rk > 0) { var gr = new THREE.Color(0.3, 0.33, 0.38).multiplyScalar(0.2 + 0.8 * t); ["top", "mid", "hor", "fog", "cloud"].forEach(function (k) { cur[k].lerp(gr, rk * 0.72); }); }
+      if (jak) jak.update(t, rk);
       skyUni.uTop.value.copy(cur.top); skyUni.uMid.value.copy(cur.mid); skyUni.uHor.value.copy(cur.hor);
       scene.fog.color.copy(cur.fog); scene.fog.near = N.fogNear + (D.fogNear - N.fogNear) * t; scene.fog.far = N.fogFar + (D.fogFar - N.fogFar) * t;
       hemi.color.copy(cur.hemiS); hemi.groundColor.copy(cur.hemiG); hemi.intensity = N.hemi + (D.hemi - N.hemi) * t;
@@ -6236,7 +6536,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         else { userYaw = rig.yaw; yawS = rig.yaw; }
         E.onMode && E.onMode(m);
       },
-      debug: function () { return { THREE: THREE, player: player, me: me, rig: rig, goals: goals, state: state, E: E, W: W, renderer: renderer, scene: scene, camera: camera }; },
+      debug: function () { return { applyTod: function (t) { applyTod(t); }, THREE: THREE, player: player, me: me, rig: rig, goals: goals, state: state, E: E, W: W, renderer: renderer, scene: scene, camera: camera }; },
       setLamps: setLamps, pulse: pulse, act: act,
       floor: function (n, how) { E.goFloor(n, how || (n ? "lift" : "out")); },
       getState: function () { return E.getState(); }, restoreState: function (st) { E.restore(st); },
