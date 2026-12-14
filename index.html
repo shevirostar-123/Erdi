@@ -2174,8 +2174,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     /* ---------------- FLOOR 2 : Puja room ---------------- */
     W.f2cols = [1.6, 2.4, 3.2, 4.0, 4.8, 5.6, 6.4, 7.2];
     /* floor-2 mats: the whole right half, and the left half from row 5 on (z <= -9.3) so the lift/stairs landing stays clear */
-    W.f2seats = []; W.f2cols.forEach(function (cx) { if (cx === 4.8) return; for (var row = 0; row < 11; row++) W.f2seats.push({ x: cx, z: -3.6 - row * 1.15 }); });   // x 4.8 stays free: it is the aisle
-    W.f2cols.forEach(function (cx) { for (var row = 5; row < 11; row++) W.f2seats.push({ x: -cx, z: -3.6 - row * 1.15 }); });
+    W.f2seats = []; W.f2cols.forEach(function (cx) { if (cx === 4.8) return; for (var row = 0; row < 10; row++) W.f2seats.push({ x: cx, z: -3.6 - row * 1.15 }); });   // x 4.8 stays free: it is the aisle; the last row (z -15.1) was removed: too tight against the Sangha seats at z -16.4
+    W.f2cols.forEach(function (cx) { for (var row = 5; row < 10; row++) W.f2seats.push({ x: -cx, z: -3.6 - row * 1.15 }); });
     makeRoom(2); lift_stairs(2);
     (function () {
       var g = sub(2, 0, 0);
@@ -2730,10 +2730,10 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       });
       g = sub(3, -1.2, -5);
       // meeting room (centre back) with a long table and chairs, and a board
-      bx(g, 2.0, 0.09, 6.0, -0.4, 0.78, -14.8, mWoodL); for (var k = 0; k < 4; k++) { bx(g, 0.08, 0.76, 0.08, -1.3, 0.38, -12.2 - k * 1.7, mWoodD); bx(g, 0.08, 0.76, 0.08, 0.5, 0.38, -12.2 - k * 1.7, mWoodD); }
-      for (k = 0; k < 7; k++) [-1.6, 0.8].forEach(function (x) { bx(g, 0.5, 0.06, 0.5, x, 0.46, -12.6 - k * 0.78, M(0x2a3a4a)); bx(g, 0.5, 0.6, 0.06, x + (x < 0 ? -0.22 : 0.22), 0.75, -12.6 - k * 0.78, M(0x2a3a4a)); });
+      bx(g, 2.0, 0.09, 7.2, -0.4, 0.78, -14.2, mWoodL); for (var k = 0; k < 5; k++) { bx(g, 0.08, 0.76, 0.08, -1.3, 0.38, -11.0 - k * 1.65, mWoodD); bx(g, 0.08, 0.76, 0.08, 0.5, 0.38, -11.0 - k * 1.65, mWoodD); }   /* office table: 7.2 m long (was 6.0), extended toward the front */
+      for (k = -2; k < 7; k++) [-1.6, 0.8].forEach(function (x) { bx(g, 0.5, 0.06, 0.5, x, 0.46, -12.6 - k * 0.78, M(0x2a3a4a)); bx(g, 0.5, 0.6, 0.06, x + (x < 0 ? -0.22 : 0.22), 0.75, -12.6 - k * 0.78, M(0x2a3a4a)); });
       bx(g, 3.4, 1.6, 0.08, 0.0, 2.2, -19.9, mWoodD); pl(g, 3.2, 1.4, 0.0, 2.2, -19.84, new THREE.MeshBasicMaterial({ color: 0xf4f6f0 })); var tx = cvTex(256, 64, function (q, w, h) { q.fillStyle = "#2a3a2e"; q.fillRect(0, 0, w, h); q.fillStyle = "#f4e6c0"; q.font = "bold 36px Georgia"; q.textAlign = "center"; q.fillText("Ruang Rapat", 128, 44); }); pl(g, 1.3, 0.32, 0.6, 3.6, -19.84, new THREE.MeshBasicMaterial({ map: tx }));
-      rc(3, -1.5, 0.7, -17.9, -11.7); st(3, "meeting", -0.4, -10.8, 2.2, -0.4, -14.8); hit(g, 3, "meeting", 2.6, 1.4, 6.4, -0.4, 0.8, -14.8);
+      rc(3, -1.5, 0.7, -17.9, -10.5); st(3, "meeting", -0.4, -9.6, 2.2, -0.4, -14.2); hit(g, 3, "meeting", 2.6, 1.4, 7.6, -0.4, 0.8, -14.2);
       noOff();
     })();
 
@@ -2916,7 +2916,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     [-5.9, -3.4].forEach(function (tx) { [-0.85, 0.85].forEach(function (dx) { [-9.6, -11.0, -12.4, -13.8].forEach(function (z) { seat(1, tx + dx, 0.45, z, dx < 0 ? Math.PI / 2 : -Math.PI / 2); }); }); });
     W.f2seats.forEach(function (q) { seat(2, q.x, 0.17, q.z, Math.PI); });
     [[1.4, -3.2], [1.4, -5.6], [1.4, -8.0]].forEach(function (q) { for (var k = 0; k < 4; k++) { seat(3, q[0] - 1.65 + k * 1.1, 0.45, q[1] + 0.8, Math.PI); seat(3, q[0] - 1.65 + k * 1.1, 0.45, q[1] - 0.8, 0); } });
-    for (var kk = 0; kk < 7; kk++) { seat(3, -2.8, 0.46, -17.6 - kk * 0.78, Math.PI / 2); seat(3, -0.4, 0.46, -17.6 - kk * 0.78, -Math.PI / 2); }
+    for (var kk = -2; kk < 7; kk++) { seat(3, -2.8, 0.46, -17.6 - kk * 0.78, Math.PI / 2); seat(3, -0.4, 0.46, -17.6 - kk * 0.78, -Math.PI / 2); }
     [-5.5, -12.5].forEach(function (zc) { [-0.6, 0.6].forEach(function (d) { seat(4, 5.8, 0.17, zc + d, Math.PI / 2); }); });
     [-2.0, -1.4, -0.8].forEach(function (x) { seat(4, x, 0.46, -2.0, Math.PI); }); [-3.6, -4.2, -4.8].forEach(function (z) { seat(4, 1.3, 0.46, z, -Math.PI / 2); });
     seat(5, 3.4, 0.6, -17.8, -Math.PI / 2); seat(5, 3.4, 0.6, -18.4, -Math.PI / 2);
@@ -2934,6 +2934,32 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       tk(5, "sakyamuni", "L", -14, 1.9, 2.8, 4.3); tk(5, "medicine", "L", -6.3, 1.9, 2.8, 4.3); tk(5, "vajrapani", "R", -9, 1.9, 2.8, 4.3); tk(5, "mahakala", "R", -14, 1.9, 2.8, 4.3); tk(5, "guru", "R", -19, 1.9, 2.8, 4.3); tk(5, "lineage", "B", 0.0, 2.0, 3.0, 4.0); tk(5, "refuge", "B", -3.2, 1.9, 3.0, 4.0);
     }
     hangMoreThangkas();
+    /* ---- a water dispenser on every floor: standing cabinet with a blue bottle on top, hot (red) and cold (blue) taps, drip tray and a stack of paper cups ---- */
+    W.dispensers = [];
+    (function () {
+      noOff();
+      var mBody = M(0xe9edf0, { r: 0.35, m: 0.2 }), mTrim = M(0x9aa4ab, { r: 0.4, m: 0.5 }), mBottle = new THREE.MeshStandardMaterial({ color: 0x7fc4ee, transparent: true, opacity: 0.55, roughness: 0.1 }), mCap = M(0x2a6fb0, { r: 0.5 });
+      function dispenser(f, x, z, ry, fx, fz) {
+        var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; rooms[f].add(g);
+        bx(g, 0.42, 1.0, 0.4, 0, 0.5, 0, mBody); bx(g, 0.44, 0.05, 0.42, 0, 1.02, 0, mTrim); bx(g, 0.34, 0.06, 0.3, 0, 0.1, 0.02, mTrim);   // cabinet, top plate, drip tray base
+        cy(g, 0.17, 0.17, 0.42, 0, 1.26, 0, mBottle, 18); cy(g, 0.07, 0.1, 0.1, 0, 1.52, 0, mCap, 12);                                       // upturned bottle
+        bx(g, 0.3, 0.2, 0.04, 0, 0.82, 0.21, mTrim);                                                                                       // tap panel
+        bx(g, 0.05, 0.05, 0.07, -0.07, 0.8, 0.26, M(0xc83030)); bx(g, 0.05, 0.05, 0.07, 0.07, 0.8, 0.26, M(0x2a6fb0));                    // hot / cold taps
+        bx(g, 0.3, 0.02, 0.2, 0, 0.62, 0.25, mTrim); [-0.12, 0, 0.12].forEach(function (dx) { bx(g, 0.02, 0.012, 0.18, dx, 0.635, 0.25, mTrim); });   // drip grid
+        cy(g, 0.04, 0.03, 0.09, 0.14, 0.05, 0.0, M(0xf4f1ea), 10); cy(g, 0.04, 0.03, 0.09, -0.14, 0.05, 0.0, M(0xf4f1ea), 10);
+        var tx = cvTex(128, 64, function (q, w, h) { q.fillStyle = "#1c6aa8"; q.fillRect(0, 0, w, h); q.fillStyle = "#fff"; q.font = "bold 26px Arial"; q.textAlign = "center"; q.fillText("AIR", w / 2, 30); q.font = "18px Arial"; q.fillText("Water", w / 2, 52); });
+        pl(g, 0.28, 0.14, 0, 0.36, 0.205, new THREE.MeshBasicMaterial({ map: tx }), 0);
+        rc(f, x - 0.35, x + 0.35, z - 0.35, z + 0.35);
+        var sx = x + Math.sin(ry) * 0.9, sz = z + Math.cos(ry) * 0.9;
+        st(f, "water", sx, sz, 1.5, x, z); hit(rooms[f], f, "water", 0.9, 1.7, 0.9, x, 0.85, z);
+        W.dispensers.push({ f: f, x: x, z: z });
+      }
+      dispenser(1, 7.4, -0.3, Math.PI);                       // floor 1: front wall, right of the door
+      dispenser(2, 8.2, -1.0, -Math.PI / 2);            // floor 2: east wall by the entrance, between the lift side and the first thangka
+      dispenser(3, 8.2, -1.0, -Math.PI / 2);            // floor 3: east wall near the dining tables
+      dispenser(4, -3.6, -0.3, Math.PI);                 // floor 4: front wall between the lift core and the first window
+      dispenser(5, 8.2, -11.5, -Math.PI / 2);           // floor 5: east wall under the window, between the thangkas
+    })();
     // floor 4 utility corner (making namkha) and the small warehouse on floor 5
     (function () {
       noOff(); var g4 = rooms[4], g5 = rooms[5];
@@ -3098,8 +3124,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     // resolve a stop that points at a bonfire seat or a bed
     function resolve(s) {
       if (s._r) return s; s._r = true;
-      if (s.f === 3 && s.sit && s.z < -14.5 && s.z > -23.2 && (Math.abs(s.x + 0.4) < 0.1 || Math.abs(s.x + 2.8) < 0.1)) {   /* meeting room: every scheduled seat goes to its own chair at the table (no sitting on the bare floor in a row) */
-        resolve.mi = (resolve.mi || 0); var mk = resolve.mi++ % 14; s.x = mk % 2 ? -2.8 : -0.4; s.rot = mk % 2 ? Math.PI / 2 : -Math.PI / 2; s.z = -17.6 - Math.floor(mk / 2) * 0.78; }
+      if (s.f === 3 && s.sit && s.z < -14.3 && s.z > -23.2 && (Math.abs(s.x + 0.4) < 0.1 || Math.abs(s.x + 2.8) < 0.1)) {   /* meeting room: every scheduled seat goes to its own chair at the table (no sitting on the bare floor in a row) */
+        resolve.mi = (resolve.mi || 0); var mk = resolve.mi++ % 18; s.x = mk % 2 ? -2.8 : -0.4; s.rot = mk % 2 ? Math.PI / 2 : -Math.PI / 2; s.z = -16.04 - Math.floor(mk / 2) * 0.78; }
       if (s.fs) { var arr = W.fireSeats.filter(function (q) { return q.kind === s.fs.kind; }), q2 = arr[s.fs.k || 0]; if (q2) { s.x = q2.x; s.z = q2.z; s.rot = q2.rot; s.y = s.fs.kind === "leader" ? 0.38 : 0.18; } }
       if (s.bed != null) { var b = W.beds[s.bed]; if (b) { s.x = b.x; s.z = b.z + 1.2; s.rot = 0; s.y = b.h + 0.52; s.f = b.floor; } }
       return s;
@@ -3359,7 +3385,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       function planF2() {
         var cr = { "Rinpoche": { x: 0, z: -19.5, rot: 0, y: 1.4 }, "Khenpo Norbu": { x: 7.4, z: -19.6, rot: -PI / 2 }, "Umze Tashi": { x: -7.4, z: -19.6, rot: PI / 2 }, "Lama Kota": { x: -7.4, z: -18.7, rot: PI / 2 }, "Lama Tashi": { x: -7.4, z: -17.8, rot: PI / 2 }, "Tjipa La": { x: 7.4, z: -20.5, rot: -PI / 2 }, "Khenpo Tshering": { x: 7.4, z: -21.4, rot: -PI / 2 }, "Pijen": { x: 7.4, z: -18.7, rot: -PI / 2 },
           "Erwin": { x: 5.6, z: -4.75, rot: PI }, "Kusnin": { x: 5.6, z: -5.9, rot: PI }, "Ibu Masak Anna": { x: 5.6, z: -7.05, rot: PI }, "Asan": { x: 5.6, z: -8.2, rot: PI }, "Nelly": { x: 4.0, z: -4.75, rot: PI }, "Rina": { x: 4.0, z: -5.9, rot: PI }, "Herni": { x: 4.0, z: -7.05, rot: PI }, "Jangpo": { x: -7.4, z: -16.0, rot: PI / 2 } };
-        var ex = []; for (var r = 3; r <= 8; r++) ex.push({ x: 4.0, z: -3.6 - r * 1.15, rot: PI }); for (r = 5; r <= 10; r++) ex.push({ x: 5.6, z: -3.6 - r * 1.15, rot: PI }); [-1.6, -3.2, -4.8].forEach(function (lx) { for (r = 6; r <= 10; r++) ex.push({ x: lx, z: -3.6 - r * 1.15, rot: PI }); });
+        var ex = []; for (var r = 3; r <= 8; r++) ex.push({ x: 4.0, z: -3.6 - r * 1.15, rot: PI }); for (r = 5; r <= 9; r++) ex.push({ x: 5.6, z: -3.6 - r * 1.15, rot: PI }); [-1.6, -3.2, -4.8].forEach(function (lx) { for (r = 6; r <= 9; r++) ex.push({ x: lx, z: -3.6 - r * 1.15, rot: PI }); });
         return { f: 2, crew: cr, ext: ex, arrive: [{ x: -3.2, z: -8 }, { x: -3.2, z: -2.4 }, { x: 4.8, z: -2.4 }], spawn: { x: -6.0, z: -8.0 }, lane: 4.8 };
       }
       function planF0() {
@@ -5217,6 +5243,16 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       }, 3600);
     }
     ACT.washleft = ["🧼", function () { return t("Wash the leftover dishes", "Cuci piring yang tertinggal") + " (" + (W.dirtN | 0) + ")"; }, function () { washLeft(); }];
+    /* water dispenser (one on every floor): fill a cup and drink */
+    function drinkWater() {
+      if (E.busy || player.trayG || me.seated) return;
+      faceSt(); c.setPose(player, "reach", 1.5); sfx.whoosh && sfx.whoosh(); sparkle(me.x, me.y + 1.0, me.z, 8, 0.25, 0.4, 0x9fd8ff);
+      toast(t("You fill a cup with water. 💧", "Anda mengisi gelas dengan air. 💧"), 2200);
+      setTimeout(function () { c.setPose(player, "eat", 2.4); player.eatPh = Math.PI / 2; var n = 0, iv = setInterval(function () { player.eatPh += 0.5; if (++n > 20) clearInterval(iv); }, 120); }, 1600);
+      setTimeout(function () { sparkle(me.x, me.y + 1.4, me.z, 6, 0.2, 0.3, 0xcfeaff); toast(t("Fresh and hydrated. Remember to drink water during the day. 🙏", "Segar. Ingat untuk minum air sepanjang hari. 🙏"), 3600); pjRefresh(); }, 4200);
+    }
+    ACT.drinkwater = ["💧", function () { return t("Drink water", "Minum air"); }, function () { drinkWater(); }];
+    ST.water = ["drinkwater", "info"]; INFO.water = ["Water dispenser: hot and cold drinking water, one on every floor. Fill a cup and stay hydrated.", "Dispenser air minum panas dan dingin, ada di setiap lantai. Isi gelas dan jaga tubuh tetap terhidrasi."];
     function storeTray() {
       var tg = player.trayG; if (!tg || E.busy) return; var u = tg.userData; if (!u.washed) { toast(u.scraped ? t("Wash it at the basin first.", "Cuci dulu di bak.") : t("Scrape the leftovers and wash everything first.", "Buang sisa dan cuci semuanya dulu."), 3000); return; }
       faceSt(); c.setPose(player, "reach", 1.6); sfx.slide && sfx.slide();
