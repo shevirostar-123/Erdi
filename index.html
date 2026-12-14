@@ -1901,10 +1901,10 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }
     function hangThangkas() {
       var L = -IX + 0.04, R = IX - 0.04, hp = Math.PI / 2;
-      [["sakyamuni", L, -14, hp, 1.9, 2.6], ["medicine", L, -19.0, hp, 1.9, 2.6], ["amitabha", L, -23.5, hp, 1.3, 2.3], ["vajrapani", L, -9.0, hp, 1.4, 2.2],
+      [["sakyamuni", L, -14, hp, 1.9, 2.6], ["medicine", L, -19.0, hp, 1.9, 2.6], ["vajrapani", L, -9.0, hp, 1.4, 2.2],
        ["greentara", R, -3.1, -hp, 1.9, 2.6], ["whitetara", R, -8.75, -hp, 1.9, 2.6], ["mahakala", R, -14, -hp, 1.9, 2.6], ["chenrezig", R, -19, -hp, 1.9, 2.6], ["guru", R, -23.6, -hp, 1.3, 2.3]].forEach(function (a) { thangka(2, a[0], a[1], 2.55, a[2], a[3], a[4], a[5]); });
       thangka(2, "manjushri", -7.3, 2.5, -0.04, Math.PI, 1.4, 2.2); thangka(2, "maitreya", 0, 2.5, -0.04, Math.PI, 1.2, 1.9);
-      thangka(2, "refuge", 7.3, 2.6, -0.04, Math.PI, 1.8, 2.66); thangka(2, "lineage", 6.1, 2.6, -IZ + 0.1, 0, 2.3, 3.4);
+      thangka(2, "refuge", 7.3, 2.6, -0.04, Math.PI, 1.8, 2.66); thangka(2, "lineage", IX - 0.04, 2.6, -11.35, -hp, 2.3, 3.4);
     }
 
     /* ---------- food & drink: lively dishes, drinks, steam and little name cards ---------- */
@@ -2097,6 +2097,47 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       noOff();
     })();
 
+    /* ---------------- FLOOR 1 : wash-up corner on the west wall: scraping table with food-scrap bin, washing basin, drying counter and a rack for clean plates, cups and utensils ---------------- */
+    (function () {
+      var g = sub(1, 0, 0), X0 = -8.45, DP = 0.62, XC = X0 + DP / 2, XF = X0 + DP;
+      var mW = M(0x9a6a3e, { r: 0.7 }), mWD = M(0x6a4428, { r: 0.7 }), mTop = M(0xe6e1d6, { r: 0.4 }), mSt = M(0xc9ced2, { m: 0.8, r: 0.3 }), mStD = M(0x6c757c, { m: 0.7, r: 0.4 }), mWh = M(0xf6f4ee, { r: 0.3 }), mBl = M(0x2f5fa8, { r: 0.4 }), mGd = M(0xd9a441, { m: 0.8, r: 0.3 }), mGn = M(0x2f6a3a, { r: 0.6 }), mDk = M(0x1c1c20, { r: 0.8 });
+      function counter(z0, z1, top) { var L = Math.abs(z1 - z0), zc = (z0 + z1) / 2; bx(g, DP, 0.86, L, XC, 0.43, zc, mW); bx(g, DP + 0.04, 0.045, L + 0.04, XC + 0.01, 0.9, zc, top || mTop); bx(g, DP - 0.06, 0.1, L, XC - 0.02, 0.05, zc, mWD); rc(1, X0 - 0.2, XF + 0.02, Math.min(z0, z1), Math.max(z0, z1)); return zc; }
+      function sign(txt, z, y, w) { var tx = cvTex(256, 64, function (q, cw, ch) { q.fillStyle = "#2a3a2e"; q.fillRect(0, 0, cw, ch); q.strokeStyle = "#d9a441"; q.lineWidth = 4; q.strokeRect(3, 3, cw - 6, ch - 6); q.fillStyle = "#f4e6c0"; q.font = "bold 28px Georgia"; q.textAlign = "center"; q.fillText(txt, 128, 42); }); pl(g, w || 1.2, (w || 1.2) / 4, X0 + 0.03, y, z, new THREE.MeshBasicMaterial({ map: tx }), Math.PI / 2); }
+      // 1. scraping table + food-scrap bin
+      var zD = counter(-16.5, -18.0); bx(g, DP - 0.1, 0.02, 1.3, XC, 0.925, zD, mSt); [-0.45, 0, 0.45].forEach(function (dz) { bx(g, 0.2, 0.012, 0.012, XC, 0.94, zD + dz, mStD); });
+      cy(g, 0.17, 0.14, 0.46, XF - 0.25, 0.23, -15.95, mGn, 14); var binIn = cy(g, 0.15, 0.15, 0.01, XF - 0.25, 0.455, -15.95, mDk, 14); cy(g, 0.185, 0.185, 0.03, XF - 0.25, 0.47, -15.95, mGn, 14); rc(1, XF - 0.5, XF + 0.02, -16.2, -15.7);
+      sign("Meja sisa · Scraps", zD, 1.55, 1.3);
+      // 2. washing basin with tap, soap and sponge
+      var zS = counter(-18.0, -19.9), XA = XC, ZA = zS;
+      bx(g, 0.5, 0.014, 1.3, XA, 0.926, ZA, mSt); [-0.33, 0.33].forEach(function (dz) { bx(g, 0.4, 0.012, 0.56, XA, 0.934, ZA + dz, mStD); cy(g, 0.022, 0.022, 0.016, XA, 0.943, ZA + dz, mDk, 10); });
+      cy(g, 0.035, 0.04, 0.06, X0 + 0.08, 0.95, ZA, mSt, 10); cy(g, 0.017, 0.017, 0.32, X0 + 0.08, 1.12, ZA, mSt, 8); var tp = cy(g, 0.017, 0.017, 0.26, XA - 0.02, 1.27, ZA, mSt, 8); tp.rotation.z = Math.PI / 2; tp.position.x = X0 + 0.2;
+      var stream = cy(g, 0.012, 0.012, 0.32, X0 + 0.33, 1.1, ZA, new THREE.MeshStandardMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.6, roughness: 0.1 }), 6); stream.visible = false;
+      var ripple = tor(g, 0.08, 0.008, X0 + 0.33, 0.945, ZA, new THREE.MeshBasicMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0.7 }), Math.PI / 2); ripple.visible = false;
+      bx(g, 0.1, 0.1, 0.06, XF - 0.12, 0.97, ZA - 0.78, M(0xf0a830)); bx(g, 0.09, 0.03, 0.06, XF - 0.12, 0.945, ZA + 0.78, M(0xe8d048)); sp(g, 0.05, XF - 0.12, 0.95, ZA + 0.6, M(0x6ac0d8));
+      bx(g, 0.02, 0.7, DP - 0.1, X0 + 0.2, 0.45, ZA, mWD, 0); bx(g, 0.5, 0.02, 1.3, XA, 0.12, ZA, mWD); sign("Tempat cuci · Wash", zS, 1.55, 1.3);
+      W.washTap = function (on) { W.wash.tapGoal = on ? 1 : 0; }; W.wash = { tap: 0, tapGoal: 0 };
+      W.tick.push(function (dt, t) { var D2 = W.wash; D2.tap += (D2.tapGoal - D2.tap) * (1 - Math.exp(-dt * 10)); var on = D2.tap > 0.5; stream.visible = on; ripple.visible = on; if (on) { stream.scale.set(1 + 0.25 * Math.sin(t * 40), 1, 1 + 0.25 * Math.cos(t * 37)); var rs = 0.6 + ((t * 2) % 1) * 0.8; ripple.scale.set(rs, rs, rs); ripple.material.opacity = 0.7 * (1 - ((t * 2) % 1)); } });
+      // 3. draining counter with a mat
+      var zC = counter(-19.9, -21.1); bx(g, 0.46, 0.012, 0.9, XC, 0.93, zC, M(0x3a6a8a, { r: 0.8 })); for (var k = 0; k < 4; k++) bx(g, 0.4, 0.008, 0.012, XC, 0.94, zC - 0.3 + k * 0.2, M(0x2a4a64));
+      sign("Tiriskan · Drain", zC, 1.35, 1.0);
+      // 4. rack for clean things: plates on edge, cups, a pot of spoons and forks, a pot of chopsticks
+      var zR = -22.5, RL = 1.8; [-1, 1].forEach(function (sd) { [-1, 1].forEach(function (sx) { bx(g, 0.03, 1.6, 0.03, XC + sx * 0.25, 0.8, zR + sd * (RL / 2 - 0.03), mSt); }); });
+      [0.38, 0.9, 1.4].forEach(function (y) { bx(g, 0.54, 0.02, RL, XC, y, zR, mSt); bx(g, 0.54, 0.04, 0.02, XC, y + 0.03, zR - RL / 2 + 0.03, mSt); bx(g, 0.54, 0.04, 0.02, XC, y + 0.03, zR + RL / 2 - 0.03, mSt); });
+      bx(g, 0.02, 1.2, RL, X0 + 0.02, 0.8, zR, mStD); rc(1, X0 - 0.2, XF - 0.04, zR - RL / 2, zR + RL / 2);
+      var PLS = [], CPS = [], UTS = [];
+      for (k = 0; k < 8; k++) { var pp = new THREE.Group(); pp.position.set(XC, 0.5, zR - 0.7 + k * 0.2); g.add(pp); var pd = cy(pp, 0.15, 0.15, 0.012, 0, 0.14, 0, k % 2 ? mBl : mWh, 20); pd.rotation.z = Math.PI / 2; bx(pp, 0.012, 0.012, 0.012, 0, 0.0, 0, mSt); bx(pp, 0.2, 0.012, 0.02, 0, -0.01, 0, mSt); pp.visible = k < 4; PLS.push(pp); }
+      for (k = 0; k < 8; k++) { var cp = new THREE.Group(); cp.position.set(XC + (k % 2 ? 0.1 : -0.1), 0.92, zR - 0.7 + Math.floor(k / 2) * 0.4); g.add(cp); cy(cp, 0.045, 0.032, 0.075, 0, 0.04, 0, k % 3 ? mWh : mBl, 12); tor(cp, 0.022, 0.007, 0.05, 0.04, 0, k % 3 ? mWh : mBl, 0); cp.visible = k < 4; CPS.push(cp); }
+      [[-0.55, 0xc9ced2], [0, 0xd9a441], [0.55, 0xc9ced2]].forEach(function (q, qi) { var up = new THREE.Group(); up.position.set(XC, 1.41, zR + q[0]); g.add(up); cy(up, 0.07, 0.065, 0.14, 0, 0.07, 0, M(qi === 1 ? 0x2f6a3a : 0x6c757c, { m: 0.5, r: 0.5 }), 14); var sticks = []; for (var u = 0; u < 6; u++) { var a = u * 1.05, st2 = cy(up, 0.008, 0.008, 0.2, Math.cos(a) * 0.03, 0.2, Math.sin(a) * 0.03, M(q[1], { m: 0.8, r: 0.3 }), 5); st2.rotation.z = (Math.cos(a)) * 0.15; st2.rotation.x = (Math.sin(a)) * 0.15; st2.visible = u < 3; sticks.push(st2); } UTS.push(sticks); });
+      sign("Rak bersih · Clean rack", zR, 1.75, 1.5);
+      W.rackStore = function () { var n = 0; [PLS, CPS].forEach(function (arr, ai) { var add = ai === 0 ? 1 : 2; for (var q = 0; q < add; q++) { var nx = arr.filter(function (o) { return !o.visible; })[0]; if (!nx) { arr.forEach(function (o, i) { o.visible = i < 3; }); nx = arr.filter(function (o) { return !o.visible; })[0]; } nx.visible = true; n++; } }); var us = UTS[(Math.random() * 3) | 0], nu = us.filter(function (o) { return !o.visible; })[0]; if (!nu) us.forEach(function (o, i) { o.visible = i < 2; }), nu = us.filter(function (o) { return !o.visible; })[0]; if (nu) nu.visible = true; };
+      W.washBinPos = function () { return { x: XF - 0.25, z: -15.95 }; };
+      // stations: the player stands in front of each one, facing the wall
+      st(1, "wscrape", -7.1, zD, 1.3, X0 + 0.2, zD); hit(g, 1, "wscrape", 1.2, 1.6, 2.0, XC, 0.8, zD - 0.2);
+      st(1, "wsink", -7.1, zS, 1.3, X0 + 0.2, zS); hit(g, 1, "wsink", 1.2, 1.6, 2.0, XC, 0.8, zS);
+      st(1, "wrack", -7.1, zR, 1.5, X0 + 0.2, zR); hit(g, 1, "wrack", 1.2, 1.9, 2.0, XC, 0.9, zR);
+      noOff();
+    })();
+
     /* ---------------- FLOOR 2 : Puja room ---------------- */
     W.f2cols = [1.6, 2.4, 3.2, 4.0, 4.8, 5.6, 6.4, 7.2];
     /* floor-2 mats: the whole right half, and the left half from row 5 on (z <= -9.3) so the lift/stairs landing stays clear */
@@ -2114,43 +2155,207 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       // main altar wall
       g = sub(2, 0, -5);
       var wall = pl(g, 2 * IX, 4.7, 0, 2.4, -19.98, decal(new THREE.MeshStandardMaterial({ map: cvTex(512, 256, function (q, w, h) { q.fillStyle = "#7c1a2a"; q.fillRect(0, 0, w, h); for (var i = 0; i < 12; i++) { q.fillStyle = i % 2 ? "rgba(255,210,120,.12)" : "rgba(0,0,0,.12)"; q.fillRect(i * 43, 0, 22, h); } q.fillStyle = "#e0b552"; q.fillRect(0, 0, w, 14); q.fillRect(0, h - 14, w, 14); }), roughness: 0.9 })));
-      // left: three deities (Amitabha red, Chenrezig white, Vajrapani blue) on a stepped altar
-      bx(g, 6.5, 0.6, 1.9, -5.2, 0.3, -19.0, M(0x8a1c28)); bx(g, 6.3, 0.14, 1.7, -5.2, 0.67, -19.0, mGoldI);
-      /* the three main deities: large, in polished gold metal */
-      var mDeity = new THREE.MeshStandardMaterial({ color: 0xffc95a, metalness: 1.0, roughness: 0.22, emissive: 0x9a6410, emissiveIntensity: 0.5, envMap: c.envTex || null, envMapIntensity: 1.6 });
-      [[-7.25, 0xff6a5a, "amitabha"], [-5.2, 0xf4f6ff, "chenrezig"], [-3.15, 0x6a8aff, "vajrapani"]].forEach(function (q, i) { var s = bigBuddha(g, q[0], 0.74, -19.0, 2.05, mDeity, 0); glow(g, 3.6, q[0], 2.2, -18.7, 0.3); W.statueNames[q[2]] = 1; });
-      [-7.25, -5.2, -3.15].forEach(function (x) { candle(g, x - 1.0, 0.74, -18.3, 1, 0.9); candle(g, x + 1.0, 0.74, -18.3, 1, 0.9); });
-      // middle: the Karmapa altar. A framed picture (photo placed by the admin), a raised teaching seat, offerings
+      /* ===== ALTAR WALL, floor 2 (after the real photos of the centre) ===== */
+      var mLam = M(0x5c3220, { r: 0.55 }), mLamD = M(0x3a2012, { r: 0.6 }), mCreamL = M(0xf0e6cc, { r: 0.8, e: 0.25, ec: 0xfff0d0 }), mCrem = M(0xe6d8bc, { r: 0.85 });
+      var mGran = new THREE.MeshStandardMaterial({ map: cvTex(256, 128, function (q, w, h) { q.fillStyle = "#7d5c45"; q.fillRect(0, 0, w, h); for (var i = 0; i < 1100; i++) { q.fillStyle = ["rgba(255,225,190,.28)", "rgba(30,15,8,.3)", "rgba(190,140,100,.3)"][i % 3]; q.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }), roughness: 0.3 });
+      var mDoor = new THREE.MeshStandardMaterial({ map: cvTex(128, 256, function (q, w, h) { q.fillStyle = "#6a3b24"; q.fillRect(0, 0, w, h); q.fillStyle = "#7a4630"; q.fillRect(10, 12, w - 20, h - 24); q.strokeStyle = "rgba(0,0,0,.35)"; q.lineWidth = 3; q.strokeRect(10, 12, w - 20, h - 24); for (var i = 0; i < 26; i++) { q.fillStyle = "rgba(0,0,0,.06)"; q.fillRect(14 + i * 3.5, 14, 1.4, h - 28); } q.fillStyle = "#c9a878"; q.fillRect(w - 24, h / 2 - 20, 4, 40); }), roughness: 0.5 });
+      var mGlassC = new THREE.MeshStandardMaterial({ color: 0xcfe6ee, transparent: true, opacity: 0.14, roughness: 0.05, metalness: 0.1, depthWrite: false });
+      var mRedC = M(0xb0182a, { r: 0.35, m: 0.2, e: 0.12 }), mOrg = M(0xff8a1a, { r: 0.5, e: 0.2 }), mApl = M(0xd6303a, { r: 0.4, e: 0.1 }), mPear = M(0xb8c850, { r: 0.5, e: 0.1 }), mPin = M(0xd9a020, { r: 0.6 }), mLeaf = M(0x2e7a3a, { r: 0.7 });
+      var mFlW = M(0xfafafa, { r: 0.8, e: 0.12 }), mFlY = M(0xf2d24a, { r: 0.8, e: 0.15 }), mFlP = M(0xe8609a, { r: 0.8, e: 0.12 }), mCop = M(0xb8693a, { r: 0.35, m: 0.8, e: 0.2 }), mWhiteT = M(0xf4efe6, { r: 0.6 }), mBlueT = M(0x2a5ac8, { r: 0.6 }), mJR = M(0xd02a3a, { e: 0.7 }), mJB = M(0x2a6ae0, { e: 0.7 }), mJG = M(0x2ab07a, { e: 0.6 });
+      var gFr = new THREE.SphereGeometry(0.075, 8, 6), gFl = new THREE.SphereGeometry(0.065, 7, 5), gBot = new THREE.CylinderGeometry(0.034, 0.034, 0.2, 8), gCap = new THREE.CylinderGeometry(0.02, 0.02, 0.035, 8), gCan = new THREE.CylinderGeometry(0.033, 0.033, 0.12, 8);
+      var mBot = new THREE.MeshStandardMaterial({ color: 0xcfe6ee, transparent: true, opacity: 0.55, roughness: 0.1 }), mCap = M(0x1e5ac8, { r: 0.5 }), mCanM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.5 });
+      function counterUnit(p, cx, len, D) {
+        bx(p, len, 0.95, D - 0.05, cx, 0.475, D / 2, mLam);
+        var nd = Math.max(1, Math.round(len / 1.05)), dw = len / nd;
+        for (var i = 0; i < nd; i++) pl(p, dw - 0.07, 0.8, cx - len / 2 + dw * (i + 0.5), 0.48, D - 0.022, mDoor, 0);
+        bx(p, len + 0.08, 0.05, D + 0.06, cx, 0.975, D / 2 + 0.01, mGran);
+      }
+      function glassCase(p, x, y0, y1, w, d, nsh, bgCol) {
+        var g = new THREE.Group(); g.position.set(x, 0, 0); p.add(g); var h = y1 - y0, ym = (y0 + y1) / 2;
+        bx(g, w, h, 0.03, 0, ym, 0.03, M(bgCol || 0xd9cbb0, { r: 0.8 }));
+        bx(g, 0.07, h, d, -w / 2 + 0.035, ym, d / 2, mLamD); bx(g, 0.07, h, d, w / 2 - 0.035, ym, d / 2, mLamD);
+        bx(g, w, 0.07, d, 0, y1 - 0.035, d / 2, mLamD); bx(g, w, 0.07, d, 0, y0 + 0.035, d / 2, mLamD);
+        for (var i = 1; i < nsh; i++) bx(g, w - 0.1, 0.035, d - 0.04, 0, y0 + h * i / nsh, d / 2, mLam);
+        var gl = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.08, h - 0.08), mGlassC); gl.position.set(0, ym, d - 0.015); g.add(gl);
+        g.userData.sy = function (i) { return y0 + h * i / nsh + (i ? 0.02 : 0.07); };
+        return g;
+      }
+      function pile(g, y0, mat) { var d = 0.15, r = 0.075; [[3, 0], [2, 1], [1, 2]].forEach(function (L) { var cnt = L[0], off = (cnt - 1) * d / 2; for (var i = 0; i < cnt; i++) for (var j = 0; j < cnt; j++) { var m = new THREE.Mesh(gFr, mat); m.position.set(i * d - off, y0 + L[1] * 0.115 + r, j * d - off); g.add(m); } }); }
+      function compote(p, x, y, z, mat) { var g = new THREE.Group(); g.position.set(x, y, z); p.add(g); cy(g, 0.1, 0.13, 0.03, 0, 0.015, 0, mRedC, 14); cy(g, 0.03, 0.04, 0.1, 0, 0.08, 0, mRedC, 8); cy(g, 0.2, 0.08, 0.06, 0, 0.16, 0, mRedC, 16); cy(g, 0.205, 0.205, 0.012, 0, 0.19, 0, mGoldI, 16); if (mat) pile(g, 0.2, mat); return g; }
+      function pineapple(p, x, y, z) { var g = new THREE.Group(); g.position.set(x, y, z); p.add(g); sp(g, 0.12, 0, 0.2, 0, mPin, 1, 1.5, 1); for (var i = 0; i < 6; i++) { var a = i / 6 * 6.283, l = cone(g, 0.03, 0.22, Math.cos(a) * 0.05, 0.52, Math.sin(a) * 0.05, mLeaf, 5); l.rotation.z = -Math.cos(a) * 0.4; l.rotation.x = Math.sin(a) * 0.4; } return g; }
+      function giftBox(p, x, y, z, s) { var g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s || 1); p.add(g); bx(g, 0.22, 0.3, 0.14, 0, 0.15, 0, mRedC); bx(g, 0.05, 0.31, 0.15, 0, 0.15, 0, mGoldI); bx(g, 0.23, 0.04, 0.15, 0, 0.3, 0, mGoldI); return g; }
+      function jar(p, x, y, z) { var g = new THREE.Group(); g.position.set(x, y, z); p.add(g); cy(g, 0.1, 0.1, 0.3, 0, 0.15, 0, M(0xead8b8, { t: 0.7, r: 0.3 }), 12); [0xd02a3a, 0xe8b820, 0x2a8ad0].forEach(function (c2, i) { bx(g, 0.05, 0.05, 0.05, -0.05 + i * 0.05, 0.1 + (i % 2) * 0.08, 0.02 * i, M(c2)); }); cy(g, 0.105, 0.105, 0.03, 0, 0.31, 0, mRedC, 12); return g; }
+      function bottles(p, x0, y, z, cols, rows) { var n = cols * rows, a = new THREE.InstancedMesh(gBot, mBot, n), b = new THREE.InstancedMesh(gCap, mCap, n), o = new THREE.Object3D(), k = 0; for (var r = 0; r < rows; r++) for (var c2 = 0; c2 < cols; c2++) { o.position.set(x0 + c2 * 0.085, y + 0.1, z + r * 0.085); o.updateMatrix(); a.setMatrixAt(k, o.matrix); o.position.y = y + 0.217; o.updateMatrix(); b.setMatrixAt(k, o.matrix); k++; } p.add(a); p.add(b); }
+      function cans(p, x0, y, z, cols, rows) { var n = cols * rows, a = new THREE.InstancedMesh(gCan, mCanM, n), o = new THREE.Object3D(), k = 0, cc = [0xd02a3a, 0xe8821a, 0xd02a3a, 0xf4b43a]; for (var r = 0; r < rows; r++) for (var c2 = 0; c2 < cols; c2++) { o.position.set(x0 + c2 * 0.075, y + 0.06, z + r * 0.075); o.updateMatrix(); a.setMatrixAt(k, o.matrix); a.setColorAt(k, new THREE.Color(cc[(c2 + r) % 4])); k++; } p.add(a); }
+      function bouquet(p, x, y, z, s, pal) { var g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s || 1); p.add(g); cy(g, 0.11, 0.08, 0.3, 0, 0.15, 0, mGoldI, 10); sp(g, 0.2, 0, 0.45, 0, mLeaf, 1, 0.7, 1); var pm = pal || [mFlW, mFlW, mFlY, mFlW, mFlW]; for (var i = 0; i < 18; i++) { var a = i * 2.4, rr = 0.05 + (i % 5) * 0.04, m = new THREE.Mesh(gFl, pm[i % pm.length]); m.position.set(Math.cos(a) * rr * 1.5, 0.52 + (i % 4) * 0.06 + (0.2 - rr) * 0.5, Math.sin(a) * rr * 1.2); g.add(m); } return g; }
+      function torma(p, x, y, z, s) { var g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s || 1); p.add(g); cy(g, 0.12, 0.2, 0.22, 0, 0.11, 0, mWhiteT, 10); [[0.34, 0.15, mRedC], [0.5, 0.17, mWhiteT], [0.66, 0.19, mBlueT], [0.8, 0.14, mRedC]].forEach(function (a) { cy(g, a[1], a[1], 0.05, 0, a[0], 0, a[2], 12); }); cone(g, 0.07, 0.34, 0, 1.0, 0, mWhiteT, 8); sp(g, 0.05, 0, 1.2, 0, mGoldI); return g; }
+      function bowlRow(p, x0, y, z, n, dx) { for (var i = 0; i < n; i++) { cy(p, 0.07, 0.04, 0.06, x0 + i * dx, y + 0.03, z, mCop, 12); cy(p, 0.058, 0.058, 0.004, x0 + i * dx, y + 0.055, z, M(0xbfe6f2, { t: 0.6 }), 10); } }
+      function peacock(p, x, y, z) { cy(p, 0.008, 0.008, 0.8, x, y + 0.4, z, M(0x2a6a3a), 5); var e = sp(p, 0.07, x, y + 0.86, z, M(0x1a8a8a, { e: 0.4 }), 0.8, 1.5, 0.15); sp(p, 0.03, x, y + 0.88, z + 0.01, M(0x2a3ac8, { e: 0.6 })); }
+      function haloArch(p, x, y, z, r) { [[r, 0.05, mGoldI], [r - 0.12, 0.08, M(0x9a1f2d, { e: 0.3 })], [r - 0.26, 0.08, M(0x2e8a6a, { e: 0.3 })]].forEach(function (a) { var t2 = new THREE.Mesh(new THREE.TorusGeometry(a[0], a[1], 8, 30, Math.PI + 0.5), a[2]); t2.position.set(x, y, z); t2.rotation.z = -0.25; p.add(t2); }); for (var i = 0; i < 9; i++) { var an = 0.1 + i / 8 * (Math.PI - 0.2); sp(p, 0.045, x + Math.cos(an) * (r - 0.12), y + Math.sin(an) * (r - 0.12), z + 0.03, i % 2 ? mJB : mJR); } }
+      var matDaisFront = new THREE.MeshStandardMaterial({ map: cvTex(768, 320, function (q, w, h) {
+        function flower(cx, cy2, r) { for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; q.fillStyle = i % 2 ? "#f0b8c4" : "#e8b030"; q.beginPath(); q.ellipse(cx + Math.cos(a) * r * 0.55, cy2 + Math.sin(a) * r * 0.55, r * 0.42, r * 0.2, a, 0, 6.3); q.fill(); } q.fillStyle = "#e8b030"; q.beginPath(); q.arc(cx, cy2, r * 0.3, 0, 6.3); q.fill(); q.fillStyle = "#b01c2c"; q.beginPath(); q.arc(cx, cy2, r * 0.14, 0, 6.3); q.fill(); }
+        function strip(x0, x1) { q.fillStyle = "#e8b820"; q.fillRect(x0, 0, x1 - x0, h); for (var k = 0; k < 4; k++) { var cy3 = 40 + k * 78, cx3 = (x0 + x1) / 2; q.strokeStyle = "#b02a1c"; q.lineWidth = 4; q.beginPath(); q.arc(cx3, cy3, 20, 0, 6.3); q.stroke(); q.fillStyle = "#b02a1c"; q.fillRect(cx3 - 4, cy3 - 4, 8, 8); q.strokeStyle = "#2a4aa8"; q.strokeRect(cx3 - 14, cy3 - 14, 28, 28); } }
+        function side(x0, x1) { q.fillStyle = "#2a4aa8"; q.fillRect(x0, 0, x1 - x0, h); for (var yy = 0; yy < h; yy += 40) for (var xx = x0 + 20; xx < x1; xx += 40) { q.fillStyle = "#e8e6f0"; q.beginPath(); q.arc(xx + ((yy / 40) % 2) * 20, yy + 20, 9, 0, 6.3); q.fill(); } }
+        q.fillStyle = "#a81c2c"; q.fillRect(0, 0, w, h); side(0, 124); strip(124, 226); strip(w - 226, w - 124); side(w - 124, w);
+        q.fillStyle = "#e8b820"; q.beginPath(); q.moveTo(w / 2 - 70, 0); q.lineTo(w / 2 + 70, 0); q.lineTo(w / 2, 110); q.closePath(); q.fill();
+        for (var r2 = 0; r2 < 2; r2++) for (var c3 = 0; c3 < 3; c3++) flower(300 + c3 * 84 + (r2 ? 42 : 0), 150 + r2 * 90, 38);
+        q.strokeStyle = "#2e8a52"; q.lineWidth = 3; for (var s = 0; s < 8; s++) { q.beginPath(); q.arc(260 + s * 36, 290, 22, Math.PI, 0); q.stroke(); }
+        q.fillStyle = "#e0b552"; q.fillRect(0, h - 10, w, 10);
+      }), roughness: 0.85 });
+      var matDaisSide = new THREE.MeshStandardMaterial({ map: cvTex(256, 256, function (q, w, h) { q.fillStyle = "#2a4aa8"; q.fillRect(0, 0, w, h); for (var yy = 0; yy < h; yy += 32) for (var xx = 0; xx < w; xx += 32) { q.fillStyle = (xx / 32 + yy / 32) % 2 ? "#e8e6f0" : "#e0b552"; q.beginPath(); q.arc(xx + 16, yy + 16, 9, 0, 6.3); q.fill(); } q.fillStyle = "#a81c2c"; q.fillRect(0, 0, w, 12); q.fillRect(0, h - 12, w, 12); }), roughness: 0.85 });
+      var mCloth2 = new THREE.MeshStandardMaterial({ map: cvTex(256, 128, function (q, w, h) { var cs = ["#2a4aa8", "#e8b820", "#b01c2c", "#f4f4f4"]; for (var i = 0; i < 8; i++) { q.fillStyle = cs[i % 4]; q.fillRect(i * 32, 0, 32, h); q.fillStyle = "rgba(255,255,255,.25)"; q.beginPath(); q.arc(i * 32 + 16, h / 2, 9, 0, 6.3); q.fill(); } }), roughness: 0.9 });
+      function leftAltar(g) {
+        var u = new THREE.Group(); u.position.set(0, 0, -19.98); g.add(u);
+        var X0 = -8.4, X1 = -2.15, CX = (X0 + X1) / 2, CD = 1.7;
+        counterUnit(u, CX, X1 - X0, CD);
+        // wooden alcove: two narrow side cases with small items, an open centre, cream back panel, top beam and cornice
+        bx(u, 4.9, 2.6, 0.04, -5.2, 2.3, 0.05, mCreamL);
+        [-7.68, -2.72].forEach(function (x) { bx(u, 0.14, 2.7, 0.6, x, 2.35, 0.3, mLam); });
+        bx(u, 5.4, 0.3, 0.6, -5.2, 3.78, 0.3, mLam); bx(u, 6.5, 0.14, 0.85, CX, 4.02, 0.4, mCreamL); bx(u, 6.6, 0.1, 0.95, CX, 4.14, 0.45, mCrem);
+        var cL = glassCase(u, -8.04, 1.0, 3.72, 0.7, 0.55, 4), cR = glassCase(u, -2.43, 1.0, 3.72, 0.55, 0.55, 4);
+        [cL, cR].forEach(function (cc) { for (var i = 0; i < 4; i++) { var yy = cc.userData.sy(i); cone(cc, 0.07, 0.24, -0.08, yy + 0.12, 0.28, mWhiteT, 8); sp(cc, 0.07, 0.1, yy + 0.07, 0.3, i % 2 ? mFlY : mRedC); if (i % 2) bx(cc, 0.12, 0.14, 0.1, 0.0, yy + 0.07, 0.15, mRedC); } });
+        [-6.7, -5.7, -4.7, -3.7].forEach(function (x) { cy(u, 0.07, 0.07, 0.03, x, 3.6, 0.55, M(0xffffff, { e: 1 }), 12); glow(u, 0.9, x, 3.45, 0.55, 0.35); });
+        // the three main deities, large, polished gold metal
+        var mDeity = new THREE.MeshStandardMaterial({ color: 0xffc95a, metalness: 1.0, roughness: 0.22, emissive: 0x9a6410, emissiveIntensity: 0.5, envMap: c.envTex || null, envMapIntensity: 1.6 });
+        var D = [[-6.7, 1.75, "chenrezig"], [-5.2, 2.15, "amitabha"], [-3.7, 1.75, "vajrapani"]];
+        D.forEach(function (q) { var s = bigBuddha(u, q[0], 1.0, 0.8, q[1], mDeity, 0); q.h = s.userData.h; glow(u, 3.4, q[0], 1.0 + q.h * 0.5, 1.3, 0.28); W.statueNames[q[2]] = 1; });
+        haloArch(u, -5.2, 1.0 + D[1].h * 0.56, 0.4, 1.35);
+        // Chenrezig: many arms fanned behind him. Vajrapani: tall staff with a trident
+        [-1.1, -0.7, -0.35, 0.35, 0.7, 1.1].forEach(function (a) { var ar = cy(u, 0.025, 0.018, 0.75, -6.7 + Math.sin(a) * 0.62, 1.0 + D[0].h * 0.5 + Math.cos(a) * 0.5, 0.35, mDeity, 6); ar.rotation.z = -a; sp(u, 0.045, -6.7 + Math.sin(a) * 0.96, 1.0 + D[0].h * 0.5 + Math.cos(a) * 0.82, 0.35, mDeity); });
+        cy(u, 0.025, 0.03, 2.4, -2.85, 2.2, 0.95, mDeity, 6); cone(u, 0.07, 0.3, -2.85, 3.55, 0.95, mDeity, 6); [-0.1, 0.1].forEach(function (d) { cone(u, 0.04, 0.22, -2.85 + d, 3.5, 0.95, mDeity, 5); }); sp(u, 0.07, -2.85, 3.38, 0.95, mJR);
+        // flowers between and beside them, water bottles in rows, fruit, gifts, offering bowls
+        bouquet(u, -5.95, 1.0, 1.25, 1.2); bouquet(u, -4.45, 1.0, 1.25, 1.2, [mFlY, mFlW, mFlW]); bouquet(u, -8.05, 1.0, 1.25, 1.1, [mFlW, mFlY, mFlW, mFlW]); bouquet(u, -2.45, 1.0, 1.25, 1.1);
+        bottles(u, -6.55, 1.0, 1.22, 6, 2); bottles(u, -4.15, 1.0, 1.22, 5, 2);
+        pineapple(u, -7.1, 1.0, 1.2); pineapple(u, -3.3, 1.0, 1.2);
+        compote(u, -7.1, 1.0, 1.52, mApl); compote(u, -6.35, 1.0, 1.55, mOrg); compote(u, -4.1, 1.0, 1.55, mOrg); compote(u, -3.35, 1.0, 1.52, mApl);
+        giftBox(u, -8.1, 1.0, 1.45, 1.1); jar(u, -7.6, 1.0, 1.5); jar(u, -2.85, 1.0, 1.5); giftBox(u, -2.4, 1.0, 1.45, 1.1);
+        bowlRow(u, -5.65, 1.0, 1.55, 7, 0.19); candle(u, -5.9, 1.0, 1.4, 1, 0.9); candle(u, -4.5, 1.0, 1.4, 1, 0.9);
+      }
+      function wallUnit(g) {
+        var u = new THREE.Group(); u.position.set(-IX + 0.02, 0, -17.0); u.rotation.y = Math.PI / 2; g.add(u);
+        counterUnit(u, 0, 2.8, 0.8);
+        torma(u, -1.05, 1.0, 0.45, 0.85); torma(u, -0.55, 1.0, 0.3, 0.7); torma(u, -0.1, 1.0, 0.55, 0.9); torma(u, 0.35, 1.0, 0.3, 0.6);
+        bowlRow(u, 0.5, 1.0, 0.62, 5, 0.17); bowlRow(u, 0.5, 1.0, 0.35, 5, 0.17);
+        cy(u, 0.035, 0.035, 0.2, 1.3, 1.1, 0.25, M(0x201010, { r: 0.3 }), 8); cy(u, 0.035, 0.035, 0.2, 1.2, 1.1, 0.3, M(0x201010, { r: 0.3 }), 8);
+        var cu = [[-0.72, "Mahakala", 0x1e2a6a, 0x2a3a9a], [0.72, "Mahakali", 0x2a1a3a, 0x40306a]];
+        cu.forEach(function (q, k) {
+          var cs = glassCase(u, q[0], 1.95, 3.55, 1.35, 0.55, 1, 0x9a8f80), cols = [0x2a4aa8, 0xe8b820, 0xc8283a, 0xf4f4f4];
+          [-1, 1].forEach(function (sd) { for (var i = 0; i < 3; i++) bx(cs, 0.1, 1.42, 0.05, sd * (0.5 + i * 0.09), 2.75, 0.14, M(cols[(i + (k ? 1 : 0)) % 4], { r: 0.8 })); });
+          miniStatue(cs, 0, 2.02, 0.28, { body: q[2], skin: q[3], s: 1.45, flame: true, halo: 0xff5a1a }); W.statueNames[q[1]] = 1;
+        });
+        var bm = [[0xb0282e, 0xe8b820], [0x2e8a52, 0xb0282e], [0xe8b820, 0x2a4aa8]];
+        bm.forEach(function (b, i) { var tx = cvTex(64, 256, function (q, w, h) { q.beginPath(); q.moveTo(0, 0); q.lineTo(w, 0); q.lineTo(w, h - 50); q.lineTo(w / 2, h); q.lineTo(0, h - 50); q.closePath(); q.clip(); q.fillStyle = "#" + b[0].toString(16).padStart(6, "0"); q.fillRect(0, 0, w, h); for (var k2 = 0; k2 < 9; k2++) { q.fillStyle = k2 % 2 ? "rgba(255,255,255,.18)" : "#" + b[1].toString(16).padStart(6, "0"); q.beginPath(); q.moveTo(0, k2 * 28); q.lineTo(w / 2, k2 * 28 + 18); q.lineTo(w, k2 * 28); q.lineTo(w, k2 * 28 + 10); q.lineTo(w / 2, k2 * 28 + 28); q.lineTo(0, k2 * 28 + 10); q.fill(); } q.fillStyle = "#e8d6a0"; q.fillRect(w / 2 - 4, h - 70, 8, 28); }); pl(u, 0.3, 1.2, -0.12 + i * 0.3, 3.0, 0.7, new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.8 }), 0); cy(u, 0.02, 0.02, 0.34, -0.12 + i * 0.3, 3.62, 0.7, mGoldI, 6).rotation.z = Math.PI / 2; });
+      }
+      function rightAltar(g) {
+        var u = new THREE.Group(); u.position.set(4.35, 0, -19.98); g.add(u);   // x 1.85 .. 6.85
+        counterUnit(u, 0, 5.0, 1.0);
+        var cs = glassCase(u, 0, 1.55, 3.7, 5.0, 0.55, 3, 0xcdbf9f);
+        [0.3, 1.2, 1.7].forEach(function (yy, i) { /* warm spot strips under each shelf */ bx(cs, 4.8, 0.012, 0.05, 0, 1.55 + 2.15 * (i + 1) / 3 - 0.05, 0.12, M(0xffffff, { e: 1 })); });
+        var rows = [[["Sakyamuni", 0xe0b020, 0xf0bb4e, 0], ["Medicine Buddha", 0x2a4aa8, 0x2a4aa8, 0], ["Maitreya", 0xe8c070, 0xf0bb4e, 1], ["Manjushri", 0xd9822a, 0xf0bb4e, 1], ["Green Tara", 0x2e8a52, 0x2e8a52, 1], ["White Tara", 0xf4f6ff, 0xf4f6ff, 1]],
+          [["Guru Rinpoche", 0xc1272d, 0xf0bb4e, 1], ["Avalokiteshvara", 0xf4f6ff, 0xf4f6ff, 1], ["Amitayus", 0xc1272d, 0xf0bb4e, 1], ["Vajrasattva", 0xf4f6ff, 0xf4f6ff, 1], ["Amitabha", 0xff6a5a, 0xf0bb4e, 0], ["Ratnasambhava", 0xe8c070, 0xf0bb4e, 0]],
+          [["Tilopa", 0x8a1c28, 0xe8c9a0, 0], ["Naropa", 0x8a1c28, 0xe8c9a0, 0], ["Marpa", 0x8a1c28, 0xe8c9a0, 0], ["Milarepa", 0xf4f6ff, 0xe8c9a0, 0], ["Gampopa", 0x8a1c28, 0xe8c9a0, 0], ["Karmapa", 0x1a1a1a, 0xe8c9a0, 1]]];
+        rows.forEach(function (rw, ri) { rw.forEach(function (a, i) { miniStatue(cs, -2.05 + i * 0.82, cs.userData.sy(2 - ri), 0.28, { body: a[1], skin: a[2], s: 0.62, crown: !!a[3], flame: false, halo: 0xffd45a, metal: true }); W.statueNames[a[0]] = 1; }); });
+        W.shelf2 = rows.map(function (r) { return r.map(function (a) { return a[0]; }); });
+        // counter: brocade-draped offering table with seven copper bowls, torma tower, peacock feather, candle, flowers, fruit, drinks
+        bx(u, 1.9, 0.3, 0.7, 0, 1.15, 0.62, mCloth2); bx(u, 1.96, 0.02, 0.76, 0, 1.31, 0.62, mGoldI);
+        bowlRow(u, -0.45, 1.32, 0.62, 7, 0.15); candle(u, -0.8, 1.32, 0.62, 1, 0.9); candle(u, 0.8, 1.32, 0.62, 1, 0.9);
+        torma(u, -1.35, 1.0, 0.5, 1.3); peacock(u, 1.45, 1.0, 0.45);
+        bouquet(u, -2.3, 1.0, 0.55, 1.25); bouquet(u, 2.3, 1.0, 0.55, 1.25);
+        compote(u, -1.85, 1.0, 0.72, mOrg); compote(u, 1.85, 1.0, 0.72, mPear); compote(u, -1.2, 1.0, 0.85, mApl);
+        pineapple(u, -1.65, 1.0, 0.4); pineapple(u, 1.65, 1.0, 0.4); giftBox(u, 1.25, 1.0, 0.78, 1); giftBox(u, -2.05, 1.0, 0.32, 1);
+        bottles(u, -2.15, 1.0, 0.26, 7, 2); bottles(u, 1.2, 1.0, 0.26, 7, 2); cans(u, -0.9, 1.0, 0.2, 12, 2);
+        [0.9, 1.0, 1.1].forEach(function (z2) { var r2 = cy(u, 0.035, 0.035, 0.28, 0.55, 1.04 + (z2 - 0.9) * 0.0, z2 - 0.4, mWhiteT, 8); r2.rotation.z = Math.PI / 2; r2.position.y = 1.04; r2.position.x = 1.0; r2.position.z = z2 - 0.32; });
+      }
+      function karmapaAltar(g) {
+        var u = new THREE.Group(); u.position.set(0, 0, -19.98); g.add(u);
+        var DH = 1.25, TB = DH + 0.02;
+        // the tall draped seat: red-gold floral front with yellow strips, blue-and-white side panels
+        bx(u, 3.0, DH, 1.7, 0, DH / 2, 0.98, M(0x9a1626, { r: 0.7 }));
+        pl(u, 2.96, DH - 0.04, 0, DH / 2, 1.834, matDaisFront, 0);
+        pl(u, 1.66, DH - 0.04, -1.504, DH / 2, 0.98, matDaisSide, -Math.PI / 2); pl(u, 1.66, DH - 0.04, 1.504, DH / 2, 0.98, matDaisSide, Math.PI / 2);
+        bx(u, 3.04, 0.05, 1.74, 0, DH + 0.025, 0.98, M(0x9a1626, { r: 0.6, e: 0.15 })); bx(u, 3.06, 0.05, 0.04, 0, DH - 0.03, 1.85, mGoldI);
+        pl(u, 0.24, 0.95, 1.2, DH - 0.5, 1.845, M(0xf6f2e8, { r: 0.9, side: THREE.DoubleSide }), 0);
+        // behind: white panel and the carved gilded throne frame
+        bx(u, 2.1, 2.5, 0.08, 0, TB + 1.25, 0.2, M(0xf4efe6, { r: 0.8 }));
+        [-1, 1].forEach(function (sd) { bx(u, 0.2, 2.65, 0.2, sd * 1.12, TB + 1.32, 0.25, mGoldI); bx(u, 0.1, 2.3, 0.04, sd * 1.12, TB + 1.3, 0.36, mRedC); sp(u, 0.12, sd * 1.12, TB + 2.72, 0.25, mGoldI); sp(u, 0.08, sd * 1.12, TB + 2.9, 0.25, mJB); for (var i = 0; i < 4; i++) sp(u, 0.055, sd * 1.12, TB + 0.4 + i * 0.6, 0.37, mGoldI); });
+        bx(u, 2.7, 0.5, 0.22, 0, TB + 2.47, 0.25, mGoldI); bx(u, 2.4, 0.3, 0.04, 0, TB + 2.47, 0.37, mRedC);
+        [-1, 1].forEach(function (sd) { bx(u, 0.34, 0.12, 0.05, sd * 0.6, TB + 2.42, 0.4, mGoldI); sp(u, 0.055, sd * 0.78, TB + 2.52, 0.4, mGoldI); [-0.04, 0.04].forEach(function (d) { cone(u, 0.012, 0.18, sd * 0.78 + d, TB + 2.68, 0.4, mGoldI, 4); }); [-0.12, 0.12].forEach(function (d) { cy(u, 0.015, 0.015, 0.1, sd * 0.6 + d, TB + 2.32, 0.4, mGoldI, 5); }); });
+        var lt = cy(u, 0.15, 0.15, 0.05, 0, TB + 2.47, 0.4, mGoldI, 16); lt.rotation.x = Math.PI / 2; sp(u, 0.07, 0, TB + 2.47, 0.44, mFlP);
+        [-1.4, 1.4].forEach(function (x) { sp(u, 0.12, x, TB + 2.47, 0.25, mJR); sp(u, 0.06, x, TB + 2.47, 0.36, mJB); });
+        cone(u, 0.4, 0.34, 0, TB + 2.88, 0.25, mGoldI, 4); sp(u, 0.15, 0, TB + 3.08, 0.25, mJR); sp(u, 0.115, -0.2, TB + 3.0, 0.25, mJB); sp(u, 0.115, 0.2, TB + 3.0, 0.25, mJG); cone(u, 0.09, 0.32, 0, TB + 3.36, 0.25, mGoldI, 8); glow(u, 1.6, 0, TB + 3.1, 0.4, 0.4);
+        // the life-size cut-out photo stands on the seat (photo placed through Admin)
+        var pic = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.12), new THREE.MeshBasicMaterial({ map: texPlace })); pic.position.set(0, TB + 1.1, 0.45); u.add(pic); W.karmapaPic = pic;
+        // offerings on top
+        var TY = DH + 0.05;
+        compote(u, -1.0, TY, 1.15, mOrg); compote(u, 1.0, TY, 1.15, mOrg); compote(u, 0, TY, 1.3, null);
+        [[-0.08, 0.03, 0xd02a3a], [0.07, -0.03, 0x2a8ad0], [0, 0.07, 0xe8b820]].forEach(function (a, i) { var pk = bx(u, 0.16, 0.2, 0.05, a[0], TY + 0.3, 1.3 + a[1], M(a[2])); pk.rotation.y = 0.3 * (i - 1); });
+        for (var i = 0; i < 12; i++) { var a = i * 2.2; sp(u, 0.055, -1.2 + Math.cos(a) * 0.14, TY + 0.5 + (i % 3) * 0.06, 0.75 + Math.sin(a) * 0.1, [mFlP, mFlY, M(0x6ab0f0), mJR][i % 4]); }
+        [-0.52, 0.52].forEach(function (x) { cy(u, 0.07, 0.04, 0.08, x, TY + 0.04, 1.42, mGoldI, 12); cone(u, 0.025, 0.07, x, TY + 0.12, 1.42, M(0xfff2c0, { e: 1 }), 6); glow(u, 0.4, x, TY + 0.14, 1.42, 0.6); });
+        cy(u, 0.14, 0.1, 0.1, 0.52, TY + 0.05, 0.85, M(0x151515, { r: 0.3 }), 14);
+        for (var j = 0; j < 5; j++) { var ev = bx(u, 0.1, 0.012, 0.17, -0.4 + j * 0.13, TY + 0.007 + j * 0.0004, 1.64, mRedC); ev.rotation.y = (j - 2) * 0.12; sp(u, 0.012, -0.4 + j * 0.13, TY + 0.016, 1.64, mGoldI); }
+        sp(u, 0.1, 1.2, TY + 0.2, 1.3, M(0xd8ecf6, { t: 0.5, r: 0.05 })); cy(u, 0.07, 0.09, 0.08, 1.2, TY + 0.04, 1.3, mGoldI, 10);
+        bouquet(u, -1.95, 0, 1.95, 1.5, [mFlP, mFlP, mFlW, mFlY]); bouquet(u, 1.95, 0, 1.95, 1.7, [mFlP, mFlW, mFlP, mFlY]);
+        glow(u, 5, 0, TB + 1.2, 0.9, 0.22, texSun);
+      }
+      leftAltar(g); wallUnit(g);
+      // middle: the Karmapa altar: a tall draped seat (about 1.25 m high) with the life-size cut-out photo
       var texPlace = cvTex(256, 340, function (q, w, h) { q.fillStyle = "#2a1424"; q.fillRect(0, 0, w, h); q.fillStyle = "#e0b552"; q.font = "bold 22px Georgia"; q.textAlign = "center"; q.fillText("FOTO GYALWA KARMAPA", 128, 150); q.font = "16px Georgia"; q.fillText("(unggah lewat admin", 128, 184); q.fillText("→ Photo placer)", 128, 206); q.beginPath(); q.arc(128, 90, 34, 0, 6.3); q.strokeStyle = "#e0b552"; q.lineWidth = 3; q.stroke(); });
-      var pic = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.12), new THREE.MeshBasicMaterial({ map: texPlace })); pic.position.set(0, 2.55, -19.9); g.add(pic); W.karmapaPic = pic;
-      bx(g, 1.85, 2.4, 0.08, 0, 2.55, -19.96, mGoldI); bx(g, 3.2, 3.9, 0.06, 0, 2.3, -20.0, M(0xe9b640, { e: 0.35, m: 0.3 })); var arch = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.07, 8, 28, Math.PI), mGoldI); arch.position.set(0, 3.9, -19.9); g.add(arch);
-      bx(g, 3.6, 0.22, 2.8, 0, 0.11, -18.6, M(0x8a1c28)); bx(g, 3.0, 0.22, 2.3, 0, 0.33, -18.7, M(0xa42436)); bx(g, 2.4, 0.22, 1.8, 0, 0.55, -18.8, mGoldI);
-      var thr = new THREE.Group(); thr.position.set(0, 0.66, -18.7); g.add(thr); bx(thr, 1.5, 0.55, 1.2, 0, 0.28, 0, M(0xd9a441, { e: 0.3, m: 0.3 })); bx(thr, 1.3, 0.22, 1.0, 0, 0.66, 0, M(0xe0b020, { e: 0.35 })); bx(thr, 1.5, 0.9, 0.18, 0, 1.0, -0.5, M(0x8a1c28, { e: 0.2 })); bx(thr, 0.26, 0.5, 1.0, -0.78, 0.9, 0, mGoldI); bx(thr, 0.26, 0.5, 1.0, 0.78, 0.9, 0, mGoldI);
-      cy(thr, 0.45, 0.5, 0.06, 0, 0.82, 0.05, M(0xf2e2a0, { e: 0.3 }), 18);
-      var brk = cy(thr, 0.04, 0.04, 0.5, 0, 0.8, 0.22, mGoldI, 6); glow(thr, 3, 0, 1.4, 0.1, 0.18, texSun);
+      karmapaAltar(g);
       bx(g, 3.2, 0.1, 0.9, 0, 0.82, -16.2, mWoodD); bx(g, 3.1, 0.7, 0.8, 0, 0.4, -16.2, M(0xa42436)); for (var i = 0; i < 7; i++) { cy(g, 0.1, 0.08, 0.1, -1.2 + i * 0.4, 0.92, -16.3, mGoldI, 12); sp(g, 0.07, -1.2 + i * 0.4, 0.98, -16.3, M(0xbfe6f2, { t: 0.6 })); }
       [-1.3, 1.3].forEach(function (x) { candle(g, x, 0.88, -16.0, 1, 1.0); });
       lightAt(g, 0, 3.4, -17.5, 34, 12).color.set(0xffd08a);
-      // right: Buddhas, bodhisattvas, protectors lined up on a two-tier shelf
-      bx(g, 3.1, 0.14, 1.0, 3.1, 0.07, -19.3, M(0x6b3f26)); bx(g, 3.1, 1.2, 0.9, 3.1, 0.72, -19.35, M(0x7a2a2a)); bx(g, 3.1, 0.1, 0.95, 3.1, 1.33, -19.3, mGoldI); bx(g, 3.1, 1.4, 0.9, 3.1, 2.05, -19.45, M(0x7a2a2a)); bx(g, 3.1, 0.1, 0.95, 3.1, 2.77, -19.3, mGoldI);
-      var rows = [[1.37, [["Sakyamuni", 0xe0b020, 0xf0bb4e, 0], ["Medicine Buddha", 0x2a4aa8, 0x2a4aa8, 0], ["Maitreya", 0xe8c070, 0xf0bb4e, 1], ["Manjushri", 0xd9822a, 0xf0bb4e, 1], ["Green Tara", 0x2e8a52, 0x2e8a52, 1]]], [2.81, [["White Tara", 0xf4f6ff, 0xf4f6ff, 1], ["Mahakala", 0x1e2a6a, 0x2a3a9a, 0, 1], ["Mahakali", 0x2a1a3a, 0x40306a, 0, 1], ["Guru Rinpoche", 0xc1272d, 0xf0bb4e, 1], ["Avalokiteshvara", 0xf4f6ff, 0xf4f6ff, 1]]]];
-      rows.forEach(function (rw) { rw[1].forEach(function (a, i) { var wr = a[4]; miniStatue(g, 2.0 + i * 0.62, rw[0], -19.3, { body: a[1], skin: a[2], s: 1.15, crown: !!a[3], flame: !!a[4], halo: a[4] ? 0xff5a1a : 0xffd45a, metal: !a[4] }); W.statueNames[a[0]] = 1; }); });
-      W.shelf2 = rows.map(function (r) { return r[1].map(function (a) { return a[0]; }); });
+      // right: glass cabinet with three shelves of statues over a counter of offerings
+      rightAltar(g);
       st(2, "altar2", 0, -14.1, 2.8, 0, -19.5); hit(g, 2, "altar2", 3.4, 4, 2.6, 0, 2.0, -18.9);
       st(2, "deities", -5.2, -16.4, 3.0, -5.2, -19.4); hit(g, 2, "deities", 6.4, 3.6, 1.4, -5.2, 2.0, -19.0);
-      st(2, "shelf2", 3.2, -16.6, 2.3, 3.2, -19.4); hit(g, 2, "shelf2", 3.2, 3.2, 1.2, 3.1, 1.6, -19.3);
+      st(2, "shelf2", 4.3, -16.6, 2.6, 4.3, -19.4); hit(g, 2, "shelf2", 5.0, 3.4, 1.2, 4.35, 1.9, -19.3);
       st(2, "throne", 0, -15.3, 1.0, 0, -18.7);
-      rc(2, -IX, IX, -20.6, -18.3); rc(2, -1.75, 1.75, -17.0, -15.7);
+      rc(2, -IX, IX, -20.6, -18.1); rc(2, -IX, -IX + 0.95, -18.4, -15.5); rc(2, -1.75, 1.75, -17.0, -15.7);
       noOff(); hangThangkas();
       (function () {
         var g2 = rooms[2], mRugR = M(0x7a1424, { r: 0.95 });
-        [-1, 1].forEach(function (sd) {
-          bx(g2, 2.7, 0.03, 4.0, sd * 3.25, 0.03, -18.05, mRugR); bx(g2, 2.5, 0.032, 3.8, sd * 3.25, 0.032, -18.05, M(0xc9962e, { r: 0.9 })); bx(g2, 2.3, 0.034, 3.6, sd * 3.25, 0.034, -18.05, mRugR);
-          [2.6, 3.9].forEach(function (ax) { [-19.4, -18.4, -17.4, -16.4].forEach(function (z, k) { bx(g2, 0.7, 0.16, 0.9, sd * ax, 0.11, z, M([0xd9a441, 0xb0282e][k % 2], { r: 0.9 })); }); });
-        });
-        bx(g2, 1.7, 0.3, 1.4, 0, 0.15, -19.5, M(0x8a1c28)); bx(g2, 1.5, 0.08, 1.2, 0, 0.32, -19.5, mGoldI); cy(g2, 0.42, 0.44, 0.14, 0, 0.43, -19.5, M(0xe0b020, { e: 0.25 }), 18); bx(g2, 1.0, 1.1, 0.14, 0, 0.9, -20.05, M(0x8a1c28, { e: 0.15 })); bx(g2, 1.1, 0.1, 0.18, 0, 1.5, -20.05, mGoldI); [-0.55, 0.55].forEach(function (x) { bx(g2, 0.14, 0.5, 0.9, x, 0.6, -19.4, mGoldI); });
-        rc(2, -0.9, 0.9, -20.25, -18.75);
-        st(2, "leader", 0, -17.2, 1.5, 0, -19.5); st(2, "sanghaseat", -3.2, -14.9, 1.7, -3.25, -18.0); st(2, "sanghaseat", 3.2, -14.9, 1.7, 3.25, -18.0);
+        /* Sangha seats along both side walls: backs to the wall, facing each other across the aisle, each with a small draped table of instruments */
+        var mMar = M(0x7a1424, { r: 0.95 }), mMarD = M(0x5a0f1b, { r: 0.95 }), mBronze = M(0x8a6a32, { r: 0.35, m: 0.8, e: 0.15 }), mBone = M(0xefe6d2, { r: 0.5 }), mTeal = M(0x1e9a8a, { r: 0.7 }), mBlack = M(0x141414, { r: 0.4 });
+        var mRat = new THREE.MeshStandardMaterial({ map: cvTex(64, 64, function (q, w, h) { q.fillStyle = "#c9a468"; q.fillRect(0, 0, w, h); q.strokeStyle = "#8a6a38"; q.lineWidth = 2; for (var i = 0; i < w; i += 8) { q.beginPath(); q.moveTo(i, 0); q.lineTo(i, h); q.stroke(); q.beginPath(); q.moveTo(0, i); q.lineTo(w, i); q.stroke(); } }, 3, 3), roughness: 0.8 });
+        var mCloud = new THREE.MeshStandardMaterial({ map: cvTex(256, 256, function (q, w, h) { q.fillStyle = "#efe3c8"; q.fillRect(0, 0, w, h); var pal = ["#2a6ab0", "#c8402a", "#e0a020", "#2a8a6a"]; for (var i = 0; i < 9; i++) { var cx = (i % 3) * 90 + 40 + (i % 2) * 20, cy2 = Math.floor(i / 3) * 90 + 40; for (var k = 0; k < 4; k++) { q.strokeStyle = pal[(i + k) % 4]; q.lineWidth = 5; q.beginPath(); q.arc(cx, cy2, 34 - k * 8, Math.PI * 0.9, Math.PI * 2.1); q.stroke(); } } q.fillStyle = "#7a1424"; q.fillRect(0, 0, w, 14); q.fillRect(0, h - 14, w, 14); }), roughness: 0.9 });
+        var mRunner = new THREE.MeshStandardMaterial({ map: cvTex(128, 64, function (q, w, h) { q.fillStyle = "#f4efe6"; q.fillRect(0, 0, w, h); q.fillStyle = "#7a1424"; [8, 16, 100, 108].forEach(function (x) { q.fillRect(x, 0, 5, h); }); q.fillStyle = "#222"; [12, 104].forEach(function (x) { q.fillRect(x, 0, 3, h); }); }), roughness: 0.9 });
+        function ghanta(p, x, y, z) { var g = new THREE.Group(); g.position.set(x, y, z); p.add(g); cy(g, 0.03, 0.085, 0.13, 0, 0.065, 0, mBronze, 14); cy(g, 0.09, 0.09, 0.012, 0, 0.006, 0, mGoldI, 14); cy(g, 0.012, 0.014, 0.09, 0, 0.175, 0, mBronze, 6); sp(g, 0.025, 0, 0.23, 0, mGoldI); cone(g, 0.02, 0.06, 0, 0.27, 0, mGoldI, 6); return g; }
+        function vajra(p, x, y, z, ry) { var g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; p.add(g); sp(g, 0.018, 0, 0.018, 0, mGoldI); [-1, 1].forEach(function (sd) { cone(g, 0.025, 0.07, sd * 0.053, 0.018, 0, mGoldI, 6).rotation.z = -sd * Math.PI / 2; }); return g; }
+        function kangling(p, x, y, z, ry) { var g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; p.add(g); var b = cy(g, 0.016, 0.028, 0.46, 0, 0, 0, mBone, 8); b.rotation.z = Math.PI / 2; var bl = cy(g, 0.03, 0.075, 0.12, 0.29, 0, 0, mBlack, 10); bl.rotation.z = Math.PI / 2; [-0.12, 0.12].forEach(function (d) { var rg = cy(g, 0.032, 0.032, 0.03, d, 0, 0, mBronze, 8); rg.rotation.z = Math.PI / 2; }); sp(g, 0.03, 0.04, 0, 0, mJR); return g; }
+        function damaru(p, x, y, z, ry) { var g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; p.add(g); cone(g, 0.06, 0.08, 0, 0.1, 0, M(0xb8693a, { r: 0.5 }), 10).rotation.z = Math.PI; cone(g, 0.06, 0.08, 0, 0.02, 0, M(0xb8693a, { r: 0.5 }), 10); cy(g, 0.075, 0.075, 0.012, 0, 0.155, 0, mBone, 12); cy(g, 0.075, 0.075, 0.012, 0, -0.025, 0, mBone, 12); return g; }
+        function tealDrum(p, x, y, z, ry) { var g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; p.add(g); var a = new THREE.Group(); a.rotation.z = Math.PI / 2; g.add(a); cy(a, 0.2, 0.2, 0.04, 0, 0, 0, mBlack, 24); cy(a, 0.19, 0.19, 0.012, 0, 0.024, 0, mTeal, 24); cy(a, 0.19, 0.19, 0.012, 0, -0.024, 0, mTeal, 24); cy(a, 0.018, 0.018, 0.2, 0, 0, -0.28, mBlack, 6).rotation.x = Math.PI / 2; return g; }
+        function pecha(p, x, y, z, ry) { var g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; p.add(g); bx(g, 0.34, 0.012, 0.11, 0, 0.006, 0, mMar); bx(g, 0.32, 0.016, 0.1, 0, 0.018, 0, M(0xf4efe6)); bx(g, 0.34, 0.012, 0.11, 0, 0.03, 0, mMar); return g; }
+        function bottle1(p, x, y, z) { var m = new THREE.Mesh(gBot, mBot); m.position.set(x, y + 0.1, z); p.add(m); var cp = new THREE.Mesh(gCap, mCap); cp.position.set(x, y + 0.217, z); p.add(cp); }
+        W.sanghaSeats = { "-1": [], "1": [] };
+        function sanghaSide(sd, zs) {
+          var zc = (zs[0] + zs[zs.length - 1]) / 2, len = Math.abs(zs[0] - zs[zs.length - 1]) + 1.5;
+          bx(g2, 2.6, 0.03, len, sd * 7.1, 0.03, zc, mRugR); bx(g2, 2.4, 0.032, len - 0.2, sd * 7.1, 0.032, zc, M(0xc9962e, { r: 0.9 })); bx(g2, 2.2, 0.034, len - 0.4, sd * 7.1, 0.034, zc, mRugR);
+          zs.forEach(function (z, k) {
+            bx(g2, 0.85, 0.18, 0.85, sd * 7.38, 0.12, z, mMar); bx(g2, 0.7, 0.05, 0.7, sd * 7.38, 0.235, z, mMarD);
+            bx(g2, 0.08, 0.5, 0.66, sd * 7.95, 0.4, z, mLamD); bx(g2, 0.02, 0.4, 0.56, sd * 7.9, 0.4, z, mRat);
+            var tx = sd * 6.4; bx(g2, 0.6, 0.55, 0.8, tx, 0.275, z, mCloud); bx(g2, 0.64, 0.035, 0.84, tx, 0.567, z, mLamD); bx(g2, 0.56, 0.012, 0.3, tx, 0.589, z, mRunner);
+            var ty = 0.585, kit = k % 3;
+            if (kit === 0) { ghanta(g2, tx - sd * 0.12, ty, z - 0.22); vajra(g2, tx - sd * 0.1, ty, z + 0.0, 0.4); pecha(g2, tx + sd * 0.1, ty + 0.012, z + 0.24, sd * 1.57); bottle1(g2, tx + sd * 0.2, ty, z - 0.3); }
+            else if (kit === 1) { kangling(g2, tx, ty + 0.03, z, 1.57); damaru(g2, tx + sd * 0.12, ty, z - 0.3, 0); bottle1(g2, tx - sd * 0.2, ty, z + 0.3); }
+            else { tealDrum(g2, tx - sd * 0.05, ty + 0.2, z - 0.05, 0); ghanta(g2, tx + sd * 0.14, ty, z + 0.28); pecha(g2, tx + sd * 0.1, ty + 0.012, z - 0.28, sd * 1.57); }
+            W.sanghaSeats[sd].push({ x: sd * 7.4, z: z, tx: tx });
+          });
+        }
+        /* a monk who plays: kangling (thighbone trumpet) in the right hand, teal damaru-drum in the left */
+        W.attachHorn = function (np, drum) {
+          var a1 = np.arms && np.arms[1]; if (!a1) return; var kg = new THREE.Group(); kg.position.set(0, -0.5, 0); a1.add(kg);
+          cy(kg, 0.016, 0.028, 0.5, 0, -0.14, 0, mBone, 8); cy(kg, 0.03, 0.075, 0.14, 0, -0.45, 0, mBlack, 10); [-0.06, -0.3].forEach(function (yy) { cy(kg, 0.034, 0.034, 0.03, 0, yy, 0, mBronze, 8); }); sp(kg, 0.03, 0.04, -0.12, 0, mJR);
+          if (drum && np.arms[0]) { var dg = new THREE.Group(); dg.position.set(0, -0.5, 0); np.arms[0].add(dg); var d = new THREE.Group(); d.rotation.z = Math.PI / 2; dg.add(d); cy(d, 0.2, 0.2, 0.04, 0, 0, 0, mBlack, 20); cy(d, 0.19, 0.19, 0.012, 0, 0.024, 0, mTeal, 20); cy(d, 0.19, 0.19, 0.012, 0, -0.024, 0, mTeal, 20); }
+          np.pose = "horn";
+        };
+        sanghaSide(-1, [-16.0, -16.9, -17.8, -18.7, -19.6]); sanghaSide(1, [-16.0, -16.9, -17.8, -18.7, -19.6, -20.5]);
+        /* the puja leader's high seat (Rinpoche): a draped platform, seat top about 1.4 m above the floor, with a step in front */
+        bx(g2, 1.6, 1.25, 1.3, 0, 0.625, -19.5, M(0x8a1c28, { e: 0.1 })); pl(g2, 1.56, 1.2, 0, 0.62, -18.845, matDaisSide, 0); [-1, 1].forEach(function (sd) { pl(g2, 1.26, 1.2, sd * 0.805, 0.62, -19.5, matDaisSide, sd * Math.PI / 2); });
+        bx(g2, 1.66, 0.06, 1.36, 0, 1.26, -19.5, mGoldI); bx(g2, 1.5, 0.05, 1.2, 0, 1.3, -19.5, M(0xa42436)); cy(g2, 0.42, 0.44, 0.1, 0, 1.35, -19.5, M(0xe0b020, { e: 0.25 }), 18);
+        bx(g2, 1.0, 1.2, 0.14, 0, 2.0, -20.05, M(0x8a1c28, { e: 0.15 })); bx(g2, 1.1, 0.1, 0.18, 0, 2.62, -20.05, mGoldI); [-0.55, 0.55].forEach(function (x) { bx(g2, 0.14, 0.5, 0.9, x, 1.65, -19.4, mGoldI); sp(g2, 0.09, x, 1.95, -19.0, mGoldI); });
+        bx(g2, 1.4, 0.42, 0.55, 0, 0.21, -18.57, M(0x8a1c28)); bx(g2, 1.44, 0.04, 0.59, 0, 0.44, -18.57, mGoldI); bx(g2, 1.2, 0.84, 0.2, 0, 0.42, -18.95, M(0x6a1220));
+        rc(2, -0.9, 0.9, -20.25, -18.25);
+        st(2, "leader", 0, -17.2, 1.5, 0, -19.5); st(2, "sanghaseat", -6.0, -14.9, 1.9, -7.4, -18.0); st(2, "sanghaseat", 6.0, -14.9, 1.9, 7.4, -18.0);
       })();
     })();
 
@@ -2177,11 +2382,11 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         else if (k % 3 === 1) { cy(g, 0.012, 0.045, 0.1, x, 0.41, z + 0.27, mBrass, 10); sp(g, 0.014, x, 0.465, z + 0.27, mBrass); }
       }
       var tk = 0;
-      [-1, 1].forEach(function (sd) { [1.9, 3.25].forEach(function (ax) { [-19.4, -18.4, -17.4, -16.4].forEach(function (z) { table(sd * ax, z, tk++); }); }); });
+      /* (the Sangha tables with their instruments are now built together with the wall-side seats) */
       /* ---- instruments, right of the Sangha mat: big ritual drum on a frame, plus a table of small instruments ---- */
       var texDrum = cvTex(256, 256, function (q, w, h) { q.fillStyle = "#a82a2a"; q.fillRect(0, 0, w, h); [118, 96, 62].forEach(function (r, i) { q.strokeStyle = i % 2 ? "#f0c24a" : "#f6e7b0"; q.lineWidth = i === 0 ? 10 : 5; q.beginPath(); q.arc(128, 128, r, 0, 6.3); q.stroke(); }); q.fillStyle = "#f0c24a"; for (var a = 0; a < 8; a++) { q.save(); q.translate(128, 128); q.rotate(a * Math.PI / 4); q.beginPath(); q.ellipse(0, -34, 9, 20, 0, 0, 6.3); q.fill(); q.restore(); } q.beginPath(); q.arc(128, 128, 12, 0, 6.3); q.fill(); });
       var mFace = new THREE.MeshStandardMaterial({ map: texDrum, roughness: 0.7 }), mSide = M(0x7a1a22, { r: 0.6 });
-      var DX = 6.5, DZ = -19.3;
+      var DX = 7.7, DZ = -23.3;
       [-0.72, 0.72].forEach(function (s) { bx(g, 0.14, 1.95, 0.14, DX + 0.2, 0.975, DZ + s, mLac); bx(g, 0.6, 0.1, 0.16, DX + 0.2, 0.05, DZ + s, mLac); sp(g, 0.1, DX + 0.2, 1.98, DZ + s, mBrass); });
       bx(g, 0.12, 0.12, 1.6, DX + 0.2, 1.88, DZ, mLac); bx(g, 0.06, 0.06, 1.5, DX + 0.2, 0.28, DZ, mLac);
       var drum = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.22, 36), [mSide, mFace, mFace]); drum.rotation.z = Math.PI / 2; drum.position.set(DX, 1.2, DZ); g.add(drum); W.drum = drum;
@@ -2210,11 +2415,11 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         [0.9, 1.8].forEach(function (yy) { cy(h, 0.095, 0.095, 0.07, 0, yy, 0, mRedI, 14); cy(h, 0.1, 0.1, 0.02, 0, yy + 0.05, 0, mGoldI, 14); });
         cy(h, 0.3, 0.085, 0.5, 0, 2.85, 0, mBrass, 22); cy(h, 0.31, 0.31, 0.03, 0, 3.1, 0, mGoldI, 22); sp(h, 0.055, 0, -0.02, 0, mBrass);
       }
-      horn(-6.75, -20.45); horn(-6.05, -20.45);
-      [-19.7, -18.4].forEach(function (zz) { bx(g, 1.2, 0.08, 0.1, -6.4, 0.7, zz, mLac); [-0.5, 0.5].forEach(function (s) { bx(g, 0.07, 0.7, 0.07, -6.4 + s, 0.35, zz, mLac); }); });
-      bx(g, 1.1, 0.06, 0.12, -6.4, 0.45, -17.65, mLac); [-0.5, 0.5].forEach(function (s) { bx(g, 0.07, 0.45, 0.07, -6.4 + s, 0.22, -17.65, mLac); });
-      rc(2, -7.3, -5.7, -20.6, -17.3);
-      var LX = -5.1, LZ = -17.0;
+      horn(-5.4, -20.45); horn(-4.7, -20.45);
+      [-19.7, -18.4].forEach(function (zz) { bx(g, 1.2, 0.08, 0.1, -5.05, 0.7, zz, mLac); [-0.5, 0.5].forEach(function (s) { bx(g, 0.07, 0.7, 0.07, -5.05 + s, 0.35, zz, mLac); }); });
+      bx(g, 1.1, 0.06, 0.12, -5.05, 0.45, -17.65, mLac); [-0.5, 0.5].forEach(function (s) { bx(g, 0.07, 0.45, 0.07, -5.05 + s, 0.22, -17.65, mLac); });
+      rc(2, -5.95, -4.35, -20.6, -17.3);
+      var LX = -3.75, LZ = -17.0;
       bx(g, 0.5, 0.06, 1.3, LX, 0.42, LZ, mLac); bx(g, 0.54, 0.016, 1.34, LX, 0.39, LZ, mBrass); [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (q) { bx(g, 0.07, 0.4, 0.07, LX + q[0] * 0.2, 0.2, LZ + q[1] * 0.57, mLac); });
       bx(g, 0.4, 0.008, 1.1, LX, 0.454, LZ, M(0xc8382e, { r: 0.8 }));
       // lingbu flutes (bamboo)
@@ -2225,8 +2430,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var kg = new THREE.Group(); kg.position.set(LX, 0.485, LZ + 0.4); kg.rotation.x = Math.PI / 2; kg.rotation.z = 0.2; g.add(kg); cy(kg, 0.016, 0.034, 0.4, 0, 0, 0, M(0xf2e8d2, { r: 0.6 }), 10); cy(kg, 0.04, 0.04, 0.025, 0, 0.18, 0, mBrass, 10); cy(kg, 0.02, 0.02, 0.025, 0, -0.2, 0, mBrass, 10);
       sp(g, 0.065, LX + 0.1, 0.5, LZ + 0.52, M(0xf4efe6, { r: 0.4 }), 0.9, 0.8, 1.5);
       rc(2, LX - 0.3, LX + 0.3, LZ - 0.7, LZ + 0.7);
-      st(2, "instR", 6.35, -15.7, 1.7, 5.9, -17.6); hit(g, 2, "instR", 2.2, 2.2, 4.0, 6.0, 1.1, -18.3);
-      st(2, "instL", -5.4, -15.4, 1.7, -6.0, -18.0); hit(g, 2, "instL", 2.2, 1.6, 4.2, -6.2, 0.9, -18.5);
+      st(2, "instR", 5.5, -15.3, 1.7, 5.55, -17.3); hit(g, 2, "instR", 1.6, 1.4, 2.2, TX, 0.8, TZ); st(2, "instR", 6.8, -21.2, 1.7, DX, DZ); hit(g, 2, "instR", 1.4, 2.4, 2.0, DX, 1.2, DZ);
+      st(2, "instL", -4.2, -15.4, 1.7, -4.9, -18.0); hit(g, 2, "instL", 2.8, 1.6, 4.2, -4.9, 0.9, -18.5);
       W.drumPulse = 0; W.tick.push(function (dt) { if (W.drumPulse > 0.001) { W.drumPulse *= Math.exp(-dt * 7); var k = 1 + W.drumPulse * 0.06; drum.scale.set(k, 1, k); } else if (W.drumPulse !== 0) { W.drumPulse = 0; drum.scale.set(1, 1, 1); } });
       /* ---- puja book drawers: a long cabinet against the back (entrance) wall of the hall, under the thangkas ---- */
       var CX = 3.3, CZ = -0.32, mCab = M(0x5a3322, { r: 0.7 }), CH = FH - 0.08, GH = 4.2, UW = 1.2;
@@ -2703,7 +2908,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     // floor 2: puja leader and the Sangha seats beside the aisle
     (function () {
       
-      [[-2.6, -19.4], [-2.6, -18.4], [-2.6, -17.4], [2.6, -19.4], [2.6, -18.4], [2.6, -16.4], [-3.9, -19.4], [3.9, -17.4]].forEach(function (q, i) { if (i === 0 || i === 3 || i === 6) return; var p = npc(2, q[0], q[1], { robe: RED[i % 4], sash: SASH[i % 3], sit: true, rot: q[0] < 0 ? Math.PI / 2 : -Math.PI / 2, hair: "bald", skin: i % 4 }); p.pr = "sit"; });
+      [[0, 0], [-7.4, -16.9], [0, 0], [0, 0], [7.4, -17.8], [7.4, -16.0], [0, 0], [7.4, -16.9]].forEach(function (q, i) { if (i === 0 || i === 2 || i === 3 || i === 6) return; var p = npc(2, q[0], q[1], { robe: RED[i % 4], sash: SASH[i % 3], sit: true, rot: q[0] < 0 ? Math.PI / 2 : -Math.PI / 2, hair: "bald", skin: i % 4 }); p.pr = "sit"; if (q[0] > 0 && (q[1] === -16.9 || q[1] === -17.8) && W.attachHorn) W.attachHorn(p, q[1] === -16.9); });
       // forecourt: leader, Sangha and congregation sit around the fire
       var ki = { sangha: 0, devotee: 0 };
       W.fireSeats.forEach(function (q) {
@@ -2828,25 +3033,25 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var PK = FL, ST_ENTRY = { x: -6.0, z: -8.0 };
     // Sangha: they roam where they are needed. d = daytime stop, n = night stop (eat and rest)
     crew("Umze Tashi", "sangha", 2, { skin: 1 }, "Umze: chants with the Sangha beside the teachers in the main puja hall, also helps on floors 1, 2 and 4.", "Umze: melantun bersama Sangha di samping para guru di ruang puja utama, juga membantu di lantai 1, 2 dan 4.", [
-      { f: 2, x: -3.9, z: -19.4, rot: Math.PI / 2, t: 55, sit: true, pose: "chant", w: "d" }, { f: 4, x: 3.2, z: -9.6, rot: Math.PI, t: 40, pose: "lift", w: "d" }, { f: 1, x: 1.8, z: -14, rot: Math.PI, t: 20, w: "d" }, { f: 2, x: -3.9, z: -19.4, rot: Math.PI / 2, t: 55, sit: true, pose: "chant", w: "d" },
+      { f: 2, x: -7.4, z: -19.6, rot: Math.PI / 2, t: 55, sit: true, pose: "chant", w: "d" }, { f: 4, x: 3.2, z: -9.6, rot: Math.PI, t: 40, pose: "lift", w: "d" }, { f: 1, x: 1.8, z: -14, rot: Math.PI, t: 20, w: "d" }, { f: 2, x: -7.4, z: -19.6, rot: Math.PI / 2, t: 55, sit: true, pose: "chant", w: "d" },
       { f: 3, x: 0.8, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { bed: 0, t: 70, lie: true, w: "n" }, { f: 3, x: -0.4, z: -17.6, rot: -Math.PI / 2, t: 35, sit: true, w: "n" }]);
     crew("Khenpo Tshering", "sangha", 0, { skin: 2 }, "Khenpo: a senior member of the Sangha who chants around the bonfire (the puja is led by Khenpo Norbu or Rinpoche).", "Khenpo: anggota senior Sangha yang melantun di sekitar api unggun (puja dipimpin Khenpo Norbu atau Rinpoche).", [
       { f: 0, fs: { kind: "sangha", k: 1 }, t: 60, sit: true, pose: "chant", w: "d" }, { f: 1, x: 0.6, z: -20.4, rot: Math.PI, t: 20, pose: "pray", w: "d" }, { f: 3, x: -0.4, z: -21.2, rot: -Math.PI / 2, t: 40, sit: true, w: "d" },
       { f: 3, x: 1.9, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { bed: 1, t: 70, lie: true, w: "n" }, { f: 4, x: 5.9, z: -13.1, rot: Math.PI / 2, t: 40, sit: true, pose: "chant", w: "n" }]);
     crew("Khenpo Norbu", "sangha", 2, { robe: 0x7a1a28, sash: 0xe0b552, skin: 1 }, "Leader of the Vihara. With Rinpoche he is one of the two who lead the pujas: the sur-chod puja at the bonfire and beside Rinpoche in the main hall.", "Pemimpin Vihara. Bersama Rinpoche, ia satu dari dua yang memimpin puja: puja sur-chod di api unggun dan di samping Rinpoche di ruang utama.", [
-      { f: 0, fs: { kind: "leader" }, t: 60, sit: true, pose: "chant", w: "d" }, { f: 2, x: 2.6, z: -19.4, rot: -Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 3, x: -0.4, z: -22.4, rot: -Math.PI / 2, t: 45, sit: true, w: "d" }, { f: 1, x: -1.0, z: -12.5, rot: 0, t: 18, w: "d" }, { f: 5, x: 2.8, z: -2.5, rot: Math.PI / 2, t: 20, pose: "lift", w: "d" },
+      { f: 0, fs: { kind: "leader" }, t: 60, sit: true, pose: "chant", w: "d" }, { f: 2, x: 7.4, z: -19.6, rot: -Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 3, x: -0.4, z: -22.4, rot: -Math.PI / 2, t: 45, sit: true, w: "d" }, { f: 1, x: -1.0, z: -12.5, rot: 0, t: 18, w: "d" }, { f: 5, x: 2.8, z: -2.5, rot: Math.PI / 2, t: 20, pose: "lift", w: "d" },
       { f: 3, x: 3.1, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { bed: 4, t: 70, lie: true, w: "n" }]);
     crew("Lama Kota", "sangha", 2, { robe: 0x8a2b2b, sash: 0xc8a040, skin: 2 }, "Vice Leader of the Vihara.", "Wakil Pemimpin Vihara.", [
-      { f: 2, x: -2.6, z: -19.4, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 0, fs: { kind: "sangha", k: 3 }, t: 40, sit: true, w: "d" }, { f: 4, x: 3.2, z: -12.0, rot: 0, t: 40, pose: "lift", w: "d" }, { f: 5, x: 5.3, z: -3.0, rot: Math.PI / 2, t: 20, pose: "lift", w: "d" },
+      { f: 2, x: -7.4, z: -18.7, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 0, fs: { kind: "sangha", k: 3 }, t: 40, sit: true, w: "d" }, { f: 4, x: 3.2, z: -12.0, rot: 0, t: 40, pose: "lift", w: "d" }, { f: 5, x: 5.3, z: -3.0, rot: Math.PI / 2, t: 20, pose: "lift", w: "d" },
       { f: 3, x: 0.8, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: 5.9, z: -4.9, rot: Math.PI / 2, t: 40, sit: true, pose: "chant", w: "n" }, { bed: 2, t: 70, lie: true, w: "n" }]);
     crew("Rinpoche", "sangha", 2, { robe: 0xd89a1a, sash: 0x8a1c28, skin: 4, scale: 1.05, hat: "redhat" }, "Guru (Rinpoche) in the red hat: the teacher of the Sangha. With Khenpo Norbu he leads the pujas, on the throne of the main hall.", "Guru (Rinpoche) bertopi merah: guru pengajar Sangha dan pemimpin puja di singgasana.", [
-      { f: 2, x: 0, z: -19.5, rot: 0, t: 60, sit: true, y: 0.48, pose: "chant", w: "d" }, { f: 4, x: 5.9, z: -6.1, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 3.2, z: -20.0, rot: Math.PI, t: 20, pose: "pray", w: "d" }, { f: 3, x: -2.8, z: -20, rot: Math.PI / 2, t: 40, sit: true, w: "d" },
+      { f: 2, x: 0, z: -19.5, rot: 0, t: 60, sit: true, y: 1.4, pose: "chant", w: "d" }, { f: 4, x: 5.9, z: -6.1, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 3.2, z: -20.0, rot: Math.PI, t: 20, pose: "pray", w: "d" }, { f: 3, x: -2.8, z: -20, rot: Math.PI / 2, t: 40, sit: true, w: "d" },
       { f: 3, x: -0.3, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { bed: 5, t: 70, lie: true, w: "n" }]);
     crew("Lama Tashi", "sangha", 2, { robe: 0xa02a2a, sash: 0xd9a441, skin: 2 }, "Lama: member of the Sangha who chants in the main puja hall and helps on floors 1-4.", "Lama: anggota Sangha yang melantun di ruang puja utama dan membantu di lantai 1-4.", [
-      { f: 2, x: -3.9, z: -18.4, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 1.0, z: -16.5, rot: Math.PI, t: 18, pose: "pray", w: "d" }, { f: 4, x: 3.2, z: -14.0, rot: 0, t: 40, pose: "lift", w: "d" },
+      { f: 2, x: -7.4, z: -17.8, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 1.0, z: -16.5, rot: Math.PI, t: 18, pose: "pray", w: "d" }, { f: 4, x: 3.2, z: -14.0, rot: 0, t: 40, pose: "lift", w: "d" },
       { f: 3, x: 1.9, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { f: 3, x: -2.8, z: -20.0, rot: Math.PI / 2, t: 45, sit: true, pose: "chant", w: "n" }]);
     crew("Tjipa La", "sangha", 2, { robe: 0x7a2a3a, sash: 0xe0b552, skin: 1 }, "Tjipa: member of the Sangha who chants in the main puja hall and helps on floors 1-4.", "Tjipa: anggota Sangha yang melantun di ruang puja utama dan membantu di lantai 1-4.", [
-      { f: 2, x: 3.9, z: -19.4, rot: -Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: -1.0, z: -16.5, rot: 0, t: 18, w: "d" }, { f: 4, x: 3.2, z: -5.0, rot: 0, t: 40, pose: "lift", w: "d" },
+      { f: 2, x: 7.4, z: -20.5, rot: -Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: -1.0, z: -16.5, rot: 0, t: 18, w: "d" }, { f: 4, x: 3.2, z: -5.0, rot: 0, t: 40, pose: "lift", w: "d" },
       { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -18.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
     // helpers in blue shirts with the Karma Kagyu emblem
     crew("Erwin", "helper", 0, { hair: "cap", skin: 3, scale: 1.2, pants: 0x232a3a }, "Helper: arranges the parking for vehicles in the yard and helps on floors 1-3.", "Helper: mengatur parkir kendaraan di halaman dan membantu di lantai 1-3.", [
@@ -2859,8 +3064,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       { f: 3, x: -6.9, z: -11.6, t: 22, rot: -Math.PI / 2, pose: "wheel" }, { f: 3, x: -0.4, z: -4.4, t: 11, rot: 0, pose: "carry", tray: true }, { f: 3, x: -6.9, z: -14.35, t: 8, rot: -Math.PI / 2, pose: "lift" }, { f: 3, x: -6.9, z: -10.8, t: 16, rot: -Math.PI / 2, pose: "wheel" }, { f: 1, x: -4.6, z: -12.2, t: 11, rot: Math.PI / 2, pose: "carry", tray: true },
       { f: 1, x: -4.6, z: -9.8, t: 10, rot: Math.PI / 2, pose: "carry", tray: true }, { f: 3, x: 3.0, z: -6.8, t: 10, rot: 0, pose: "carry", tray: true }, { f: 3, x: -7.1, z: -8.95, t: 14, rot: 0, pose: "reach" }, { f: 3, x: -5.05, z: -8.95, t: 8, rot: 0, pose: "lift" }]);
     crew("Pijen", "helper", 2, { hair: "short", skin: 2, scale: 1.0, pants: 0x232a3a }, "Translator: usually sits on the 2nd floor beside the Sangha and translates the Puja Leader's teachings and speeches (Tibetan/English into Indonesian).", "Penerjemah: biasanya duduk di lantai 2 di samping Sangha dan menerjemahkan ucapan serta ajaran Pemimpin Puja (Tibet/Inggris ke bahasa Indonesia).", [
-      { f: 2, x: 3.9, z: -18.4, rot: -Math.PI / 2, t: 80, sit: true, pose: "chant", keep: true, w: "d" }, { f: 2, x: 5.0, z: -11.0, rot: Math.PI, t: 12, w: "d" }, { f: 1, x: 4.6, z: -14.0, rot: Math.PI, t: 12, w: "d" },
-      { f: 2, x: 3.9, z: -18.4, rot: -Math.PI / 2, t: 80, sit: true, pose: "chant", keep: true, w: "d" }, { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -18.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
+      { f: 2, x: 7.4, z: -18.7, rot: -Math.PI / 2, t: 80, sit: true, pose: "chant", keep: true, w: "d" }, { f: 2, x: 5.0, z: -11.0, rot: Math.PI, t: 12, w: "d" }, { f: 1, x: 4.6, z: -14.0, rot: Math.PI, t: 12, w: "d" },
+      { f: 2, x: 7.4, z: -18.7, rot: -Math.PI / 2, t: 80, sit: true, pose: "chant", keep: true, w: "d" }, { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -18.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
     crew("Asan", "helper", 1, { hair: "short", skin: 3, scale: 1.04, pants: 0x2a2a30 }, "Office helper: gives information about the events and the center and helps with general matters.", "Staf kantor: memberi informasi tentang acara dan vihara serta membantu urusan umum.", [
       { f: 1, x: 6.0, z: -21.9, rot: Math.PI / 2, t: 30, w: "d" }, { f: 1, x: 6.2, z: -19.9, rot: -Math.PI / 2, t: 25, w: "d" }, { f: 1, x: 6.2 + (IX - 7.5), z: -16.4, rot: Math.PI / 2, t: 12, w: "d" }, { f: 2, x: 7.95, z: -10.0, rot: -Math.PI / 2, t: 10, w: "d" },
       { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -17.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
@@ -2874,7 +3079,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       { f: 1, x: 6.2, z: -19.9, rot: -Math.PI / 2, t: 30, w: "d" }, { f: 1, x: 6.2 + (IX - 7.5), z: -16.4, rot: Math.PI / 2, t: 14, w: "d" }, { f: 2, x: 5.2, z: -7.0, rot: Math.PI, t: 12, w: "d" }, { f: 3, x: 0.0, z: -6.0, rot: 0, t: 10, w: "d" },
       { f: 3, x: -0.2, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -14.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
     crew("Jangpo", "sangha", 2, { robe: 0xa02a2a, sash: 0xe0b552, skin: 4, scale: 0.97, glasses: true }, "Jangpo: a young Western Sangha member (wears glasses). He chants in the main puja hall and helps on floors 1-4.", "Jangpo: anggota Sangha muda dari Barat (berkacamata). Ia melantun di ruang puja utama dan membantu di lantai 1-4.", [
-      { f: 2, x: -3.9, z: -17.4, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 0.0, z: -16.5, rot: Math.PI, t: 18, pose: "pray", w: "d" }, { f: 0, fs: { kind: "sangha", k: 5 }, t: 40, sit: true, w: "d" }, { f: 4, x: 3.2, z: -9.0, rot: 0, t: 40, pose: "lift", w: "d" },
+      { f: 2, x: -7.4, z: -16.0, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 0.0, z: -16.5, rot: Math.PI, t: 18, pose: "pray", w: "d" }, { f: 0, fs: { kind: "sangha", k: 5 }, t: 40, sit: true, w: "d" }, { f: 4, x: 3.2, z: -9.0, rot: 0, t: 40, pose: "lift", w: "d" },
       { f: 3, x: -0.4, z: -14.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -19.0, rot: -Math.PI / 2, t: 40, sit: true, pose: "chant", w: "n" }]);
     /* ---- duty roster: the Information desk / office and the Book Store are manned by priority (Asan, Rina, Nelly, Herni, Erwin, Kusnin) ---- */
     (function () {
@@ -2976,6 +3181,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         var pg = new THREE.Group(); pg.position.set(-0.1, 0.025, 0); g.add(pg); cy(pg, 0.2, 0.15, 0.022, 0, 0.011, 0, FM(0xf3efe4), 20); tor(pg, 0.195, 0.011, 0, 0.022, 0, FM(0x2f5aa8), Math.PI / 2);
         var SL = [[[0, 0]], [[-0.075, 0], [0.075, 0]], [[-0.075, -0.06], [0.075, -0.06], [0, 0.09]], [[-0.075, -0.075], [0.075, -0.075], [-0.075, 0.075], [0.075, 0.075]]][Math.max(1, foods.length) - 1];
         foods.forEach(function (k, i) { var fo = food(pg, k, SL[i][0], 0.022, SL[i][1], 0.58, true); u.foods.push({ o: fo, k: k, s0: 0.58 }); });
+        bx(g, 0.02, 0.008, 0.17, 0.12, 0.03, 0.15, FM(0xc9ced2, { m: 0.8, r: 0.3 })); sp(g, 0.025, 0.12, 0.03, 0.25, FM(0xc9ced2, { m: 0.8, r: 0.3 }), 0.8, 0.25, 1.3); bx(g, 0.02, 0.008, 0.17, 0.155, 0.03, 0.15, FM(0xc9ced2, { m: 0.8, r: 0.3 }));
         drinks.forEach(function (k, i) { var d = bevObj(k); d.position.set(0.22, 0.025, drinks.length === 1 ? 0 : (i ? 0.11 : -0.11)); g.add(d); u.drinks.push({ o: d, k: k, x: d.position.x, y: d.position.y, z: d.position.z }); });
         g.userData = u; return g;
       }
@@ -2984,6 +3190,11 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         if (p.pose === "idle" && !p.sit) { p.pose = "carry"; p.poseDur = 0; p.poseT = 0; } return tg;
       };
       W.trayDrop = function (p) { W.mealStop(p); var tg = p.trayG; if (tg) { tg.parent && tg.parent.remove(tg); } p.trayG = null; p.trayOn = false; if (p.worn && p.worn.phone) p.worn.phone.forEach(function (o) { o.visible = true; }); if (p.pose === "carry") p.pose = "idle"; };
+      W.trayPickup = function (p) {
+        var tg = p.mealTray; if (!tg || p.trayG) return false; W.mealStop(p); tg.parent && tg.parent.remove(tg); tg.rotation.set(0, 0, 0); tg.position.set(0, 0.5, 0.52); p.upper.add(tg); tg.userData.placed = false; p.trayG = tg; p.mealTray = null; p.trayOn = true;
+        if (p.worn && p.worn.phone) p.worn.phone.forEach(function (o) { o.visible = false; }); if (p.pose === "idle" && !p.sit) { p.pose = "carry"; p.poseDur = 0; p.poseT = 0; } return true;
+      };
+      W.trayScrape = function (p) { var tg = p.trayG; if (!tg) return; var u = tg.userData; u.foods.forEach(function (f) { f.o.visible = false; }); u.drinks.forEach(function (d) { bevLevel(d.o, 0); }); u.scraped = true; };
       W.diningSeat = function (q) { return !!q && q.floor === 1 && q.x > -6.9 && q.x < -2.4 && q.z < -9 && q.z > -14.4; };
       W.trayPlace = function (p, q) {
         var tg = p.trayG; if (!tg) return false; tg.parent && tg.parent.remove(tg); var sn = Math.sin(q.rot), cs = Math.cos(q.rot);
@@ -3032,8 +3243,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       // ---- venue plans
       var HELPERS = ["Erwin", "Kusnin", "Ibu Masak Anna", "Asan", "Nelly", "Rina", "Pijen", "Herni"];
       function planF2() {
-        var cr = { "Rinpoche": { x: 0, z: -19.5, rot: 0, y: 0.48 }, "Khenpo Norbu": { x: 2.6, z: -19.4, rot: -PI / 2 }, "Umze Tashi": { x: -3.9, z: -19.4, rot: PI / 2 }, "Lama Kota": { x: -2.6, z: -19.4, rot: PI / 2 }, "Lama Tashi": { x: -3.9, z: -18.4, rot: PI / 2 }, "Tjipa La": { x: 3.9, z: -19.4, rot: -PI / 2 }, "Khenpo Tshering": { x: 3.9, z: -16.4, rot: -PI / 2 }, "Pijen": { x: 3.9, z: -18.4, rot: -PI / 2 },
-          "Erwin": { x: 5.6, z: -4.75, rot: PI }, "Kusnin": { x: 5.6, z: -5.9, rot: PI }, "Ibu Masak Anna": { x: 5.6, z: -7.05, rot: PI }, "Asan": { x: 5.6, z: -8.2, rot: PI }, "Nelly": { x: 4.0, z: -4.75, rot: PI }, "Rina": { x: 4.0, z: -5.9, rot: PI }, "Herni": { x: 4.0, z: -7.05, rot: PI }, "Jangpo": { x: -3.9, z: -17.4, rot: PI / 2 } };
+        var cr = { "Rinpoche": { x: 0, z: -19.5, rot: 0, y: 1.4 }, "Khenpo Norbu": { x: 7.4, z: -19.6, rot: -PI / 2 }, "Umze Tashi": { x: -7.4, z: -19.6, rot: PI / 2 }, "Lama Kota": { x: -7.4, z: -18.7, rot: PI / 2 }, "Lama Tashi": { x: -7.4, z: -17.8, rot: PI / 2 }, "Tjipa La": { x: 7.4, z: -20.5, rot: -PI / 2 }, "Khenpo Tshering": { x: 7.4, z: -21.4, rot: -PI / 2 }, "Pijen": { x: 7.4, z: -18.7, rot: -PI / 2 },
+          "Erwin": { x: 5.6, z: -4.75, rot: PI }, "Kusnin": { x: 5.6, z: -5.9, rot: PI }, "Ibu Masak Anna": { x: 5.6, z: -7.05, rot: PI }, "Asan": { x: 5.6, z: -8.2, rot: PI }, "Nelly": { x: 4.0, z: -4.75, rot: PI }, "Rina": { x: 4.0, z: -5.9, rot: PI }, "Herni": { x: 4.0, z: -7.05, rot: PI }, "Jangpo": { x: -7.4, z: -16.0, rot: PI / 2 } };
         var ex = []; for (var r = 3; r <= 8; r++) ex.push({ x: 4.0, z: -3.6 - r * 1.15, rot: PI }); for (r = 5; r <= 10; r++) ex.push({ x: 5.6, z: -3.6 - r * 1.15, rot: PI }); [-1.6, -3.2, -4.8].forEach(function (lx) { for (r = 6; r <= 10; r++) ex.push({ x: lx, z: -3.6 - r * 1.15, rot: PI }); });
         return { f: 2, crew: cr, ext: ex, arrive: [{ x: -3.2, z: -8 }, { x: -3.2, z: -2.4 }, { x: 4.8, z: -2.4 }], spawn: { x: -6.0, z: -8.0 }, lane: 4.8 };
       }
@@ -3276,8 +3487,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         var r = Math.random;
         if (kind === "K") return { f: 2, x: (r() - 0.5) * 2.2, y: 0.9 + (nAlt++ % 4) * 0.004, z: -20.85 - r() * 0.2, ry: (r() - 0.5) * 0.6 };
         if (W.cur === 0) return { f: 0, x: -2.3 + (r() - 0.5) * 0.7, y: 0.85 + (nAlt++ % 4) * 0.004, z: FZ + 1.3 + (r() - 0.5) * 0.4, ry: (r() - 0.5) * 1.2 };
-        var best = null, bd = 1e9; [-1, 1].forEach(function (sd) { [1.9, 3.25].forEach(function (ax) { [-19.4, -18.4, -17.4, -16.4].forEach(function (z) { var d = Math.hypot(px - sd * ax, pz - z); if (d < bd) { bd = d; best = { x: sd * ax, z: z }; } }); }); });
-        return { f: 2, x: best.x + (r() - 0.5) * 0.12, y: 0.375 + (nAlt++ % 4) * 0.004, z: best.z + 0.0 + (r() - 0.5) * 0.3, ry: (r() - 0.5) * 1.2 };
+        var best = null, bd = 1e9; [-1, 1].forEach(function (sd) { [6.4].forEach(function (ax) { [-20.5, -19.6, -18.7, -17.8, -16.9, -16.0].forEach(function (z) { var d = Math.hypot(px - sd * ax, pz - z); if (d < bd) { bd = d; best = { x: sd * ax, z: z }; } }); }); });
+        return { f: 2, x: best.x + (r() - 0.5) * 0.12, y: 0.6 + (nAlt++ % 4) * 0.004, z: best.z + 0.0 + (r() - 0.5) * 0.3, ry: (r() - 0.5) * 1.2 };
       };
       /* an envelope flies from the player's hand to the table */
       W.angpaoFly = function (pl, tg, cb) {
@@ -4557,6 +4768,10 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       menu: ["🍚", function () { return t("See the dishes", "Lihat hidangan"); }, function () { step("book" === "x" ? "book" : "enter"); openFoodTable(); }],
       plate: ["🍽️", function () { return player.trayG ? t("Change the food on my tray", "Ganti makanan di baki saya") : t("Take a plate", "Ambil piring"); }, function () { openFoodTable(); }],
       trayput: ["↩️", function () { return t("Put the tray back", "Kembalikan baki"); }, function () { W.trayDrop(player); sfx.step && sfx.step(); toast(t("You put the tray back. 🙏", "Baki dikembalikan. 🙏"), 2200); pjRefresh(); }],
+      traypick: ["🧺", function () { return t("Pick up my tray", "Ambil baki saya"); }, function () { pickTray(); }],
+      scrape: ["🗑️", function () { return t("Scrape the leftovers into the bin", "Buang sisa ke tempat sampah"); }, function () { scrapeTray(); }],
+      washtray: ["🚰", function () { return t("Wash plate, cups and utensils", "Cuci piring, gelas dan alat makan"); }, function () { washTray(); }],
+      storetray: ["🗄️", function () { return t("Put the clean things on the rack", "Taruh yang bersih di rak"); }, function () { storeTray(); }],
       eatmeal: ["🍴", function () { return t("Eat and drink", "Makan dan minum"); }, function () { startMeal(); }],
       lift: ["🛗", function () { return t("Lift", "Lift"); }, function () { openLift(); }],
       up: ["⬆", function () { return t("Up to floor ", "Naik ke lantai ") + (W.cur + 1); }, function () { if (W.cur < 5) E.goFloor(W.cur + 1, "stairs"); }],
@@ -4585,7 +4800,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       donate: ["Donation box. Scan the QRIS to give an offering.", "Kotak persembahan. Pindai QRIS untuk memberi persembahan."], book: ["The Dharma bookshop. Browse the Lineage, Teachings and History pages of this site.", "Toko buku Dharma. Telusuri halaman Silsilah, Ajaran, dan Sejarah situs ini."], food: ["Long table with Bhutanese and Indonesian dishes. Long tables nearby for eating together.", "Meja panjang berisi hidangan Bhutan dan Indonesia. Meja makan panjang di dekatnya."],
       lift: ["The lift to every floor.", "Lift ke semua lantai."], stairs: ["The stairs.", "Tangga."],
       altar2: ["Main altar of the Puja Room: the Karmapa picture, and a raised seat for the master who gives teachings. Sangha sit left and right.", "Altar utama Ruang Puja: gambar Karmapa, dan tempat duduk yang ditinggikan bagi guru yang mengajar. Sangha duduk di kiri dan kanan."], throne: ["The raised seat for the high master's teaching.", "Tempat duduk tinggi untuk ceramah guru."],
-      deities: ["Left of the altar: Amitabha, Chenrezig and Vajrapani.", "Di kiri altar: Amitabha, Chenrezig, dan Vajrapani."], shelf2: ["Buddhas, bodhisattvas and protectors: Sakyamuni, Medicine Buddha, Maitreya, Manjushri, Green & White Tara, Mahakala, Mahakali, Guru Rinpoche, Avalokiteshvara.", "Para Buddha, bodhisattva, dan pelindung: Sakyamuni, Buddha Pengobatan, Maitreya, Manjushri, Tara Hijau & Putih, Mahakala, Mahakali, Guru Rinpoche, Avalokiteshvara."],
+      deities: ["Left of the altar: three large gold statues of Chenrezig, Amitabha and Vajrapani. On the left wall, behind glass, stand the protectors Mahakala and Mahakali.", "Di kiri altar: tiga patung emas besar Chenrezig, Amitabha, dan Vajrapani. Di dinding kiri, di balik kaca, berdiri pelindung Mahakala dan Mahakali."], shelf2: ["Glass cabinet of Buddhas, bodhisattvas and lineage masters: Sakyamuni, Medicine Buddha, Maitreya, Manjushri, Green & White Tara, Guru Rinpoche, Avalokiteshvara, Amitayus, Vajrasattva, Amitabha, Ratnasambhava, then Tilopa, Naropa, Marpa, Milarepa, Gampopa and the Karmapa.", "Lemari kaca berisi Buddha, bodhisattva dan guru silsilah: Sakyamuni, Buddha Pengobatan, Maitreya, Manjushri, Tara Hijau & Putih, Guru Rinpoche, Avalokiteshvara, Amitayus, Vajrasattva, Amitabha, Ratnasambhava, lalu Tilopa, Naropa, Marpa, Milarepa, Gampopa dan Karmapa."],
       rest1: ["Sangha rest room 1.", "Kamar istirahat Sangha 1."], rest2: ["Sangha rest room 2.", "Kamar istirahat Sangha 2."], rest3: ["Sangha rest room 3.", "Kamar istirahat Sangha 3."], rest4: ["Sangha rest room 4.", "Kamar istirahat Sangha 4."], rest4a: ["Extra rest room for the Sangha.", "Kamar istirahat tambahan Sangha."], rest4b: ["Extra rest room for the Sangha.", "Kamar istirahat tambahan Sangha."],
       ngondro1: ["Ngondro 1: Refuge and Bodhicitta, with prostrations.", "Ngondro 1: Perlindungan dan Bodhicitta, dengan sujud."], ngondro2: ["Ngondro 2: Vajrasattva purification.", "Ngondro 2: Pemurnian Vajrasattva."], ngondro3: ["Ngondro 3: Mandala offering.", "Ngondro 3: Persembahan mandala."], ngondro4: ["Ngondro 4: Guru Yoga.", "Ngondro 4: Guru Yoga."],
       priv1: ["Private puja room 1, for special pujas.", "Ruang puja pribadi 1, untuk puja khusus."], priv2: ["Private puja room 2.", "Ruang puja pribadi 2."], meeting: ["Meeting room.", "Ruang rapat."], lounge: ["Lounge by the lift.", "Ruang santai dekat lift."], gym: ["Exercise room for the Sangha: mats, weights and a bar.", "Ruang olahraga Sangha: matras, beban, dan palang."],
@@ -4817,7 +5032,31 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       W.mealStart(player, function () { var mt = player.mealTray; if (mt) mt.userData.eaten = true; c.setPose(player, "idle"); sfx.bell && sfx.bell(); addMerit(1); toast(t("Finished. 🙏 May all beings have enough to eat and drink.", "Selesai. 🙏 Semoga semua makhluk cukup makan dan minum."), 4600); pjRefresh(); });
       toast(t("You eat and drink slowly. Move to stop.", "Anda makan dan minum perlahan. Bergerak untuk berhenti."), 3000); pjRefresh();
     }
-    function tableLeft() { var mt = player.mealTray; W.mealStop(player); if (!mt) return; toast(t("A helper will clear the table. 🙏", "Helper akan membereskan meja. 🙏"), 2600); setTimeout(function () { if (player.mealTray === mt) W.mealClear(player); }, 6000); }
+    function trayNear() { var mt = player.mealTray; if (!mt) return false; return Math.hypot(me.x - mt.position.x, me.z - mt.position.z) < 2.0 && W.cur === 1; }
+    function pickTray() {
+      if (!player.mealTray || player.trayG) return; var mt = player.mealTray; if (me.seated) { /* stays seated, lifts it */ }
+      c.setPose(player, "reach", 1.0); sfx.slide && sfx.slide();
+      setTimeout(function () { if (player.mealTray !== mt) return; W.trayPickup(player); sfx.step && sfx.step(); toast(t("You pick up your tray. 🧺 Take it to the wash-up corner on the west wall.", "Baki diambil. 🧺 Bawa ke pojok cuci di dinding barat."), 4200); pjRefresh(); }, 600);
+    }
+    function faceSt() { var s = nearest(); if (s && s.fx != null) faceTo(s.fx, s.fz); return s; }
+    function scrapeTray() {
+      var tg = player.trayG; if (!tg || E.busy) return; var u = tg.userData; if (u.scraped) { toast(t("Already scraped. Next: wash it at the basin.", "Sudah dibuang. Berikutnya: cuci di bak."), 2600); return; }
+      faceSt(); c.setPose(player, "reach", 1.6); sfx.slide && sfx.slide(); var bp = W.washBinPos();
+      setTimeout(function () { W.trayScrape(player); sfx.step && sfx.step(); sparkle(bp.x, me.y + 0.7, bp.z, 8, 0.25, 0.4, 0xc8a060); toast(t("Leftovers and the rest of the drinks are emptied. Food scraps go to the compost. 🌱", "Sisa makanan dan minuman dibuang. Sisa makanan menjadi kompos. 🌱"), 4200); pjRefresh(); }, 800);
+    }
+    function washTray() {
+      var tg = player.trayG; if (!tg || E.busy) return; var u = tg.userData; if (u.washed) { toast(t("Already clean. Next: put it on the rack.", "Sudah bersih. Berikutnya: taruh di rak."), 2600); return; }
+      if (!u.scraped) { toast(t("Scrape the leftovers into the bin first (the scraping table, a few steps north).", "Buang sisa ke tempat sampah dulu (meja sisa, beberapa langkah ke utara)."), 3600); return; }
+      faceSt(); c.setPose(player, "reach", 3.2); sfx.whoosh && sfx.whoosh(); W.washTap(true); sparkle(me.x - 0.6, me.y + 1.1, me.z, 10, 0.4, 0.6, 0x9fd8ff);
+      setTimeout(function () { sfx.whoosh && sfx.whoosh(); sparkle(me.x - 0.6, me.y + 1.0, me.z, 10, 0.4, 0.6, 0xffffff); }, 1500);
+      setTimeout(function () { W.washTap(false); u.washed = true; addMerit(1); sfx.bell && sfx.bell(); toast(t("Plate, cups and utensils are clean. 🧼 Put them on the rack.", "Piring, gelas dan alat makan bersih. 🧼 Taruh di rak."), 3600); pjRefresh(); }, 3300);
+    }
+    function storeTray() {
+      var tg = player.trayG; if (!tg || E.busy) return; var u = tg.userData; if (!u.washed) { toast(u.scraped ? t("Wash it at the basin first.", "Cuci dulu di bak.") : t("Scrape the leftovers and wash everything first.", "Buang sisa dan cuci semuanya dulu."), 3000); return; }
+      faceSt(); c.setPose(player, "reach", 1.6); sfx.slide && sfx.slide();
+      setTimeout(function () { W.rackStore(); W.trayDrop(player); sfx.step && sfx.step(); addMerit(1); sparkle(me.x - 0.5, me.y + 1.2, me.z, 10, 0.3, 0.5, 0xffe8a0); toast(t("Everything is stored on the clean rack. 🙏 Thank you for cleaning up.", "Semua tersimpan di rak bersih. 🙏 Terima kasih sudah membereskan."), 4200); pjRefresh(); }, 800);
+    }
+    function tableLeft() { var mt = player.mealTray; W.mealStop(player); if (!mt) return; toast(t("Your tray stays on the table. Pick it up to wash it at the wash-up corner. 🙏", "Baki Anda tetap di meja. Ambil lalu cuci di pojok cuci. 🙏"), 3600); setTimeout(function () { if (player.mealTray === mt) { W.mealClear(player); toast(t("A helper cleared the table.", "Helper telah membereskan meja."), 2200); pjRefresh(); } }, 120000); }
     /* ---------- dish area (floor 3): plates, bowls, cups, utensils, cookware, and the sink ---------- */
     var dishHeld = null, dishBusy = false;
     var DISH = { plate: [1, "plate", "piring", "🍽️"], bowl: [1, "bowl", "mangkuk", "🥣"], cup: [2, "cup", "cangkir", "☕"], utens: [0, "spoon, fork and chopsticks", "sendok, garpu dan sumpit", "🥄"], pot: [2, "small cooking pot", "panci kecil", "🍲"] };
@@ -4841,6 +5080,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       setTimeout(function () { sfx.whoosh && sfx.whoosh(); }, 1400);
       setTimeout(function () { W.dishTap(false); dishBusy = false; if (dishHeld) { dishHeld.clean = true; addMerit(1); toast(t("Washed and clean. 🧼 Put it back in a drawer when you are done.", "Sudah dicuci bersih. 🧼 Kembalikan ke laci jika sudah selesai."), 3000); } else toast(t("Hands washed. 🧼", "Tangan bersih. 🧼"), 1800); pjRefresh(); }, 3100);
     }];
+    ST.wscrape = ["info"]; ST.wsink = ["info"]; ST.wrack = ["info"]; INFO.wscrape = ["Scraping table with the food-scrap bin. Bring your tray here first: scrape the leftovers and the rest of your drink into the bin, so nothing sticks on the plate.", "Meja sisa dengan tempat sampah makanan. Bawa baki Anda ke sini dulu: buang sisa makanan dan minuman agar piring bersih."]; INFO.wsink = ["Washing basin. After scraping, wash your plate, cups and utensils with soap and water.", "Bak cuci. Setelah sisa dibuang, cuci piring, gelas dan alat makan dengan sabun dan air."]; INFO.wrack = ["Rack for the clean plates, cups and utensils. Put your washed things here so the next person can use them.", "Rak untuk piring, gelas dan alat makan yang sudah bersih. Taruh yang sudah dicuci di sini untuk orang berikutnya."];
     ST.sink = ["dishwash", "info"]; ST.dishes = ["dishplate", "dishcup", "dishutens", "dishbowl", "dishpot", "dishput", "info"];
     INFO.sink = ["Washing place for plates, pots and cups. Wash what you used, or just your hands.", "Tempat mencuci piring, panci dan cangkir. Cuci yang Anda pakai, atau cuci tangan saja."];
     INFO.dishes = ["Drawers with clean plates, bowls, drinking cups, utensils and small cookware. Take what you need and put it back when you are finished.", "Laci berisi piring, mangkuk, cangkir minum, alat makan dan panci kecil yang bersih. Ambil yang Anda perlukan dan kembalikan setelah selesai."];
@@ -5104,9 +5344,9 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function actionIds0() {
       if (me.ride) return ["getoff", "honk"];
       var ids = [], s = nearest();
-      function addStation() { if (!s) return; var acts = (ST[s.id] || []).slice(); if (s.id === "stairs") acts = acts.filter(function (a) { return a === "up" ? W.cur < 5 : W.cur > 1; }); if (s.id === "food" && player.trayG) acts = ["plate", "trayput", "menu"]; acts.forEach(function (a) { if (ids.indexOf(a) < 0) ids.push(a); }); }
-      if (me.seated) { ids.push(me.seated.lying ? "getup" : "stand"); if (mealReady()) ids.unshift("eatmeal"); addStation(); return ids; }
-      var objs = [], np = nearNpc(), sq = nearSeat(), sb = nearBed(), sg = nearGear(), nv = nearVeh(), nr = nearRack();
+      function addStation() { if (!s) return; var acts = (ST[s.id] || []).slice(); if (s.id === "stairs") acts = acts.filter(function (a) { return a === "up" ? W.cur < 5 : W.cur > 1; }); if (s.id === "food" && player.trayG) acts = ["plate", "trayput", "menu"]; if (s.id === "wscrape") acts = player.trayG ? ["scrape", "info"] : ["info"]; if (s.id === "wsink") acts = player.trayG ? ["washtray", "info"] : ["info"]; if (s.id === "wrack") acts = player.trayG ? ["storetray", "info"] : ["info"]; acts.forEach(function (a) { if (ids.indexOf(a) < 0) ids.push(a); }); }
+      if (me.seated) { ids.push(me.seated.lying ? "getup" : "stand"); if (mealReady()) ids.unshift("eatmeal"); else if (player.mealTray && !W.mealOn() && !player.trayG) ids.unshift("traypick"); addStation(); return ids; }
+      if (player.mealTray && !player.trayG && trayNear()) ids.push("traypick"); var objs = [], np = nearNpc(), sq = nearSeat(), sb = nearBed(), sg = nearGear(), nv = nearVeh(), nr = nearRack();
       if (np) objs.push({ d: np.d, a: "talkto" }); if (sq) objs.push({ d: Math.hypot(me.x - sq.x, me.z - sq.z), a: "sit" }); if (sb) objs.push({ d: 0.8, a: "lie" }); if (sg) objs.push({ d: 0.9, a: "gear" }); if (nv) objs.push({ d: 0.9, a: "ride" });
       if (nr) objs.push({ d: Math.hypot(me.x - nr.ax, me.z - nr.az) * 0.8, a: shoesOn ? "shoeput" : "shoetake" });
       if (s) objs.push({ d: Math.hypot(me.x - s.x, me.z - s.z) * 0.7, a: "__st" });   // the place's own actions rank by how close you stand to its spot
@@ -6320,6 +6560,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       wheel: { ax0: -0.1, ax1: -1.25, az0: -0.07, az1: -0.1, lean: 0.12, hx: 0.1 },
       med: { ax0: -0.62, ax1: -0.62, az0: 0.3, az1: -0.3, lean: 0.02, hx: 0.24 },
       chant: { ax0: -1.1, ax1: -1.1, az0: 0.6, az1: -0.6, lean: 0.04, hx: 0.12 },
+      horn: { ax0: -0.95, ax1: -1.6, az0: 0.42, az1: -0.1, lean: 0.03, hx: 0.1 },
       wave: { ax0: 0, ax1: 0, az0: -0.07, az1: 2.5, lean: 0, hx: -0.05 },
       sit: { ax0: -0.7, ax1: -0.7, az0: 0.45, az1: -0.45, lean: 0.04, hx: 0.18 },
       reach: { ax0: -3.0, ax1: -3.0, az0: 0.18, az1: -0.18, lean: -0.05, hx: -0.25 },
@@ -6329,7 +6570,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       proneB: { ax0: -3.6, ax1: -3.6, az0: 0.1, az1: -0.1, lean: 0, hx: -0.2, as: 3.6 },
       prone: { ax0: -3.1, ax1: -3.1, az0: 0.2, az1: -0.2, lean: 0, hx: -0.2, as: 3.6 },
       ride: { ax0: -1.5, ax1: -1.5, az0: 0.28, az1: -0.28, lean: 0.1, hx: 0 },
-      eat: { ax0: -0.55, ax1: -2.35, az0: 0.3, az1: -0.1, lean: 0.05, hx: 0.12 },
+      eat: { ax0: -0.55, ax1: -1.65, az0: 0.3, az1: -0.62, lean: 0.05, hx: 0.12 },
       carry: { ax0: -1.3, ax1: -1.3, az0: 0.32, az1: -0.32, lean: 0.03, hx: 0.04 },
       lift: { ax0: -1.0, ax1: -1.0, az0: 0.1, az1: -0.1, lean: 0, hx: 0 },
       showwatch: { ax0: -1.5, ax1: -0.1, az0: 0.28, az1: -0.07, lean: 0.03, hx: 0.2 },
@@ -6357,9 +6598,10 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       else if (w.pose === "wheel") ax1 += Math.sin(t * 9) * 0.45;
       else if (w.pose === "lift") { var lu = 0.5 + 0.5 * Math.sin(t * 2.6); ax0 = ax1 = (w.l0 == null ? -1 : w.l0) + (w.l1 == null ? -0.5 : w.l1) * lu; }
       else if (w.pose === "chant") sway = Math.sin(t * 1.3 + w.p0) * 0.07;
+      else if (w.pose === "horn") sway = Math.sin(t * 0.9 + w.p0) * 0.04;
       else if (w.pose === "med") { sway = Math.sin(t * 0.7 + w.p0) * 0.025; lean += Math.sin(t * 0.8 + w.p0) * 0.012; }
       else if (w.pose === "wave") az1 += Math.sin(t * 9) * 0.3;
-      else if (w.pose === "eat") { ax1 = -1.8 - 0.55 * Math.sin(w.eatPh || 0); ax0 = -0.6; }
+      else if (w.pose === "eat") { var eu = Math.sin(w.eatPh || 0); ax1 = -1.65 - 0.3 * eu; az1 = -0.62; ax0 = -0.6; hx = 0.08 + 0.3 * Math.max(0, eu); }
       else if (w.pose === "showbag") { ax0 = -0.75 + Math.sin(t * 6) * 0.22; }
       else if (w.pose === "touchear") { az1 = -1.0 + Math.sin(t * 5) * 0.08; hx = 0.0; }
       else if (w.pose === "phone") {
