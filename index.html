@@ -1345,8 +1345,9 @@ window.KK_DEFAULTS.sounds = {};
   function winner() {
     if (curOnce || muted) return "";
     var w = "", r = 1e9;
+    var introOn = !!document.getElementById("kkIntro");   /* while the intro is open only the intro music can play: the 3D center loads behind it and must stay silent */
     var mine = S.has("u_song");   /* a song the visitor chose (3D center only) replaces the song of every place; the intro and website songs are never replaced */
-    Object.keys(st).forEach(function (id) { if (mine && st.u_song && st.u_song.want && PLACES.indexOf(id) >= 0) return; if (st[id].want && S.has(id) && rank(id) < r) { r = rank(id); w = id; } });
+    Object.keys(st).forEach(function (id) { if (introOn && PAGES.indexOf(id) < 0) return; if (mine && st.u_song && st.u_song.want && PLACES.indexOf(id) >= 0) return; if (st[id].want && S.has(id) && rank(id) < r) { r = rank(id); w = id; } });
     return w;
   }
   S.exclusive = function () { return winner(); };
