@@ -591,6 +591,7 @@ body.home3d .nav:not(.solid) { background: linear-gradient(rgba(8, 6, 22, .72), 
 #load3d i { display: block; width: 46px; height: 46px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid rgba(243, 227, 192, .25); border-top-color: #e0b552; animation: kkSpin 1s linear infinite; }
 @keyframes kkSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #load3d i { animation-duration: 3s; } }
+#kkGfx { gap: 6px; } #kkGfx button { padding: 7px 12px; line-height: 1.25; } #kkGfx small { opacity: .85; font-size: .78rem; } #kkGfx span { font-size: 1.1rem; }
 
 </style>
 </head>
@@ -3996,7 +3997,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     /* ---------- HUD ---------- */
     var hud = document.createElement("div"); hud.className = "hud";
     hud.innerHTML = '<div class="hud-tl"><div class="hud-place" id="hPlace"></div><div class="hud-path" role="button" tabindex="0" id="hPathBox"><i id="hPathN"></i><div><small id="hPathT"></small><span id="hPathNext"></span></div></div></div>' +
-      '<div class="hud-tr"><button type="button" class="hb" id="hBack"></button><button type="button" class="hb ic" id="hSnd"></button><button type="button" class="hb ic" id="hDay"></button><button type="button" class="hb ic" id="hRain"></button><button type="button" class="hb" id="hLift"></button><button type="button" class="hb" id="hName"></button><button type="button" class="hb" id="hLook"></button><button type="button" class="hb" id="hPhone"></button><button type="button" class="hb" id="hChat"></button><span class="hb merit" id="hMerit"></span></div>' +
+      '<div class="hud-tr"><button type="button" class="hb" id="hBack"></button><button type="button" class="hb ic" id="hSnd"></button><button type="button" class="hb ic" id="hDay"></button><button type="button" class="hb ic" id="hRain"></button><button type="button" class="hb ic" id="hGfx"></button><button type="button" class="hb" id="hLift"></button><button type="button" class="hb" id="hName"></button><button type="button" class="hb" id="hLook"></button><button type="button" class="hb" id="hPhone"></button><button type="button" class="hb" id="hChat"></button><span class="hb merit" id="hMerit"></span></div>' +
       '<div class="hud-toast" id="hToast" role="status" aria-live="polite"></div><div class="hud-chips" id="hChips"></div><div class="hud-bar" id="hBar"></div><button type="button" class="hb ic hud-eye" id="hHide"></button>';
     host.appendChild(hud);
     var fade = document.createElement("div"); fade.className = "hud-fade"; host.appendChild(fade);
@@ -4064,7 +4065,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var FN = [["Forecourt · ERDI Karma Kagyu Center", "Halaman depan · ERDI Karma Kagyu Center"], ["Floor 1 · Zhambala altar, bookshop, dining", "Lantai 1 · Altar Zhambala, toko buku, makan"], ["Floor 2 · Puja Room", "Lantai 2 · Ruang Puja"], ["Floor 3 · Sangha dining, rest & meetings", "Lantai 3 · Makan Sangha, istirahat & rapat"], ["Floor 4 · Private pujas & Ngondro", "Lantai 4 · Puja pribadi & Ngondro"], ["Floor 5 · Exercise room & Sakyamuni altar", "Lantai 5 · Olahraga & altar Sakyamuni"]];
     function renderTop() {
       $h("hBack").textContent = "← " + t("Overview", "Ringkasan"); $h("hLift").textContent = "🛗 " + t("Lift", "Lift");
-      $h("hSnd").textContent = muted ? "🔇" : "🔊"; $h("hSnd").title = muted ? t("Sound on", "Suara nyala") : t("Sound off", "Suara mati");
+      $h("hGfx").textContent = "⚙️"; $h("hGfx").title = t("Graphics quality", "Kualitas grafis"); $h("hSnd").textContent = muted ? "🔇" : "🔊"; $h("hSnd").title = muted ? t("Sound on", "Suara nyala") : t("Sound off", "Suara mati");
       var rm = W.rainMode || "auto"; $h("hRain").textContent = rm === "rain" ? "🌧️" : rm === "dry" ? "🌤️" : "🌦️"; $h("hRain").title = t("Weather: ", "Cuaca: ") + (rm === "rain" ? t("rain", "hujan") : rm === "dry" ? t("dry", "kering") : t("auto (rainy season)", "otomatis (musim hujan)")); var day = state.todGoal > 0.5; $h("hDay").textContent = day ? "🌙" : "☀️"; $h("hDay").title = day ? t("Switch to night", "Ganti ke malam") : t("Switch to day", "Ganti ke siang");
       $h("hLook").textContent = "🧍 " + t("Look", "Tampilan"); $h("hPhone").textContent = "📱 " + t("Phone", "Ponsel"); $h("hChat").textContent = "💬 " + t("Chat", "Chat"); $h("hName").textContent = "✎ " + (myName || t("Your name", "Nama Anda")); var pn = W.cur === 0 && atTergar() ? ["Tergar Meditation Center · Jakarta", "Tergar Meditation Center · Jakarta"] : FN[W.cur]; $h("hPlace").textContent = t(pn[0], pn[1]);
     }
@@ -4075,6 +4076,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var b = e.target.closest("button"); if (!b) return; var a = b.getAttribute("data-a");
       if (a) { E.do(a); return; }
       if (b.id === "hBack") opts.onBack && opts.onBack();
+      else if (b.id === "hGfx") openGfx();
       else if (b.id === "hSnd") { muted = !muted; sset("kk_mute", muted ? "1" : "0"); if (muted) sfx.chant(false); else { ac(); sfx.bell(); } renderTop(); }
       else if (b.id === "hRain") { var rm0 = W.rainMode || "auto", nx = rm0 === "auto" ? "rain" : rm0 === "rain" ? "dry" : "auto"; W.setRainMode(nx); renderTop(); toast(nx === "rain" ? t("Weather: it rains 🌧️", "Cuaca: hujan 🌧️") : nx === "dry" ? t("Weather: dry ☀️", "Cuaca: kering ☀️") : t("Weather: automatic rainy season 🌦️", "Cuaca: musim hujan otomatis 🌦️"), 2600); }
       else if (b.id === "hDay") { var d = state.todGoal < 0.5; c.setDayGoal(d); opts.onDay && opts.onDay(d); renderTop(); }
@@ -4188,6 +4190,16 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     E.openPrayer = openPrayer;
 
     /* ---- lift ---- */
+    var GFXL = [["auto", "🔄", "Automatic", "Otomatis", "Adjusts itself to keep the picture smooth", "Menyesuaikan sendiri agar gambar tetap lancar"], ["low", "🔋", "Low", "Rendah", "Fastest, blurry picture. For old phones", "Paling cepat, gambar agak buram. Untuk HP lama"], ["med", "🙂", "Medium", "Sedang", "Balanced speed and sharpness", "Seimbang antara lancar dan tajam"], ["high", "✨", "High", "Tinggi", "Sharp picture. Needs a good phone", "Gambar tajam. Perlu HP yang bagus"], ["ultra", "💎", "Ultra", "Ultra", "Sharpest, uses the most power and may lag", "Paling tajam, paling boros dan bisa patah-patah"]];
+    function openGfx() {
+      var cur = c.getGfx ? c.getGfx() : "auto";
+      var w = openCard('<h3>⚙️ ' + t("Graphics quality", "Kualitas grafis") + '</h3><p class="kk-mean">' + esc(t("Pick what looks good and runs smoothly on your device. Your choice is remembered.", "Pilih yang tampil bagus dan lancar di perangkat Anda. Pilihan Anda diingat.")) + '</p><div class="kk-offs" id="kkGfx">' +
+        GFXL.map(function (g) { return '<button type="button" data-g="' + g[0] + '"' + (g[0] === cur ? ' class="kk-sel"' : "") + "><span>" + g[1] + "</span><b>" + esc(t(g[2], g[3])) + "</b><br><small>" + esc(t(g[4], g[5])) + "</small></button>"; }).join("") + '</div><p class="kk-mean" id="kkGfxInfo"></p><div class="kk-btns"><button type="button" data-no="1">' + t("Close", "Tutup") + '</button></div><button type="button" class="kk-x" aria-label="Close">×</button>', "kk-keep");
+      function info() { var i = c.gfxInfo ? c.gfxInfo() : null; var el = w.querySelector("#kkGfxInfo"); if (el && i) el.textContent = t("Now drawing ", "Sekarang menggambar ") + i.w + "×" + i.h + " px"; }
+      info();
+      w.querySelectorAll("[data-g]").forEach(function (b) { b.addEventListener("click", function () { var v = b.getAttribute("data-g"); if (c.setGfx) c.setGfx(v); w.querySelectorAll("[data-g]").forEach(function (x) { x.classList.toggle("kk-sel", x === b); }); setTimeout(info, 100); }); });
+      w.querySelectorAll("[data-no],.kk-x").forEach(function (b) { b.addEventListener("click", closePanel); });
+    }
     function openLift() {
       if (W.cur >= 6 || (W.cur === 0 && me.x > 100)) { toast(t("There is no lift here. Use the stairs.", "Di sini tidak ada lift. Pakai tangga."), 2600); return; }
       var w = openCard("<h3>🛗 " + t("Lift", "Lift") + '</h3><div class="kk-lift">' + [5, 4, 3, 2, 1].map(function (n) { return '<button type="button" data-f="' + n + '" class="' + (W.cur === n ? "on" : "") + '"><b>' + n + "</b> " + esc(t(FN[n][0].split(" · ")[1], FN[n][1].split(" · ")[1])) + "</button>"; }).join("") + '<button type="button" data-f="0" class="' + (W.cur === 0 ? "on" : "") + '"><b>G</b> ' + t("Forecourt & bonfire", "Halaman & api unggun") + '</button></div><div class="kk-btns"><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>");
@@ -5600,8 +5612,12 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var narrow = window.innerWidth < 700;
     var coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
     var renderer = new THREE.WebGLRenderer({ antialias: !narrow && (window.devicePixelRatio || 1) < 1.25, alpha: false, powerPreference: "high-performance" });
-    var maxPR = Math.min(window.devicePixelRatio || 1, narrow ? 1.25 : 1.5), curPR = maxPR, frameEma = 16;
+    var dpr0 = window.devicePixelRatio || 1, autoMax = Math.min(dpr0, narrow ? 1.25 : 1.5), maxPR = autoMax, curPR = maxPR, frameEma = 16;
+    var GFX = { low: 0.6, med: 0.9, high: Math.min(dpr0, 1.5), ultra: Math.min(dpr0, 2.25) }, gfx = "auto";
+    try { var g0 = localStorage.getItem("kk_gfx"); if (g0 === "low" || g0 === "med" || g0 === "high" || g0 === "ultra") gfx = g0; } catch (e) {}
+    function applyGfx() { maxPR = gfx === "auto" ? autoMax : GFX[gfx]; curPR = maxPR; renderer.setPixelRatio(curPR); if (typeof resize === "function") resize(); }
     renderer.setPixelRatio(curPR);
+    if (gfx !== "auto") { maxPR = GFX[gfx]; curPR = maxPR; renderer.setPixelRatio(curPR); }
     renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
     var canvas = renderer.domElement;
     canvas.id = "scene3d"; canvas.setAttribute("aria-hidden", "true");
@@ -5903,7 +5919,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
     /* ---------- the world (building, street) and its interface (HUD, prayers) ---------- */
     var W = KK3D._world({ applyLook: applyLook, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, makePerson: makePerson, SKINS: SKINS, setPose: setPose, setSit: setSit, animateWalker: animateWalker, blob: blob, label: label, R: R, hitTargets: hitTargets, envTex: envTex, mGoldB: mGoldB, mRobe: mRobe, pushOut: function (p, r, cols) { pushOut(p, r, cols); } });
-    var E = KK3D._ui({ applyLook: applyLook, DEFAULT_LOOK: DEFAULT_LOOK, SKINS: SKINS, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, me: me, player: player, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, hemi: hemi, ambient: ambient, sunLight: sunLight, setPose: setPose, goals: goals, narrow: narrow, goNear: goNear, getYaw: function () { return userYaw; }, setSit: setSit, snapRig: function () { snapRig(); }, getYaw: function () { return userYaw; }, setSit: setSit, setYaw: setYaw, applyTod: function (t) { applyTod(t); }, setDayGoal: function (d) { state.todGoal = d ? 1 : 0; } }, W);
+    var E = KK3D._ui({ applyLook: applyLook, DEFAULT_LOOK: DEFAULT_LOOK, SKINS: SKINS, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, me: me, player: player, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, hemi: hemi, ambient: ambient, sunLight: sunLight, setPose: setPose, goals: goals, narrow: narrow, goNear: goNear, getYaw: function () { return userYaw; }, setSit: setSit, snapRig: function () { snapRig(); }, getYaw: function () { return userYaw; }, setSit: setSit, setYaw: setYaw, applyTod: function (t) { applyTod(t); }, setDayGoal: function (d) { state.todGoal = d ? 1 : 0; }, getGfx: function () { return gfx; }, setGfx: function (v) { gfx = v; try { localStorage.setItem("kk_gfx", v); } catch (e) {} applyGfx(); }, gfxInfo: function () { return { pr: curPR, dpr: dpr0, w: renderer.domElement.width, h: renderer.domElement.height }; } }, W);
     if (window.KK_MODE === "tergar" && W.tgSpawn) { me.x = W.tgSpawn.stopT[0]; me.z = W.tgSpawn.stopT[1]; me.rot = Math.PI; }
 
     function resize() {
@@ -6118,7 +6134,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (!state.visible || document.hidden) { state.last = now; return; }
       var raw = Math.min(0.1, (now - state.last) / 1000); state.last = now; dtS += (raw - dtS) * 0.25; var dt = Math.min(0.05, dtS);
       frameEma += (raw * 1000 - frameEma) * 0.06; state.pt = (state.pt || 0) + raw;
-      if (state.pt > 0.6) { state.pt = 0; state.cool = Math.max(0, (state.cool || 0) - 0.6); var np = curPR, lo = Math.min(maxPR, 0.95); if (frameEma > 23 && curPR > lo) { np = Math.max(lo, curPR * 0.9); state.cool = 5; } else if (frameEma < 18.6 && curPR < maxPR && state.cool <= 0) np = Math.min(maxPR, curPR * 1.1); if (Math.abs(np - curPR) > 0.01) { curPR = np; renderer.setPixelRatio(curPR); resize(); } }
+      if (gfx === "auto" && state.pt > 0.6) { state.pt = 0; state.cool = Math.max(0, (state.cool || 0) - 0.6); var np = curPR, lo = Math.min(maxPR, 0.95); if (frameEma > 23 && curPR > lo) { np = Math.max(lo, curPR * 0.9); state.cool = 5; } else if (frameEma < 18.6 && curPR < maxPR && state.cool <= 0) np = Math.min(maxPR, curPR * 1.1); if (Math.abs(np - curPR) > 0.01) { curPR = np; renderer.setPixelRatio(curPR); resize(); } }
       state.t += dt; var t = state.t;
       state.idle += dt;
       if (Math.abs(state.tod - state.todGoal) > 0.001 || W.rainDirty) { W.rainDirty = false; state.tod += clamp(state.todGoal - state.tod, -dt * 0.45, dt * 0.45); applyTod(state.tod); }
