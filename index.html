@@ -948,6 +948,17 @@ gallery: {
   photos: []
 },
 
+intro: {
+  beats: [
+    { text: { en: "In a world of ~chaos, suffering, imbalance~ and ~negativity…~", id: "Di dunia yang penuh ~kekacauan, penderitaan, ketidakseimbangan~ dan ~negativitas…~" }, style: "zoom", mood: "dark", hold: 1.5 },
+    { text: { en: "we strive to find a way to *overcome* it, and to *pass through* it.", id: "kita berusaha menemukan jalan untuk *mengatasinya*, dan *melewatinya*." }, style: "rise", mood: "dark", hold: 1.5 },
+    { text: { en: "We seek *happiness* without ~suffering~ — and without the ~root of suffering.~", id: "Kita mencari *kebahagiaan* tanpa ~penderitaan~ — dan tanpa ~akar penderitaan.~" }, style: "spread", mood: "hope", hold: 1.5 },
+    { text: { en: "So we need a *solution.*\nWe need *guidance.*\nWe need *help.*", id: "Maka kita butuh *solusi.*\nKita butuh *bimbingan.*\nKita butuh *pertolongan.*" }, style: "slam", mood: "hope", hold: 1.7 },
+    { text: { en: "Our *Gurus* of the Karma Kagyu offer us the solution to *true happiness…*", id: "Para *Guru* Karma Kagyu menawarkan solusi menuju *kebahagiaan sejati…*" }, style: "zoom", mood: "gold", hold: 1.5 },
+    { text: { en: "…but we must practice it with *devotion.*", id: "…namun kita harus menjalankannya dengan penuh *bakti.*" }, style: "rise", mood: "gold", hold: 1.9 }
+  ],
+  photos_title: [], photos_words: [], photos_thread: [], photos_path: [], photos_center: [], photos_door: []
+},
 disclaimer: {
   title: { en: "Disclaimer", id: "Penafian (Disclaimer)" },
   intro: {
@@ -7789,26 +7800,30 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
   /* ---------- first page: the opening words, one beat at a time ---------- */
   var epicSeen = false, epicT = [];
+  function parseMarks(t) {                                            /* *gold* words, ~heavy~ words, new lines */
+    var out = [];
+    String(t || "").split(/(\*[^*\n]+\*|~[^~\n]+~|\n)/).forEach(function (part) {
+      if (!part) return; if (part === "\n") { out.push(["\n", ""]); return; }
+      var m = part.charAt(0);
+      if (m === "*" && part.length > 2 && part.slice(-1) === "*") out.push([part.slice(1, -1), "em"]);
+      else if (m === "~" && part.length > 2 && part.slice(-1) === "~") out.push([part.slice(1, -1), "bad"]);
+      else out.push([part, ""]);
+    });
+    return out;
+  }
   function epicBeats() {
-    var id = window.KK && KK.lang === "id";
-    return id ? [
-      { h: -35, v: "a", s: [["Di dunia yang penuh ", ""], ["kekacauan, penderitaan,", "bad"], [" ketidakseimbangan", "bad"], [" dan ", ""], ["negativitas…", "bad"]] },
-      { h: -15, v: "b", s: [["kita berusaha menemukan jalan untuk ", ""], ["mengatasinya", "em"], [", dan ", ""], ["melewatinya", "em"], [".", ""]] },
-      { h: 10, v: "c", s: [["Kita mencari ", ""], ["kebahagiaan", "em"], [" tanpa ", ""], ["penderitaan", "bad"], [" — dan tanpa ", ""], ["akar penderitaan.", "bad"]] },
-      { h: 20, v: "d", hold: 1700, s: [["Maka kita butuh ", ""], ["solusi.", "em"], ["\n", ""], ["Kita butuh ", ""], ["bimbingan.", "em"], ["\n", ""], ["Kita butuh ", ""], ["pertolongan.", "em"]] },
-      { h: 0, v: "a", s: [["Para ", ""], ["Guru", "em"], [" Karma Kagyu menawarkan solusi menuju ", ""], ["kebahagiaan sejati…", "em"]] },
-      { h: 0, v: "b", hold: 1900, s: [["…namun kita harus menjalankannya dengan penuh ", ""], ["bakti.", "em"]] }
-    ] : [
-      { h: -35, v: "a", s: [["In a world of ", ""], ["chaos, suffering,", "bad"], [" imbalance", "bad"], [" and ", ""], ["negativity…", "bad"]] },
-      { h: -15, v: "b", s: [["we strive to find a way to ", ""], ["overcome", "em"], [" it, and to ", ""], ["pass through", "em"], [" it.", ""]] },
-      { h: 10, v: "c", s: [["We seek ", ""], ["happiness", "em"], [" without ", ""], ["suffering", "bad"], [" — and without the ", ""], ["root of suffering.", "bad"]] },
-      { h: 20, v: "d", hold: 1700, s: [["So we need a ", ""], ["solution.", "em"], ["\n", ""], ["We need ", ""], ["guidance.", "em"], ["\n", ""], ["We need ", ""], ["help.", "em"]] },
-      { h: 0, v: "a", s: [["Our ", ""], ["Gurus", "em"], [" of the Karma Kagyu offer us the solution to ", ""], ["true happiness…", "em"]] },
-      { h: 0, v: "b", hold: 1900, s: [["…but we must practice it with ", ""], ["devotion.", "em"]] }
-    ];
+    var c = null; try { c = window.KK_C && window.KK_C("intro"); } catch (e) {}
+    var list = c && Array.isArray(c.beats) ? c.beats : null;
+    if (!list) { var d = window.KK_DEFAULTS && window.KK_DEFAULTS.intro; list = d && Array.isArray(d.beats) ? d.beats : []; }
+    var id = window.KK && KK.lang === "id", V = { zoom: "a", rise: "b", spread: "c", slam: "d" }, H = { dark: -35, hope: 10, gold: 0 };
+    return list.map(function (b) {
+      if (!b) return null; var tx = b.text && typeof b.text === "object" ? (b.text[id ? "id" : "en"] || b.text.en || b.text.id || "") : (b.text || "");
+      var hold = parseFloat(b.hold); hold = isFinite(hold) ? Math.max(0.3, Math.min(20, hold)) : 1.5;
+      return { h: H[b.mood] != null ? H[b.mood] : 0, v: V[b.style] || "a", hold: Math.round(hold * 1000), s: parseMarks(tx) };
+    }).filter(function (b) { return b && b.s.length; });
   }
   function epicScene(box) {
-    var epic = box.querySelector(".ki-epic"), fin = box.querySelector(".ki-fin"), beats = epicBeats(), k = 0, myT = [];
+    var epic = box.querySelector(".ki-epic"), fin = box.querySelector(".ki-fin"), beats = [], k = 0, myT = [];
     function alive() { return box.parentNode && !box.classList.contains("out") && epic.parentNode; }
     function later(f, ms) { var t = setTimeout(function () { if (alive()) f(); }, ms); myT.push(t); epicT.push(t); return t; }
     function showFinal() {
@@ -7823,7 +7838,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       later(function () { epic.innerHTML = ""; }, 1200);
       requestAnimationFrame(function () { fin.classList.add("show"); }); burstAt(fin, 50);
     }
-    if (epicSeen || !beats.length) { epic.innerHTML = ""; showFinal(); return; }
+    if (epicSeen) { epic.innerHTML = ""; showFinal(); return; }
     epic.onclick = showFinal;                                           /* tap anywhere to skip the opening words */
     function play() {
       if (k >= beats.length) { later(showFinal, 400); return; }
@@ -7844,7 +7859,13 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       later(function () { if (e.parentNode) e.parentNode.removeChild(e); }, inT + (bt.hold || 1500) + 1100 + n * 50);
       later(play, inT + (bt.hold || 1500) + 700);
     }
-    later(play, 500);
+    var waited = 0;
+    (function start() {                                                  /* wait a moment for the saved opening message to load */
+      var ready = !window.KK_C || window.KK_C("intro") !== null;
+      if (!ready && waited < 3000) { waited += 150; later(start, 150); return; }
+      beats = epicBeats(); if (!beats.length) { showFinal(); return; }
+      later(play, 400);
+    })();
   }
 
   var SCENES = [
@@ -7933,19 +7954,22 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
      The last one is Sakyamuni Buddha, which stays in the middle at the top of the circle. ---------- */
   var picT = 0, pics = [], picAlive = 0;
   function ord(n) { return n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"); }
-  function picList() {
+  function picList(sid) {
     var get = window.KK_C; if (!get) return null;
-    var k, sk, ln; try { k = get("karmapas"); sk = get("sakyamuni"); ln = get("lineage"); } catch (e) { return null; }
-    if (!k) return null;
-    var out = [], nodes = (ln && Array.isArray(ln.nodes)) ? ln.nodes : [];
+    var k, sk, ln, it; try { k = get("karmapas"); sk = get("sakyamuni"); ln = get("lineage"); it = get("intro"); } catch (e) { return null; }
+    if (!k || !it && !window.KK_DEFAULTS) return null;
+    var out = [], thread = sid === "thread", nodes = (thread && ln && Array.isArray(ln.nodes)) ? ln.nodes : [];
     [["vajradhara", "dorje chang"], ["tilopa"], ["naropa"], ["marpa"], ["milarepa"], ["gampopa"]].forEach(function (keys) {
       var nd = nodes.filter(function (x) { var nm = String(x && x.name || "").toLowerCase(); return x && x.image && keys.some(function (k) { return nm.indexOf(k) >= 0; }); })[0];
       if (nd) out.push({ img: nd.image, n: /vajradhara/i.test(nd.name) ? "Dorje Chang (Vajradhara)" : nd.name, r: (nd.role && typeof nd.role === "object" ? T(nd.role.en, nd.role.id) : (nd.role || "")) + (nd.years ? " · " + nd.years : "") });
     });
-    (Array.isArray(k.list) ? k.list : []).filter(function (p) { return p && p.image; }).sort(function (x, y) { return (+x.n || 0) - (+y.n || 0); }).forEach(function (p) {
+    (thread && Array.isArray(k.list) ? k.list : []).filter(function (p) { return p && p.image; }).sort(function (x, y) { return (+x.n || 0) - (+y.n || 0); }).forEach(function (p) {
       out.push({ img: p.image, n: p.name || "", r: (p.n ? T(ord(p.n) + " Karmapa", "Karmapa ke-" + p.n) : "") + (p.years ? " · " + p.years : "") });
     });
-    if (sk && sk.image) out.push({ img: sk.image, n: T("Sakyamuni Buddha", "Buddha Sakyamuni"), r: "", last: 1 });
+    ((it && Array.isArray(it["photos_" + sid])) ? it["photos_" + sid] : []).forEach(function (p) {          /* photos added by the center in Admin > Intro */
+      if (p && p.image) out.push({ img: p.image, n: p.caption && typeof p.caption === "object" ? T(p.caption.en || "", p.caption.id || p.caption.en || "") : String(p.caption || ""), r: "" });
+    });
+    if (thread && sk && sk.image) out.push({ img: sk.image, n: T("Sakyamuni Buddha", "Buddha Sakyamuni"), r: "", last: 1 });
     return out;
   }
   function stopPics() {
@@ -7953,8 +7977,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     pics.forEach(function (e) { e.classList.remove("on"); setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 3400); }); pics = [];
   }
   function rnd(a, b) { return a + Math.random() * Math.max(0, b - a); }
-  function startPics() {
-    stopPics(); if (!root) return; var my = picAlive, tries = 0, lastY = {};
+  function startPics(sid) {
+    stopPics(); if (!root) return; var my = picAlive, tries = 0, lastY = {}, loop = sid !== "thread";
     function begin(list) {
       if (my !== picAlive || !root || !list.length) return;
       var ref = root.querySelector(".ki-top"), j = 0;
@@ -7984,6 +8008,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       }
       function next() {
         if (my !== picAlive) return;
+        if (loop && j >= list.length) j = 0;                           /* the other pages repeat their photos */
         var item = list[j]; if (!item) return;
         if (item.last) { buddha(item); return; }
         var side = j % 2 ? "r" : "l"; j++;
@@ -8004,7 +8029,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       next();
     }
     (function poll() {                                                /* the content may still be loading when the intro starts */
-      if (my !== picAlive) return; var l = picList();
+      if (my !== picAlive) return; var l = picList(sid);
       if (l) { picT = setTimeout(function () { begin(l); }, 900); return; } if (++tries < 40) picT = setTimeout(poll, 400);
     })();
   }
@@ -8017,7 +8042,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     sndOnce("i_s" + (n + 1)); idx = n; root.style.setProperty("--hue", (n * 38) % 360 + "deg");
     box.querySelectorAll("[data-next]").forEach(function (b) { b.addEventListener("click", next); });
     if (sc.wire) sc.wire(box);
-    if (n === 2) startPics();
+    startPics(sc.id);
     root.querySelector(".ki-back").hidden = n === 0; var nx = root.querySelector(".ki-next"); nx.hidden = n === SCENES.length - 1;
     nx.classList.toggle("go", n === 0);
     root.querySelectorAll(".ki-dots button").forEach(function (d, i) { d.classList.toggle("on", i === n); d.setAttribute("aria-current", i === n ? "step" : "false"); });

@@ -460,6 +460,17 @@ gallery: {
   photos: []
 },
 
+intro: {
+  beats: [
+    { text: { en: "In a world of ~chaos, suffering, imbalance~ and ~negativity…~", id: "Di dunia yang penuh ~kekacauan, penderitaan, ketidakseimbangan~ dan ~negativitas…~" }, style: "zoom", mood: "dark", hold: 1.5 },
+    { text: { en: "we strive to find a way to *overcome* it, and to *pass through* it.", id: "kita berusaha menemukan jalan untuk *mengatasinya*, dan *melewatinya*." }, style: "rise", mood: "dark", hold: 1.5 },
+    { text: { en: "We seek *happiness* without ~suffering~ — and without the ~root of suffering.~", id: "Kita mencari *kebahagiaan* tanpa ~penderitaan~ — dan tanpa ~akar penderitaan.~" }, style: "spread", mood: "hope", hold: 1.5 },
+    { text: { en: "So we need a *solution.*\nWe need *guidance.*\nWe need *help.*", id: "Maka kita butuh *solusi.*\nKita butuh *bimbingan.*\nKita butuh *pertolongan.*" }, style: "slam", mood: "hope", hold: 1.7 },
+    { text: { en: "Our *Gurus* of the Karma Kagyu offer us the solution to *true happiness…*", id: "Para *Guru* Karma Kagyu menawarkan solusi menuju *kebahagiaan sejati…*" }, style: "zoom", mood: "gold", hold: 1.5 },
+    { text: { en: "…but we must practice it with *devotion.*", id: "…namun kita harus menjalankannya dengan penuh *bakti.*" }, style: "rise", mood: "gold", hold: 1.9 }
+  ],
+  photos_title: [], photos_words: [], photos_thread: [], photos_path: [], photos_center: [], photos_door: []
+},
 disclaimer: {
   title: { en: "Disclaimer", id: "Penafian (Disclaimer)" },
   intro: {
@@ -837,6 +848,10 @@ window.KK_DEFAULTS.sounds = {};
 
   /* ---------- schemas ---------- */
   function f(k, l, t, x) { return Object.assign({ k: k, l: l, t: t || "text" }, x || {}); }
+  var PHOTO_LIST = { multi: true, help: "The photos fade in one at a time on the left, then the right, at random places, then fade away slowly. Use \"+ Add several photos\" to choose many at once. Only upload photos you own or have permission to use.",
+    itemLabel: function (it) { return (it && it.caption && (it.caption.en || it.caption.id)) || (it && it.image ? "Photo" : "(new)"); },
+    blank: function () { return { image: "", caption: bi() }; },
+    fields: [f("image", "Photo", "image", { max: 1600 }), f("caption", "Caption under the photo (optional)", "i18n")] };
   var SCHEMA = {
     site: [
       f("name", "Website name"),
@@ -925,6 +940,20 @@ window.KK_DEFAULTS.sounds = {};
       f("title", "Section title", "i18n"), f("intro", "Introduction", "i18nlong"),
       f("items", "Credits (sources, people, tools)", "list", { itemLabel: function (it) { return T(it.title) || "Credit"; }, blank: function () { return { group: bi(), title: bi(), text: bi(), link: "", linkLabel: "" }; },
         fields: [f("group", "Group heading, e.g. Songs and sounds (items with the same heading are shown together)", "i18n"), f("title", "Title", "i18n"), f("text", "Who or where it comes from", "i18nlong"), f("link", "Link (optional), e.g. https://..."), f("linkLabel", "Link text (optional)")] })
+    ],
+    intro: [
+      f("beats", "Opening message (the first intro page). Each box is one message that appears word by word, then fades away.", "list", { itemLabel: function (it) { var t = it && it.text && (it.text.en || it.text.id) || ""; return t ? t.replace(/[*~]/g, "").replace(/\s+/g, " ").slice(0, 60) : "Message"; },
+        blank: function () { return { text: bi(), style: "zoom", mood: "gold", hold: 1.5 }; },
+        fields: [f("text", "Message", "i18nlong", { help: "Press Enter for a new line. Put *stars* around words that should glow gold, and ~waves~ around heavy words that should shake and look dark. Example: We seek *happiness* without ~suffering~." }),
+          f("style", "How the words arrive", "select", { options: [["zoom", "Zoom in from far away"], ["rise", "Rise from below"], ["spread", "Spread and focus"], ["slam", "Slam down from above"]] }),
+          f("mood", "Glow of the background", "select", { options: [["dark", "Dark and heavy (reddish)"], ["hope", "Hopeful (warm)"], ["gold", "Light (golden)"]] }),
+          f("hold", "Seconds to stay on screen after the words have arrived", "number")] }),
+      f("photos_title", "Photos for page 1 (the opening message)", "list", PHOTO_LIST),
+      f("photos_words", "Photos for page 2 (Ka · Gyu)", "list", PHOTO_LIST),
+      f("photos_thread", "Photos for page 3 (The golden thread). They join the masters' pictures that already appear there, before the Sakyamuni picture.", "list", PHOTO_LIST),
+      f("photos_path", "Photos for page 4 (The path)", "list", PHOTO_LIST),
+      f("photos_center", "Photos for page 5 (The center)", "list", PHOTO_LIST),
+      f("photos_door", "Photos for page 6 (The door)", "list", PHOTO_LIST)
     ],
     disclaimer: [
       f("title", "Section title", "i18n"), f("intro", "Introduction", "i18nlong"),
@@ -1031,7 +1060,7 @@ window.KK_DEFAULTS.sounds = {};
             '<button type="button" class="btn small" data-act="down" data-p="' + p + '" data-i="' + i + '" aria-label="Move down">↓</button>' +
             '<button type="button" class="btn small danger" data-act="del" data-p="' + p + '" data-i="' + i + '">Delete</button></div>' +
             fd.fields.map(function (sub) { return '<div class="field">' + fieldHtml(sub, path + "." + i) + "</div>"; }).join("") + "</div>";
-        }).join("") + '</div><p><button type="button" class="btn" data-act="add" data-p="' + p + '">+ Add</button></p>'; break;
+        }).join("") + '</div><p><button type="button" class="btn" data-act="add" data-p="' + p + '">+ Add</button>' + (fd.multi ? ' <button type="button" class="btn" data-act="addmulti" data-p="' + p + '">+ Add several photos</button><input type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif" data-multi="' + p + '">' : "") + '</p>'; break;
     }
     return out;
   }
@@ -1069,6 +1098,13 @@ window.KK_DEFAULTS.sounds = {};
       var v = el.value; if (el.dataset.t === "nullable") v = v || null; setPath(ctx.root, el.dataset.p, v);
     }
     if (el.dataset && el.dataset.t === "bool") setPath(ctx.root, el.dataset.p, el.checked);
+    if (el.dataset && el.dataset.multi && el.files && el.files.length && ctx.root) {
+      var fl = Array.prototype.slice.call(el.files), mp = el.dataset.multi, mfd = findField(ctx.fields, mp), added = 0; el.value = "";
+      var marr = getPath(ctx.root, mp); if (!marr) { setPath(ctx.root, mp, []); marr = getPath(ctx.root, mp); }
+      for (var q = 0; q < fl.length; q++) { var mu = await uploadFile(fl[q], 1); if (mu) { var it = mfd.blank(); it.image = mu; marr.push(it); added++; } }
+      if (added) { redraw(); toast("Added " + added + " photo" + (added > 1 ? "s" : "") + ". Remember to press Save."); }
+      return;
+    }
     if (el.dataset && el.dataset.up && el.files && el.files[0]) {
       var file = el.files[0]; el.value = "";
       var url = await uploadFile(file, +el.dataset.max || 0);
@@ -1088,6 +1124,7 @@ window.KK_DEFAULTS.sounds = {};
     }
     var b = e.target.closest("[data-act]"); if (!b || !ctx.root) return;
     var act = b.dataset.act, path = b.dataset.p, i = +b.dataset.i, arr;
+    if (act === "addmulti") { var mi = panel.querySelector('input[data-multi="' + path + '"]'); if (mi) mi.click(); return; }
     if (act === "add") {
       var fd = findField(ctx.fields, path); arr = getPath(ctx.root, path); if (!arr) { setPath(ctx.root, path, []); arr = getPath(ctx.root, path); }
       arr.push(fd.blank()); redraw();
@@ -1136,6 +1173,7 @@ window.KK_DEFAULTS.sounds = {};
     { id: "gallery", label: "Photo gallery", key: "gallery" },
     { id: "credits", label: "Credits (sources)", key: "credits" },
     { id: "disclaimer", label: "Disclaimer", key: "disclaimer" },
+    { id: "intro", label: "Intro: opening message & photos", key: "intro" },
     { g: "Events & donations" },
     { id: "events", label: "Events", custom: openEvents },
     { id: "qris", label: "QRIS codes", custom: openQris },
