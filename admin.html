@@ -1196,7 +1196,7 @@ window.KK_DEFAULTS.sounds = {};
         '<div class="sn-btns"><button type="button" class="btn small" data-up>' + (has ? "Replace file" : "Upload a song or sound") + "</button>" + (has ? ' <button type="button" class="btn small danger" data-rm>Remove</button>' : "") + "</div></div></div>";
     });
     panel.innerHTML = "<h1>Sounds &amp; songs</h1>" +
-      '<p class="muted">Upload a song or sound (MP3, M4A, OGG or WAV, up to 20 MB) for the main page, each place or activity. A slot left empty keeps the built-in sound. Visitors hear a place song while they are in that place, activity sounds while they do it, and the speaker button in the 3D center mutes everything. Press <b>Save all</b> when you are done.</p>' +
+      '<p class="muted">Upload a song or sound (MP3, M4A, OGG or WAV, up to 20 MB) for the main page, each place or activity. A slot left empty keeps the built-in sound. Only ONE sound or song plays at a time (priority: short effects, then activity songs, chanting, the place song, footsteps, page music); while an uploaded sound plays, the built-in sounds stay silent. Visitors hear a place song while they are in that place, activity sounds while they do it, and the speaker button in the 3D center mutes everything. Press <b>Save all</b> when you are done.</p>' +
       '<input type="file" id="snFile" accept="audio/*" hidden>' + rows +
       '<div class="sn-save"><button type="button" class="btn primary" id="snSave"' + (sn.dirty ? "" : " disabled") + ">Save all</button> <span class=\"muted\">" + filled + " of " + total + " slots filled" + (sn.dirty ? " · unsaved changes" : "") + "</span></div>";
     var cur = null, file = $("#snFile");

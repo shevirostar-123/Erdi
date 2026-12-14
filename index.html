@@ -1248,27 +1248,40 @@ window.KK_DEFAULTS.sounds = {};
     else if (s.url !== url) { s.url = url; s.a.src = url; }
     return s;
   }
-  /* Songs never overlap: while one of these activity songs is playing it is the ONLY song. Highest priority first.
-     The place song, the chanting file and the lower-priority activity songs are silenced until it ends. */
-  var EXCL = ["a_surchod", "a_puja", "a_meditate", "a_prostrate", "a_eat"];
-  function top() { for (var i = 0; i < EXCL.length; i++) { var s = st[EXCL[i]]; if (s && s.want && S.has(EXCL[i])) return EXCL[i]; } return ""; }
-  S.exclusive = top;
-  function target(id, s) {
-    if (!s.want || muted) return 0;
-    var tp = top();
-    if (tp && ((id.indexOf("p_") === 0 || id === "s_chant") || (EXCL.indexOf(id) >= 0 && id !== tp))) return 0;
-    return vol(id);
+  /* ONE sound at a time. Whatever is wanted, only the highest-priority sound is heard (highest first):
+     a one-shot effect (the newest one wins, loops wait and come back after it), then the activity songs,
+     the chanting file, the place song, footsteps, and last the intro / website music.
+     Songs that lose are faded out quickly and the winner fades in only after they are silent, so nothing overlaps. */
+  var PRI = ["a_surchod", "a_puja", "a_meditate", "a_prostrate", "a_eat", "s_chant"].concat(PLACES, ["a_walk"], PAGES);
+  var curOnce = null;
+  function rank(id) { var i = PRI.indexOf(id); return i < 0 ? 999 : i; }
+  function winner() {
+    if (curOnce || muted) return "";
+    var w = "", r = 1e9;
+    Object.keys(st).forEach(function (id) { if (st[id].want && S.has(id) && rank(id) < r) { r = rank(id); w = id; } });
+    return w;
   }
+  S.exclusive = function () { return winner(); };
+  /* true while an uploaded file is playing or wanted: the built-in synthesised sounds stay silent then */
+  S.busy = function () {
+    if (muted) return false;
+    if (curOnce) return true;
+    return Object.keys(st).some(function (id) { return st[id].want && S.has(id); });
+  };
   function tick() {
     var now = Date.now(), dt = Math.min(0.5, (now - last) / 1000); last = now; var busy = false;
-    Object.keys(st).forEach(function (id) {
-      var s = st[id], t = target(id, s), step = dt / Math.max(0.05, s.fade);
+    var W = winner(), ids = Object.keys(st);
+    var others = ids.some(function (id) { return id !== W && st[id].v > 0.01; });
+    ids.forEach(function (id) {
+      var s = st[id], isW = id === W, t = isW && !others ? vol(id) : 0;
+      var step = dt / (isW ? Math.max(0.05, s.fade) : (curOnce ? 0.12 : Math.max(0.05, Math.min(0.5, s.fade))));
       if (t > 0 && s.a.paused) playEl(s.a);
       if (s.v < t) s.v = Math.min(t, s.v + step); else if (s.v > t) s.v = Math.max(t, s.v - step);
       try { s.a.volume = Math.max(0, Math.min(1, s.v)); } catch (e) {}
-      if (s.v <= 0.001 && t === 0 && !s.a.paused) { s.a.pause(); try { s.a.currentTime = 0; } catch (e) {} }
-      if (s.v !== t || (t > 0 && s.a.paused)) busy = true;
+      if (s.v <= 0.001 && t === 0 && !s.a.paused) { s.a.pause(); if (!s.want) { try { s.a.currentTime = 0; } catch (e) {} } }
+      if (s.v !== t || (t > 0 && s.a.paused) || (isW && others)) busy = true;
     });
+    if (curOnce || W && !busy && st[W].v < vol(W)) busy = true;
     if (!busy) { clearInterval(timer); timer = 0; }
   }
   function kick() { if (!timer) { last = Date.now(); timer = setInterval(tick, 80); } }
@@ -1282,7 +1295,13 @@ window.KK_DEFAULTS.sounds = {};
     if (!S.has(id)) return false;
     if (muted) return true;
     var now = Date.now(); if (onceAt[id] && now - onceAt[id] < 250) return true; onceAt[id] = now;
-    var a = new Audio(cfg[id].url); a.volume = vol(id); playEl(a); return true;
+    if (curOnce) { try { curOnce.a.pause(); } catch (e) {} curOnce = null; }       /* the newest effect replaces the older one */
+    Object.keys(st).forEach(function (k) { st[k].v = 0; try { st[k].a.volume = 0; st[k].a.pause(); } catch (e) {} });     /* cut the songs at once: never two sounds together */
+    var a = new Audio(cfg[id].url), rec = { a: a }; a.volume = vol(id); curOnce = rec;
+    function fin() { if (curOnce === rec) { curOnce = null; kick(); } }
+    a.onended = fin; a.onerror = fin;
+    try { var p = a.play(); if (p && p.catch) p.catch(fin); } catch (e) { fin(); }
+    kick(); return true;
   };
   /* the ambient song of the place you are in (one at a time, cross-faded) */
   S.place = function (id) {
@@ -4580,10 +4599,15 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var SND = window.KK_SND || null;
     if (SND) {
       SND.mute(muted);
+      /* one sound at a time: while an uploaded song or sound is playing, the other built-in synthesised sounds stay silent */
+      Object.keys(sfx).forEach(function (nm) {
+        if (nm === "chant") return; var o2 = sfx[nm];
+        sfx[nm] = nm === "rain" ? function (v) { return o2.call(this, SND.busy() ? 0 : v); } : function () { if (SND.busy()) return; return o2.apply(this, arguments); };
+      });
       ["bowl", "bell", "drum", "cymbal", "horn", "coin", "wish", "whoosh"].forEach(function (nm) {
         var orig = sfx[nm]; sfx[nm] = function () { if (SND.once("s_" + nm)) return; return orig.apply(this, arguments); };
       });
-      var origChant = sfx.chant; sfx.chant = function (on) { if (SND.has("s_chant")) { SND.loop("s_chant", !!on, 1.5); return; } if (on && SND.exclusive()) return origChant.call(this, false); return origChant.apply(this, arguments); };
+      var origChant = sfx.chant; sfx.chant = function (on) { if (SND.has("s_chant")) { SND.loop("s_chant", !!on, 1.5); return; } if (on && SND.busy()) return origChant.call(this, false); return origChant.apply(this, arguments); };
     }
     var ACTSND = { donate: "a_donate", play: "a_instrument", wash: "a_wash", washleft: "a_wash", dishwash: "a_wash", drinkwater: "a_drink", lift: "a_lift", up: "a_stairs", down: "a_stairs" };
     var pjChantOn = false, sndT = 0, sndPlace = null, sndPos = null, sndWalk = false, sndSeat = false, drinkUntil = 0;
@@ -4601,7 +4625,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (pj.on && (pj.phase === "chant" || pj.phase === "chant2") && pjNear !== pjChantOn) { pjChantOn = pjNear; if (!prayRunning) sfx.chant(pjNear); }
       var scSong = pjNear && pj.venue === 0 && SND.has("a_surchod");   /* the puja at the bonfire uses the sur-chod song if one is uploaded */
       SND.loop("a_surchod", scSong, 1.5); SND.loop("a_puja", pjNear && !scSong, 1.5);
-      if (SND.exclusive() && chantNodes) origChant.call(sfx, false);   /* the built-in humming stops while a song plays */
+      if (SND.busy() && chantNodes) origChant.call(sfx, false);   /* only one sound at a time: the built-in humming stops while an uploaded sound plays */
       SND.loop("a_meditate", !!med, 1.5);
     }
 
