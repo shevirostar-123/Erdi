@@ -1673,7 +1673,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         [-5, -11.5, -18, -23].forEach(function (z) { bx(g, 0.5, 0.06, 2.4, -3.7, H - 0.01, z, new THREE.MeshBasicMaterial({ color: 0xfff1d0 })); bx(g, 0.5, 0.06, 2.4, 3.7, H - 0.01, z, new THREE.MeshBasicMaterial({ color: 0xfff1d0 })); });
       }
       W.ceils[f] = g.children.slice(nCeil);
-      [-11.5, -16.5, -21.5].forEach(function (z) { winIn(g, 1.6, 1.5, -(IX - 0.02), 2.5, z, Math.PI / 2); winIn(g, 1.6, 1.5, IX - 0.02, 2.5, z, -Math.PI / 2); });
+      [-11.5, -16.5, -21.5].forEach(function (z) { winIn(g, 1.6, 1.5, -(IX - 0.02), 2.5, z, Math.PI / 2); if (!(f === 1 && z > -17)) winIn(g, 1.6, 1.5, IX - 0.02, 2.5, z, -Math.PI / 2); });   /* floor 1 east wall: the food-counter sign (z -12.4) and the events board (z -16.4) hang where those two windows were */
       winIn(g, 1.6, 1.5, IX - 0.02, 2.5, -6, -Math.PI / 2);
       (f === 5 ? [-6, -15, -21.5] : [-5, -12.5, -20]).forEach(function (z) { lightAt(g, -3.8, H - 0.6, z, f === 5 ? 20 : 22, 15); lightAt(g, 3.8, H - 0.6, z, f === 5 ? 20 : 22, 15); });
       rc(f, -(IX + 1), -(IX - 0.1), -IZ - 1, 1); rc(f, IX - 0.1, IX + 1, -IZ - 1, 1); rc(f, -(IX + 1), IX + 1, -IZ - 1, -(IZ - 0.1)); rc(f, -(IX + 1), IX + 1, f === 5 ? -0.9 : 0.1, 1.2);
@@ -2911,7 +2911,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }
     W.fireSeats.forEach(function (q) { seat(0, q.x, q.h, q.z, q.rot); });
     seat(2, 0, 0.47, -19.5, 0);
-    [-20.6, -22.8].forEach(function (z) { seat(1, 6.1 + (IX - 7.5), 0.4, z, Math.PI / 2); });   // the office chairs move with the office group
+    [-20.6, -22.8].forEach(function (z) { seat(1, 6.1 + (IX - 7.5), 0.4, z, Math.PI / 2).pc = true; });   /* pc = a chair at a computer desk: the UI offers 'Use the computer' */   // the office chairs move with the office group
     [-1, 1].forEach(function (sd) { [2.6, 3.9].forEach(function (ax) { [-19.4, -18.4, -17.4, -16.4].forEach(function (z) { seat(2, sd * ax, 0.17, z, sd < 0 ? Math.PI / 2 : -Math.PI / 2); }); }); });
     [-5.9, -3.4].forEach(function (tx) { [-0.85, 0.85].forEach(function (dx) { [-9.6, -11.0, -12.4, -13.8].forEach(function (z) { seat(1, tx + dx, 0.45, z, dx < 0 ? Math.PI / 2 : -Math.PI / 2); }); }); });
     W.f2seats.forEach(function (q) { seat(2, q.x, 0.17, q.z, Math.PI); });
@@ -5005,6 +5005,19 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       w.querySelector(".kk-x").addEventListener("click", closePanel);
     }
     E.officeCard = officeCard;
+    /* the computers at the office desks: sit down and read about ERDI (the Center, upcoming events, floors) and jump to the website sections */
+    function pcCard() {
+      var ab = null, d0 = window.KK_DEFAULTS && window.KK_DEFAULTS.about; try { ab = opts.getContent && opts.getContent("about"); } catch (e) {} ab = (ab && ab.text) ? ab : d0;
+      var txt = ab && ab.text ? kkT(ab.text) : "", ttl = ab && ab.title ? kkT(ab.title) : t("About the Karma Kagyu", "Tentang Karma Kagyu");
+      var evs = adEvents().map(function (e) { var dt = ""; try { dt = (window.KK && KK.date) ? KK.date(e.starts_on) : e.starts_on; } catch (er) { dt = e.starts_on; } return "<li><b>" + esc(kkT(e.title)) + "</b> · " + esc(dt) + (e.time_text ? " · " + esc(e.time_text) : "") + "</li>"; }).join("");
+      var fl = FN.slice(1, 6).map(function (f) { return "<li>" + esc(t(f[0], f[1])) + "</li>"; }).join("");
+      var bt = [["events", "📅", "Events", "Acara"], ["about", "🏯", "About", "Tentang"], ["lineage", "📜", "Lineage", "Silsilah"], ["karmapas", "👑", "Karmapas", "Karmapa"], ["teachings", "📖", "Teachings", "Ajaran"], ["masters", "🧘", "Masters", "Guru"], ["donate", "🙏", "Donate", "Dana"]].map(function (b) { return '<button type="button" data-k="' + b[0] + '">' + b[1] + " " + t(b[2], b[3]) + "</button>"; }).join("");
+      var w = openCard("<h3>💻 ERDI Karma Kagyu Center</h3><p class=\"kk-mean\">" + esc(t("Information terminal of the Center. Read about us, see what is coming up, or open a section of the website.", "Terminal informasi vihara. Baca tentang kami, lihat acara mendatang, atau buka bagian situs.")) + '</p><div class="kk-lines"><p><b>ERDI Karma Kagyu Center</b></p><p>' + esc(t("A Karma Kagyu Buddhist center in Jakarta, run by Yayasan Karmapa Indonesia. Five floors for puja, meditation, study, the Sangha and visitors.", "Pusat Buddhis Karma Kagyu di Jakarta, dikelola Yayasan Karmapa Indonesia. Lima lantai untuk puja, meditasi, belajar, Sangha dan pengunjung.")) + "</p><p><b>" + esc(ttl) + "</b></p><p>" + esc(txt.length > 520 ? txt.slice(0, 520).replace(/\s+\S*$/, "") + "…" : txt) + "</p><p><b>" + t("Coming up", "Acara mendatang") + "</b></p>" + (evs ? '<ul style="margin:.2em 0 .6em 1.1em;padding:0">' + evs + "</ul>" : "<p>" + esc(t("No events are announced right now.", "Belum ada acara yang diumumkan.")) + "</p>") + "<p><b>" + t("Floors", "Lantai") + '</b></p><ul style="margin:.2em 0 .6em 1.1em;padding:0">' + fl + '</ul></div><div class="kk-btns">' + bt + '<button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>");
+      w.querySelectorAll("[data-k]").forEach(function (b) { b.addEventListener("click", function () { closePanel(); if (opts.go) opts.go(b.getAttribute("data-k")); }); });
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
+    }
+    E.pcCard = pcCard;
+    ACT.usepc = ["💻", function () { return t("Use the computer", "Pakai komputer"); }, function () { pcCard(); }];
     ACT.infodesk = ["ℹ️", function () { return t("Ask for information", "Minta informasi"); }, function () { officeCard(); }];
     ACT.evgo = ["📅", function () { return t("See the events", "Lihat acara"); }, function () { if (opts.go) opts.go("events"); }];
     ST.office = ["infodesk", "info"]; ST.events = ["evgo", "info"];
@@ -5498,7 +5511,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (me.ride) return ["getoff", "honk"];
       var ids = [], s = nearest();
       function addStation() { if (!s) return; var acts = (ST[s.id] || []).slice(); if (s.id === "stairs") acts = acts.filter(function (a) { return a === "up" ? W.cur < 5 : W.cur > 1; }); if (s.id === "food" && player.trayG) acts = ["plate", "trayput", "menu"]; if (s.id === "wscrape") acts = player.trayG ? ["scrape", "info"] : ["info"]; if (s.id === "wsink") acts = player.trayG ? ["washtray", "info"] : (W.dirtN > 0 ? ["washleft", "info"] : ["info"]); if (s.id === "wrack") acts = player.trayG ? ["storetray", "info"] : ["info"]; acts.forEach(function (a) { if (ids.indexOf(a) < 0) ids.push(a); }); }
-      if (me.seated) { ids.push(me.seated.lying ? "getup" : "stand"); if (mealReady()) ids.unshift("kalpemantra", "eatmeal"); else if (player.mealTray && !W.mealOn() && !player.trayG) ids.unshift("traypick"); addStation(); return ids; }
+      if (me.seated) { if (me.seated.pc) ids.push("usepc"); ids.push(me.seated.lying ? "getup" : "stand"); if (mealReady()) ids.unshift("kalpemantra", "eatmeal"); else if (player.mealTray && !W.mealOn() && !player.trayG) ids.unshift("traypick"); addStation(); return ids; }
       if (player.mealTray && !player.trayG && trayNear()) ids.push("traypick"); if (player.trayG && !pj.on && ids.indexOf("kalpemantra") < 0) ids.push("kalpemantra"); var objs = [], np = nearNpc(), sq = nearSeat(), sb = nearBed(), sg = nearGear(), nv = nearVeh(), nr = nearRack();
       if (np) objs.push({ d: np.d, a: "talkto" }); if (sq) objs.push({ d: Math.hypot(me.x - sq.x, me.z - sq.z), a: "sit" }); if (sb) objs.push({ d: 0.8, a: "lie" }); if (sg) objs.push({ d: 0.9, a: "gear" }); if (nv) objs.push({ d: 0.9, a: "ride" });
       if (nr) objs.push({ d: Math.hypot(me.x - nr.ax, me.z - nr.az) * 0.8, a: shoesOn ? "shoeput" : "shoetake" });
