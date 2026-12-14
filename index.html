@@ -594,6 +594,15 @@ body.home3d .nav:not(.solid) { background: linear-gradient(rgba(8, 6, 22, .72), 
 #kkGfx { gap: 6px; } #kkGfx button { padding: 7px 12px; line-height: 1.25; } #kkGfx small { opacity: .85; font-size: .78rem; } #kkGfx span { font-size: 1.1rem; }
 .kk-spd{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.kk-spd button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px!important;line-height:1.15}.kk-spd span{font-size:1.15rem}.kk-spd small{font-size:.68rem}
 .kk-wel{max-height:48vh;overflow:auto}.kk-wel p{margin:.5em 0;line-height:1.45}.kk-dots{display:flex;gap:6px;justify-content:center;margin:10px 0 2px}.kk-dots i{width:8px;height:8px;border-radius:50%;background:rgba(240,200,120,.3)}.kk-dots i.on{background:#ffd070}.kk-wel-skip{justify-content:center;margin-top:6px}.kk-wel-skip button{font-size:.82rem;opacity:.85}
+.kk-food .kk-card{width:min(400px,100%);max-height:44%;padding:8px 12px 10px}
+.kk-food h3{font-size:1rem;margin:0 0 2px;padding-right:34px}
+.kk-fhead{position:sticky;top:-8px;z-index:2;background:#2b1a22;padding:8px 0 6px;margin-top:-8px;border-bottom:1px solid rgba(240,200,120,.3)}
+.kk-fhead .kk-mean{margin:0 0 4px;font-size:.82rem}.kk-fhead .kk-btns{display:flex;gap:6px}.kk-fhead .kk-btns button{padding:7px 10px;font-size:.85rem}
+.kk-food .kk-mean{font-size:.82rem;margin:.3em 0}.kk-food h4{margin:8px 0 4px}
+.kk-fgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.kk-fgrid button{text-align:left;padding:5px 7px;font-size:.8rem;line-height:1.2}
+.kk-fgrid button span{font-size:1.05rem;margin-right:2px}
+.kk-fgrid small{opacity:.8;font-size:.7rem}
 
 </style>
 </head>
@@ -2947,6 +2956,76 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
           if (u.cons >= 1) { W.pjTake(p); }
         }
       });
+      /* ---------- buffet tray: a plate with the chosen foods plus the chosen drinks. Carried in both hands, put on a dining table, then eaten bite by bite ---------- */
+      var BEVS = [["Suja", "Suja", "Butter tea", "Teh mentega", 0xe9cf8a, 0], ["Ngaja", "Ngaja", "Sweet milk tea", "Teh susu manis", 0xc9a27a, 0], ["Masala Chai", "Masala Chai", "Spiced tea", "Teh rempah", 0x8a5a32, 0], ["Es Teh", "Es Teh", "Iced tea", "Teh es", 0xc4772a, 1], ["Jus Jeruk", "Jus Jeruk", "Orange juice", "Jus jeruk", 0xf08a1c, 1], ["Air Putih", "Air Putih", "Water", "Air putih", 0xbfe6f6, 1]];
+      var MORS = [0xfdfdf6, 0xd9a63a, 0x4a9a3a, 0xf8f4ea, 0xe2a528, 0xc8201a, 0xc98a3a, 0xd8a23a, 0xc8751e, 0x3f9a4a, 0xe8d9a0, 0xb9a98a, 0xb4402a, 0xf2ead2, 0xe5d9a0, 0xe8c070, 0xf3efe0, 0xc23a2a];
+      W.BEVS = BEVS; W.FOODN = FOODN;
+      function bevObj(k) {
+        var g = new THREE.Group(), b = BEVS[k], liq, bot, H;
+        if (!b[5]) { cy(g, 0.052, 0.038, 0.085, 0, 0.0425, 0, FM(0xf8f4ea), 14); tor(g, 0.025, 0.008, 0.058, 0.05, 0, FM(0xf8f4ea), 0); liq = cy(g, 0.046, 0.046, 0.008, 0, 0.087, 0, FM(b[4], { r: 0.3 }), 14); bot = 0.087; H = 0.008; liq.userData.cup = 1; }
+        else { cy(g, 0.04, 0.032, 0.12, 0, 0.06, 0, mGlassF, 12); liq = cy(g, 0.036, 0.03, 0.09, 0, 0.049, 0, FM(b[4], { r: 0.2 }), 12); bot = 0.004; H = 0.09;
+          if (k === 3) { bx(g, 0.02, 0.02, 0.02, -0.012, 0.09, 0.008, FM(0xf4fbff)); bx(g, 0.02, 0.02, 0.02, 0.014, 0.085, -0.01, FM(0xf4fbff)); var sw = cy(g, 0.004, 0.004, 0.17, 0.012, 0.1, 0, FM(0xe03a3a), 5); sw.rotation.z = -0.15; }
+          if (k === 4) cy(g, 0.04, 0.04, 0.008, 0.045, 0.118, 0, FM(0xf5a21a), 10); }
+        g.userData = { liq: liq, bot: bot, H: H, cup: !b[5] }; return g;
+      }
+      function bevLevel(o, lv) { var u = o.userData, s2 = Math.max(0.001, lv); if (u.cup) { u.liq.position.y = u.bot - (1 - lv) * 0.05; u.liq.visible = lv > 0.08; } else { u.liq.scale.y = s2; u.liq.position.y = u.bot + u.H * s2 / 2; u.liq.visible = lv > 0.05; } }
+      var mTrayW = FM(0x8a5a36, { r: 0.7 });
+      function mkTray(foods, drinks) {
+        var g = new THREE.Group(), u = { foods: [], drinks: [] };
+        bx(g, 0.66, 0.025, 0.42, 0, 0.0125, 0, mTrayW); bx(g, 0.66, 0.035, 0.022, 0, 0.03, 0.2, mTrayW); bx(g, 0.66, 0.035, 0.022, 0, 0.03, -0.2, mTrayW); bx(g, 0.022, 0.035, 0.42, 0.32, 0.03, 0, mTrayW); bx(g, 0.022, 0.035, 0.42, -0.32, 0.03, 0, mTrayW);
+        var pg = new THREE.Group(); pg.position.set(-0.1, 0.025, 0); g.add(pg); cy(pg, 0.2, 0.15, 0.022, 0, 0.011, 0, FM(0xf3efe4), 20); tor(pg, 0.195, 0.011, 0, 0.022, 0, FM(0x2f5aa8), Math.PI / 2);
+        var SL = [[[0, 0]], [[-0.075, 0], [0.075, 0]], [[-0.075, -0.06], [0.075, -0.06], [0, 0.09]], [[-0.075, -0.075], [0.075, -0.075], [-0.075, 0.075], [0.075, 0.075]]][Math.max(1, foods.length) - 1];
+        foods.forEach(function (k, i) { var fo = food(pg, k, SL[i][0], 0.022, SL[i][1], 0.58, true); u.foods.push({ o: fo, k: k, s0: 0.58 }); });
+        drinks.forEach(function (k, i) { var d = bevObj(k); d.position.set(0.22, 0.025, drinks.length === 1 ? 0 : (i ? 0.11 : -0.11)); g.add(d); u.drinks.push({ o: d, k: k, x: d.position.x, y: d.position.y, z: d.position.z }); });
+        g.userData = u; return g;
+      }
+      W.trayTake = function (p, foods, drinks) {
+        W.trayDrop(p); var tg = mkTray(foods, drinks); tg.position.set(0, 0.5, 0.52); p.upper.add(tg); p.trayG = tg; p.trayOn = true; if (p.worn && p.worn.phone) p.worn.phone.forEach(function (o) { o.visible = false; });
+        if (p.pose === "idle" && !p.sit) { p.pose = "carry"; p.poseDur = 0; p.poseT = 0; } return tg;
+      };
+      W.trayDrop = function (p) { W.mealStop(p); var tg = p.trayG; if (tg) { tg.parent && tg.parent.remove(tg); } p.trayG = null; p.trayOn = false; if (p.worn && p.worn.phone) p.worn.phone.forEach(function (o) { o.visible = true; }); if (p.pose === "carry") p.pose = "idle"; };
+      W.diningSeat = function (q) { return !!q && q.floor === 1 && q.x > -6.9 && q.x < -2.4 && q.z < -9 && q.z > -14.4; };
+      W.trayPlace = function (p, q) {
+        var tg = p.trayG; if (!tg) return false; tg.parent && tg.parent.remove(tg); var sn = Math.sin(q.rot), cs = Math.cos(q.rot);
+        tg.position.set(q.x + sn * 0.62, 0.86, q.z + cs * 0.62); tg.rotation.set(0, q.rot, 0); rooms[1].add(tg); tg.userData.placed = true; tg.userData.seat = q; p.trayG = null; p.trayOn = false; p.mealTray = tg;
+        if (p.worn && p.worn.phone) p.worn.phone.forEach(function (o) { o.visible = true; }); if (p.pose === "carry") p.pose = "idle"; return true;
+      };
+      var meal = null, mealMorsel = null;
+      W.mealOn = function () { return !!meal; };
+      function bevToTray(m, d) { var cup = d.o; if (cup.parent !== m.tg) { cup.parent && cup.parent.remove(cup); m.tg.add(cup); } cup.position.set(d.x, d.y, d.z); cup.quaternion.identity(); }
+      W.mealStart = function (p, done) {
+        var tg = p.mealTray; if (!tg || meal) return false; var u = tg.userData, fo = u.foods.slice(), dr = u.drinks.slice(), steps = [];
+        while (fo.length || dr.length) { if (fo.length) steps.push({ k: "food", f: fo.shift(), n: 3, b: 0 }); if (fo.length) steps.push({ k: "food", f: fo.shift(), n: 3, b: 0 }); if (dr.length) steps.push({ k: "drink", f: dr.shift(), n: 3, b: 0 }); }
+        if (!steps.length) return false; var h = hand(p); if (!h) return false;
+        if (!mealMorsel) mealMorsel = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshStandardMaterial({ color: 0xf0e0a0, roughness: 0.7 })); mealMorsel.visible = false; mealMorsel.position.set(0, -0.03, 0.1); h.add(mealMorsel);
+        meal = { p: p, tg: tg, steps: steps, si: 0, t: 0, picked: false, bit: false, done: done, eatPh: Math.PI / 2 }; p.pose = "eat"; p.poseDur = 0; p.eatPh = Math.PI / 2; return true;
+      };
+      W.mealStop = function (p) {
+        if (!meal || (p && meal.p !== p)) return; var m = meal; meal = null; m.steps.forEach(function (st) { if (st.k === "drink") bevToTray(m, st.f); }); if (mealMorsel) mealMorsel.visible = false;
+        if (m.p.pose === "eat") m.p.pose = "idle";
+      };
+      W.mealClear = function (p) { var tg = p.mealTray; if (!tg) return; W.mealStop(p); tg.parent && tg.parent.remove(tg); p.mealTray = null; };
+      function ss(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+      W.tick.push(function (dt) {
+        if (!meal) return; var m = meal, p = m.p, st = m.steps[m.si], h = hand(p);
+        if (!st || !h) { var dn = m.done; W.mealStop(p); dn && dn(); return; }
+        if (p.pose !== "eat") p.pose = "eat";
+        var drinkK = st.k === "drink", last = drinkK && st.b >= st.n, CY = drinkK ? 2.5 : 2.2; m.t += dt; var u = m.t / CY, s;
+        if (last) { s = u < 0.4 ? 1 - 2 * ss(u / 0.4) : -1; } else if (u < 0.28) s = 1 - 2 * ss(u / 0.28); else if (u < 0.5) s = -1; else if (u < 0.78) s = -1 + 2 * ss((u - 0.5) / 0.28); else s = 1;
+        p.eatPh = Math.asin(Math.max(-1, Math.min(1, s)));
+        if (!drinkK) {
+          if (!m.picked && u >= 0.4) { m.picked = true; mealMorsel.material.color.setHex(MORS[st.f.k % 18]); mealMorsel.visible = true; }
+          if (!m.bit && u >= 0.8) { m.bit = true; mealMorsel.visible = false; st.b++; var sc = Math.max(0.001, 1 - st.b / st.n); st.f.o.scale.setScalar(st.f.s0 * sc); st.f.o.position.y -= 0.004; if (st.b >= st.n) st.f.o.visible = false; }
+        } else {
+          var cup = st.f.o;
+          if (!m.picked && u >= 0.4) { m.picked = true; if (cup.parent !== h) { cup.parent && cup.parent.remove(cup); h.add(cup); cup.position.set(0, -0.05, 0.12); } }
+          if (cup.parent === h) { h.getWorldQuaternion(HQk); p.g.getWorldQuaternion(PQk); HQk.invert().multiply(PQk); cup.quaternion.copy(HQk); if (!last) cup.rotateX(-1.0 * Math.max(0, s)); }
+          if (!last && !m.bit && u >= 0.88) { m.bit = true; st.b++; bevLevel(cup, 1 - st.b / (st.n + 0.4)); }
+          if (last && !m.picked) m.picked = true;
+          if (last && !m.bit && u >= 0.42) { m.bit = true; bevToTray(m, st.f); }
+        }
+        if (u >= (last ? 0.62 : 1)) { m.t = 0; m.picked = false; m.bit = false; if (last || (!drinkK && st.b >= st.n)) m.si++; }
+      });
       function reparent(p, f) { var par = f === 0 ? OUT : rooms[f]; if (f >= 0) par.add(p.g); else if (p.g.parent) p.g.parent.remove(p.g); p.floor = f; if (p.hit) p.hit.userData.floor = f; if (p.hitA) p.hitA.userData.floor = f; }
       function sitDown(p, pl) { c.setSit(p, true); p.g.position.y = pl.y == null ? 0.18 : pl.y; p.x = pl.x; p.z = pl.z; p.rot = pl.rot; p.hspd = 0; if (p.tray) p.tray.visible = false; }
       function standUp(p) { c.setSit(p, false); p.g.position.y = 0; p.g.rotation.x = 0; if (p.tag) p.tag.visible = true; c.setPose(p, "idle", 0); }
@@ -4198,22 +4277,27 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function tr(v) { return v == null ? "" : typeof v === "string" ? v : (v[window.KK && KK.lang] || v.en || v.id || ""); }
     var prayTimer = 0, prayRunning = false;
     function stopPrayer() { clearTimeout(prayTimer); prayRunning = false; sfx.chant(false); var rb = document.querySelector("[data-run]"); if (rb) rb.textContent = "🎵 " + t("Chant aloud", "Lafalkan"); var hl = document.querySelectorAll(".kk-lines p.hl"); for (var q = 0; q < hl.length; q++) hl[q].classList.remove("hl"); }
-    function openPrayer(id) {
+    function prayDirect() { return sget("kk_pray_direct", "") === "1"; }
+    function openPrayer(id, force) {
       var items = prayerItems(); if (!items.length) return; var cur = items.filter(function (p) { return p.id === id; })[0] || items[0];
+      if (id && !force && prayDirect() && items.some(function (p) { return p.id === id; })) {   /* window switched off: the words rise straight from the head */
+        var dl = String(cur.text || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean); if (dl.length) { chantPrayer(cur, dl, true); return; }
+      }
       function draw() {
         var lines = String(cur.text || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
-        var w = openCard('<div class="kk-tabs">' + items.map(function (p) { return '<button type="button" data-id="' + esc(p.id) + '" class="' + (p === cur ? "on" : "") + '">' + esc(tr(p.title)) + "</button>"; }).join("") + '</div><h3>' + esc(tr(cur.title)) + '</h3><div class="kk-lines">' + lines.map(function (l, k) { return '<p data-i="' + k + '">' + esc(l) + "</p>"; }).join("") + '</div><p class="kk-mean">' + esc(tr(cur.meaning)) + '</p><div class="kk-btns"><button type="button" class="kk-go" data-run>▶ ' + t("Chant aloud", "Lafalkan") + '</button><button type="button" data-nama>🧎 Namaskara</button><button type="button" class="kk-x">' + t("Close", "Tutup") + '</button></div><small class="kk-note">' + t("Wording can differ between centers. Admins can edit these texts in Admin → Prayers.", "Teks bisa berbeda antar pusat. Admin dapat mengubahnya di Admin → Doa.") + "</small>", "kk-prayer");
+        var w = openCard('<div class="kk-tabs">' + items.map(function (p) { return '<button type="button" data-id="' + esc(p.id) + '" class="' + (p === cur ? "on" : "") + '">' + esc(tr(p.title)) + "</button>"; }).join("") + '</div><h3>' + esc(tr(cur.title)) + '</h3><div class="kk-lines">' + lines.map(function (l, k) { return '<p data-i="' + k + '">' + esc(l) + "</p>"; }).join("") + '</div><p class="kk-mean">' + esc(tr(cur.meaning)) + '</p><div class="kk-btns"><button type="button" class="kk-go" data-run>▶ ' + t("Chant aloud", "Lafalkan") + '</button><button type="button" data-nama>🧎 Namaskara</button><button type="button" class="kk-x">' + t("Close", "Tutup") + '</button></div><div class="kk-btns"><button type="button" data-skipw>⏩ ' + t("Skip this window next time: chant straight away", "Lewati jendela ini lain kali: langsung lafalkan") + '</button></div><small class="kk-note">' + t("Wording can differ between centers. Admins can edit these texts in Admin → Prayers.", "Teks bisa berbeda antar pusat. Admin dapat mengubahnya di Admin → Doa.") + "</small>", "kk-prayer");
         w.querySelectorAll(".kk-tabs button").forEach(function (b) { b.addEventListener("click", function () { stopPrayer(); cur = items.filter(function (p) { return p.id === b.getAttribute("data-id"); })[0]; draw(); }); });
         w.querySelector(".kk-x").addEventListener("click", closePanel);
         w.querySelector("[data-nama]").addEventListener("click", function () { closePanel(); E.do("nama"); });
         var run = w.querySelector("[data-run]"); run.addEventListener("click", function () { chantPrayer(cur, lines); });
+        w.querySelector("[data-skipw]").addEventListener("click", function () { sset("kk_pray_direct", "1"); chantPrayer(cur, lines); });
         panel.refresh = draw;
       }
       draw();
     }
-    function chantPrayer(item, lines) {
+    function chantPrayer(item, lines, quiet) {
       closePanel(); var s0 = nearest(); if (s0 && s0.fx != null) faceTo(s0.fx, s0.fz); var reps = Math.max(1, +item.repeat || 1);
-      toast(t("Chanting aloud: the words rise from your head. Move to stop.", "Melafalkan dengan suara: kata-kata naik dari kepala Anda. Bergerak untuk berhenti."), 4200);
+      toast(quiet ? t("The words rise from your head. Move to stop. (To read the text again: ⚙️ Settings)", "Kata-kata naik dari kepala Anda. Bergerak untuk berhenti. (Ingin membaca teks lagi: ⚙️ Pengaturan)") : t("Chanting aloud: the words rise from your head. Move to stop.", "Melafalkan dengan suara: kata-kata naik dari kepala Anda. Bergerak untuk berhenti."), quiet ? 5200 : 4200);
       chantFloat(lines, reps, function (l) { return 2000 + l.length * 55; }, "#fff6cc", function () { finishPrayer(item); sparkle(me.x, me.y + 2.6, me.z, 16, 0.8, 1.6, 0xe8fbff); }, t("Round", "Putaran"));
     }
     function recite(w, lines, item, run) {
@@ -4242,7 +4326,9 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var cur = c.getGfx ? c.getGfx() : "auto", curS = c.getSpd ? c.getSpd() : 1;
       var w = openCard('<h3>⚙️ ' + t("Settings", "Pengaturan") + '</h3><h4>🖼️ ' + t("Graphics quality", "Kualitas grafis") + '</h4><p class="kk-mean">' + esc(t("Pick what looks good and runs smoothly on your device.", "Pilih yang tampil bagus dan lancar di perangkat Anda.")) + '</p><div class="kk-offs" id="kkGfx">' +
         GFXL.map(function (g) { return '<button type="button" data-g="' + g[0] + '"' + (g[0] === cur ? ' class="kk-sel"' : "") + "><span>" + g[1] + "</span><b>" + esc(t(g[2], g[3])) + "</b><br><small>" + esc(t(g[4], g[5])) + "</small></button>"; }).join("") + '</div><p class="kk-mean" id="kkGfxInfo"></p><h4>🚶 ' + t("Walking speed", "Kecepatan jalan") + '</h4><p class="kk-mean">' + esc(t("How fast your character walks, runs and rides.", "Seberapa cepat karakter Anda berjalan, berlari dan berkendara.")) + '</p><div class="kk-spd" id="kkSpd">' +
-        SPDL.map(function (g) { return '<button type="button" data-s="' + g[0] + '"' + (Math.abs(g[0] - curS) < 0.01 ? ' class="kk-sel"' : "") + "><span>" + g[1] + "</span><small>" + esc(t(g[2], g[3])) + "</small></button>"; }).join("") + '</div><h4>📖 ' + t("Introduction", "Pengantar") + '</h4><div class="kk-btns"><button type="button" data-intro="show">' + t("Show the introduction", "Tampilkan pengantar") + '</button><button type="button" data-intro="tog"></button></div><div class="kk-btns"><button type="button" data-no="1">' + t("Close", "Tutup") + '</button></div><button type="button" class="kk-x" aria-label="Close">×</button>', "kk-keep");
+        SPDL.map(function (g) { return '<button type="button" data-s="' + g[0] + '"' + (Math.abs(g[0] - curS) < 0.01 ? ' class="kk-sel"' : "") + "><span>" + g[1] + "</span><small>" + esc(t(g[2], g[3])) + "</small></button>"; }).join("") + '</div><h4>📖 ' + t("Introduction", "Pengantar") + '</h4><div class="kk-btns"><button type="button" data-intro="show">' + t("Show the introduction", "Tampilkan pengantar") + '</button><button type="button" data-intro="tog"></button></div><h4>📜 ' + t("Prayer window", "Jendela doa") + '</h4><div class="kk-btns"><button type="button" data-pw="tog"></button></div><div class="kk-btns"><button type="button" data-no="1">' + t("Close", "Tutup") + '</button></div><button type="button" class="kk-x" aria-label="Close">×</button>', "kk-keep");
+      function pwLabel() { w.querySelector('[data-pw="tog"]').textContent = (prayDirect() ? "☐ " : "☑ ") + t("Show the prayer text window before chanting", "Tampilkan jendela teks doa sebelum melafalkan"); }
+      pwLabel(); w.querySelector('[data-pw="tog"]').addEventListener("click", function () { sset("kk_pray_direct", prayDirect() ? "0" : "1"); pwLabel(); });
       function togLabel() { w.querySelector('[data-intro="tog"]').textContent = (welcomeOff() ? "☐ " : "☑ ") + t("Show it when I enter", "Tampilkan saat masuk"); }
       togLabel();
       w.querySelector('[data-intro="show"]').addEventListener("click", function () { closePanel(); showWelcome(true); });
@@ -4281,7 +4367,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function faceTo(x, z) { me.rot = Math.atan2(x - me.x, z - me.z); player.g.rotation.y = me.rot; }
     var gearProps = [], barProp = null, gT = 0, gRep = 0, _v0 = null, _v1 = null;
     function clearProps() { gearProps.forEach(function (o) { if (o.parent) o.parent.remove(o); }); gearProps = []; barProp = null; }
-    function unseat() { if (med) medEnd(false); if (ph) phEnd(false); var sg = me.seated && me.seated.gear; if (sg) { sg.active = false; if (sg.bar) sg.bar.visible = true; } clearProps(); player.force = 0; me.seated = null; me.sitY = 0; c.setSit(player, false); player.g.rotation.x = 0; if (nameSp) nameSp.position.set(0, 2.55, 0); }
+    function unseat() { if (player.mealTray) tableLeft(); if (med) medEnd(false); if (ph) phEnd(false); var sg = me.seated && me.seated.gear; if (sg) { sg.active = false; if (sg.bar) sg.bar.visible = true; } clearProps(); player.force = 0; me.seated = null; me.sitY = 0; c.setSit(player, false); player.g.rotation.x = 0; if (nameSp) nameSp.position.set(0, 2.55, 0); }
     function nearGear() { if (me.seated) return null; var best = null, bd = 1.5; (W.gears || []).forEach(function (gr) { if (gr.floor !== W.cur || gearTaken(gr)) return; var d = Math.hypot(me.x - gr.ax, me.z - gr.az); if (d < bd) { bd = d; best = gr; } }); return best; }
     function mkBarbell() { var b = new THREE.Group(), mm = new THREE.MeshStandardMaterial({ color: 0x9a9aa4, metalness: 0.8, roughness: 0.35 }), pm = new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.6 }), rm = new THREE.MeshStandardMaterial({ color: 0xb02a36, roughness: 0.5 }); var r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.9, 8), mm); r.rotation.z = Math.PI / 2; b.add(r); [-1, 1].forEach(function (sd) { [0, 1].forEach(function (k) { var p = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.07, 18), k ? rm : pm); p.rotation.z = Math.PI / 2; p.position.x = sd * (0.78 - k * 0.09); b.add(p); }); }); return b; }
     function mkDumbbell() { var b = new THREE.Group(), mm = new THREE.MeshStandardMaterial({ color: 0x9a9aa4, metalness: 0.8, roughness: 0.35 }), pm = new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.6 }); var r = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.4, 8), mm); r.rotation.z = Math.PI / 2; b.add(r); [-1, 1].forEach(function (sd) { var p = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.09, 14), pm); p.rotation.z = Math.PI / 2; p.position.x = sd * 0.2; b.add(p); }); return b; }
@@ -4299,6 +4385,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (me.seated) E.stand(true);
       me.pre = { x: me.x, z: me.z }; me.x = q.x; me.z = q.z; me.rot = q.rot; me.vx = me.vz = 0; me.target = null; me.after = null; me.seated = q; me.sitY = q.h - 0.3; c.setSit(player, true); c.setPose(player, "idle");
       player.g.position.set(me.x, me.y, me.z); player.g.rotation.y = me.rot; chipsFor = null; updateNear(true); toast(t("You sit down. Move to stand up.", "Anda duduk. Bergerak untuk berdiri."), 2200);
+      if (player.trayG && W.diningSeat(q)) setTimeout(function () { putTray(q); }, 600);
     };
     E.lie = function (i) {
       var b = W.beds[i]; if (!b || b.floor !== W.cur || E.busy) return; if (bedTaken(b)) { busyToast(); return; } E.cancel(); closePanel(); if (me.seated) E.stand(true);
@@ -4441,7 +4528,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       surchod: ["🔥", function () { return t("Sur-chod puja", "Puja Sur-chod"); }, function () { var s = nearest(); if (!s || s.id !== "bonfire") { goTo(W.stations.filter(function (q) { return q.id === "bonfire"; })[0], openSurchod); } else { faceTo(W.fire.x, W.fire.z); openSurchod(); } }],
       aspire: ["🪔", function () { return t("Light a candle with your aspiration", "Nyalakan lilin dengan aspirasi Anda"); }, function () { openAspire(); }],
       zchant: ["🎵", function () { return t("Chant the Zhambala mantra", "Lantunkan mantra Zhambala"); }, function () { zChant(); }],
-      zmantra: ["📜", function () { return t("Mantra text", "Teks mantra"); }, function () { openPrayer("zhambala"); }],
+      zmantra: ["📜", function () { return t("Mantra text", "Teks mantra"); }, function () { openPrayer("zhambala", true); }],
       sit: ["🪑", function () { return t("Sit down", "Duduk"); }, function () { var q = nearSeat(); if (q) E.sit(q.i); }],
       ride: ["🚲", function () { var v = nearVeh(); return v ? t("Ride the " + v.en.toLowerCase(), "Naik " + v.id.toLowerCase()) : t("Ride", "Naik"); }, function () { var v = nearVeh(); if (v) E.ride(v.i); }],
       getoff: ["🧍", function () { return t("Get off", "Turun"); }, function () { E.getoff(); }],
@@ -4451,8 +4538,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       stand: ["🧍", function () { return t("Stand up", "Berdiri"); }, function () { E.stand(); }],
       gear: ["🏋️", function () { var g = nearGear(); var l = g && W.gearLabel[g.type]; return l ? t(l[0], l[1]) : t("Exercise", "Olahraga"); }, function () { var g = nearGear(); if (g) E.useGear(g.i); }],
       khyenno: ["🎵", function () { return t("Chant Karmapa Khyenno", "Lafalkan Karmapa Khyenno"); }, function () { chantKhyenno(); }],
-      ng2t: ["📜", function () { return t("Mantra text", "Teks mantra"); }, function () { openPrayer("vajrasattva"); }],
-      ng4t: ["📜", function () { return t("Mantra text", "Teks mantra"); }, function () { openPrayer("guruyoga"); }],
+      ng2t: ["📜", function () { return t("Mantra text", "Teks mantra"); }, function () { openPrayer("vajrasattva", true); }],
+      ng4t: ["📜", function () { return t("Mantra text", "Teks mantra"); }, function () { openPrayer("guruyoga", true); }],
       lie: ["🛏", function () { return t("Lie down & sleep", "Berbaring & tidur"); }, function () { var b = nearBed(); if (b) E.lie(b.i); }],
       getup: ["🧍", function () { return t("Get up", "Bangun"); }, function () { E.stand(); }],
       nama: ["🧎", function () { return "Namaskara"; }, function () { var s = nearest(); if (!namaOk(s)) return; if (s && s.id === "zhambala") faceTo(0, -24); else if (s && s.fx != null) faceTo(s.fx, s.fz); else if (W.cur === 0 && Math.hypot(me.x - W.fire.x, me.z - W.fire.z) < 8) faceTo(0, -2); prostrations(3, function () { meritHere(3); step("nama"); sparkle(me.x, me.y + 1.8, me.z, 10, 0.6, 1.2); }); }],
@@ -4467,7 +4554,10 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       p_lineage: ["📚", function () { return t("Lineage", "Silsilah"); }, function () { step("book"); opts.go && opts.go("lineage"); }],
       p_teach: ["📖", function () { return t("Teachings", "Ajaran"); }, function () { step("book"); opts.go && opts.go("teachings"); }],
       p_hist: ["🏛", function () { return t("History (Karmapas)", "Sejarah (Karmapa)"); }, function () { step("book"); opts.go && opts.go("karmapas"); }],
-      menu: ["🍚", function () { return t("See the dishes", "Lihat hidangan"); }, function () { step("book" === "x" ? "book" : "enter"); toast(t("Bhutanese: ema/kewa/shamu datshi, red rice, hoentay, puta, khur-le, churpi, ezay, momo · tea: suja (butter tea), ngaja (sweet milk tea), masala chai · Indonesian: nasi, mi goreng, tumis sayur, es teh, jus jeruk", "Bhutan: ema/kewa/shamu datshi, nasi merah, hoentay, puta, khur-le, churpi, ezay, momo · teh: suja (teh mentega), ngaja (teh susu manis), masala chai · Indonesia: nasi, mi goreng, tumis sayur, es teh, jus jeruk"), 9000); sparkle(me.x + 1, me.y + 1.5, me.z, 6, 0.6, 1); }],
+      menu: ["🍚", function () { return t("See the dishes", "Lihat hidangan"); }, function () { step("book" === "x" ? "book" : "enter"); openFoodTable(); }],
+      plate: ["🍽️", function () { return player.trayG ? t("Change the food on my tray", "Ganti makanan di baki saya") : t("Take a plate", "Ambil piring"); }, function () { openFoodTable(); }],
+      trayput: ["↩️", function () { return t("Put the tray back", "Kembalikan baki"); }, function () { W.trayDrop(player); sfx.step && sfx.step(); toast(t("You put the tray back. 🙏", "Baki dikembalikan. 🙏"), 2200); pjRefresh(); }],
+      eatmeal: ["🍴", function () { return t("Eat and drink", "Makan dan minum"); }, function () { startMeal(); }],
       lift: ["🛗", function () { return t("Lift", "Lift"); }, function () { openLift(); }],
       up: ["⬆", function () { return t("Up to floor ", "Naik ke lantai ") + (W.cur + 1); }, function () { if (W.cur < 5) E.goFloor(W.cur + 1, "stairs"); }],
       down: ["⬇", function () { return t("Down to floor ", "Turun ke lantai ") + (W.cur - 1); }, function () { if (W.cur > 1) E.goFloor(W.cur - 1, "stairs"); }],
@@ -4476,7 +4566,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       pr_refuge1: ["📜", function () { return t("Refuge Prayer", "Doa Perlindungan"); }, function () { openPrayer("refuge"); }],
       ng2: ["📿", function () { return t("Vajrasattva 100-syllable mantra", "Mantra 100 suku kata Vajrasattva"); }, function () { ngondro(2); }],
       ng3: ["📿", function () { return t("Chant the mandala offering", "Lafalkan persembahan mandala"); }, function () { ngondro(3); }],
-      ng3t: ["📜", function () { return t("Mantra text", "Teks mantra"); }, function () { openPrayer("mandala"); }],
+      ng3t: ["📜", function () { return t("Mantra text", "Teks mantra"); }, function () { openPrayer("mandala", true); }],
       ng1c: ["🎵", function () { return t("Chant the Refuge prayer", "Lafalkan Doa Perlindungan"); }, function () { ngChant(1); }],
       ng4: ["📿", function () { return t("Guru Yoga: Karmapa Khyenno", "Guru Yoga: Karmapa Khyenno"); }, function () { ngondro(4); }],
       rem: ["🖼", function () { return t("Read the reminder", "Baca pengingat"); }, function () { var s = nearest(); if (s) { toast(infoOf(s.id), 9000); c.setPose(player, "pray", 2.5); addMerit(1); } }],
@@ -4542,7 +4632,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }];
     function infoOf(id) { if (REMT[id]) return t(REMT[id][0], REMT[id][1]); var x = INFO[id]; return x ? t(x[0], x[1]) : ""; }
     var ST = {
-      door_out: ["enter", "info"], sign: ["info"], bonfire: ["surchod", "info"], door_in: ["leave"], zhambala: ["zchant", "exchange", "aspire", "zmantra", "nama", "pray"], donate: ["donate"], book: ["p_lineage", "p_teach", "p_hist"], food: ["menu"],
+      door_out: ["enter", "info"], sign: ["info"], bonfire: ["surchod", "info"], door_in: ["leave"], zhambala: ["zchant", "exchange", "aspire", "zmantra", "nama", "pray"], donate: ["donate"], book: ["p_lineage", "p_teach", "p_hist"], food: ["menu", "plate"],
       lift: ["lift"], stairs: ["up", "down"], altar2: ["pr_refuge", "pr_four", "pr_ded", "nama"], throne: ["info"], deities: ["pray", "info"], shelf2: ["pray", "info"],
       rest1: ["info"], rest2: ["info"], rest3: ["info"], rest4: ["info"], rest4a: ["info"], rest4b: ["info"], ngondro1: ["ng1", "ng1c", "pr_refuge1"], ngondro2: ["ng2", "ng2t"], ngondro3: ["ng3", "ng3t"], ngondro4: ["ng4", "ng4t"], rem1: ["rem"], rem2: ["rem"], rem3: ["rem"], rem4: ["rem"],
       priv1: ["pray", "info"], priv2: ["pray", "info"], meeting: ["info"], lounge: ["info"], gym: ["info"], sak: ["sakpray", "nama", "pr_ded"]
@@ -4682,6 +4772,52 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         }
       });
     }
+    /* ---------- food table (floor 1): look at the dishes, fill a tray with a plate of food and drinks, carry it to a dining table, eat and drink ---------- */
+    var FEMO = ["🍚", "🍜", "🥬", "🥟", "🥣", "🍉", "🍞", "🍢", "🍛", "🌶️", "🥔", "🍄", "🍙", "🥟", "🍜", "🥞", "🧀", "🌶️"], BEMO = ["🫖", "🥛", "☕", "🧊", "🍊", "💧"];
+    var FDESC = ["Nasi putih kukus", "Mi goreng", "Tumis sayur", "Momo (pangsit kukus)", "Sup sayur", "Buah segar", "Roti", "Tahu goreng", "Kari sayur", "Cabai & keju", "Kentang & keju", "Jamur & keju", "Nasi merah Bhutan", "Pangsit soba", "Mi soba", "Panekuk soba", "Keju kering", "Sambal cabai"];
+    var MAXF = 4, MAXD = 2, foodCam = null;
+    function mealReady() { var mt = player.mealTray; return !!(mt && !mt.userData.eaten && !W.mealOn() && me.seated && mt.userData.seat === me.seated); }
+    function foodCamEnd() { if (!foodCam) return; var g = c.goals.temple; g.dist = foodCam.d; g.pitch = foodCam.p; c.setFocus && c.setFocus(null); foodCam = null; }
+    function openFoodTable() {
+      var s = nearest(); if (!s || s.id !== "food") s = W.stations.filter(function (q) { return q.id === "food" && q.floor === W.cur; })[0]; if (!s) return;
+      if (s.fx != null) faceTo(s.fx, s.fz);
+      var cur = player.trayG ? player.trayG.userData : null, selF = cur ? cur.foods.map(function (q) { return q.k; }) : [], selD = cur ? cur.drinks.map(function (q) { return q.k; }) : [];
+      var g = c.goals.temple; if (!foodCam) foodCam = { d: g.dist, p: g.pitch }; g.dist = c.narrow ? 7 : 5.8; g.pitch = 0.7; c.setYaw(-Math.PI / 2 + 0.8); c.setFocus(s.fx + 0.2, me.y - (me.sitY || 0) - 0.1, s.fz);
+      function btn(kind, i, emo, nm, ds) { return '<button type="button" data-k="' + kind + '" data-i="' + i + '"><span>' + emo + "</span> <b>" + esc(nm) + "</b><br><small>" + esc(ds) + "</small></button>"; }
+      var FN = W.FOODN, BV = W.BEVS;
+      var html = '<div class="kk-fhead"><h3>🍽️ ' + t("The food table", "Meja hidangan") + '</h3><p class="kk-mean" data-sum></p><div class="kk-btns"><button type="button" class="kk-go" data-take></button><button type="button" data-no="1">' + t("Just look", "Hanya melihat") + '</button></div></div>' +
+        '<p class="kk-mean">' + esc(t("Tap what you would like: up to " + MAXF + " foods on your plate and " + MAXD + " drinks.", "Ketuk yang Anda mau: sampai " + MAXF + " makanan di piring dan " + MAXD + " minuman.")) + "</p>" +
+        "<h4>🇮🇩 " + t("Indonesian (Nusantara)", "Nusantara") + '</h4><div class="kk-fgrid">' + FN.slice(0, 9).map(function (n, i) { return btn("f", i, FEMO[i], n[0], t(n[1], FDESC[i])); }).join("") + "</div>" +
+        "<h4>🇧🇹 " + t("Bhutanese", "Bhutan") + '</h4><div class="kk-fgrid">' + FN.slice(9).map(function (n, i) { return btn("f", i + 9, FEMO[i + 9], n[0], t(n[1], FDESC[i + 9])); }).join("") + "</div>" +
+        "<h4>🥤 " + t("Drinks", "Minuman") + '</h4><div class="kk-fgrid">' + BV.map(function (b, i) { return btn("d", i, BEMO[i], b[0], t(b[2], b[3])); }).join("") + '</div><button type="button" class="kk-x" aria-label="Close">×</button>';
+      var w = openCard(html, "kk-side kk-food"); var oc = panel.close; panel.close = function () { oc(); foodCamEnd(); };
+      function paint() {
+        w.querySelectorAll("[data-k]").forEach(function (b) { var i = +b.getAttribute("data-i"), on = b.getAttribute("data-k") === "f" ? selF.indexOf(i) >= 0 : selD.indexOf(i) >= 0; b.classList.toggle("kk-sel", on); });
+        w.querySelector("[data-sum]").textContent = t("On your tray: ", "Di baki Anda: ") + selF.length + "/" + MAXF + " " + t("foods", "makanan") + ", " + selD.length + "/" + MAXD + " " + t("drinks", "minuman");
+        var tb = w.querySelector("[data-take]"), n = selF.length + selD.length; tb.textContent = "🍽️ " + (cur ? t("Update my tray", "Perbarui baki") : t("Take a plate with these", "Ambil piring dengan ini")) + (n ? " (" + n + ")" : ""); tb.disabled = !n; tb.style.opacity = n ? 1 : 0.5;
+      }
+      w.querySelectorAll("[data-k]").forEach(function (b) { b.addEventListener("click", function () {
+        var f = b.getAttribute("data-k") === "f", i = +b.getAttribute("data-i"), arr = f ? selF : selD, mx = f ? MAXF : MAXD, p = arr.indexOf(i);
+        if (p >= 0) arr.splice(p, 1); else if (arr.length >= mx) { toast(f ? t("Your plate is full. Tap a food again to take it off.", "Piring penuh. Ketuk lagi untuk mengurangi.") : t("Two drinks are enough. Tap one again to take it off.", "Dua minuman cukup. Ketuk lagi untuk mengurangi."), 2200); return; } else arr.push(i);
+        sfx.step && sfx.step(); paint(); }); });
+      w.querySelector("[data-take]").addEventListener("click", function () {
+        if (!selF.length && !selD.length) return; var fs = selF.slice(), ds = selD.slice(); closePanel(); if (s.fx != null) faceTo(s.fx, s.fz); c.setPose(player, "reach", 1.3); sfx.slide && sfx.slide();
+        setTimeout(function () { W.trayTake(player, fs, ds); sfx.step && sfx.step(); sparkle(me.x, me.y + 1.3, me.z, 8, 0.3, 0.6); toast(t("You have a tray with food and drinks. 🍽️ Carry it to a dining table and sit down.", "Baki Anda berisi makanan dan minuman. 🍽️ Bawa ke meja makan lalu duduk."), 5200); pjRefresh(); }, 800);
+      });
+      w.querySelector('[data-no="1"]').addEventListener("click", closePanel); w.querySelector(".kk-x").addEventListener("click", closePanel);
+      paint();
+    }
+    function putTray(q) {
+      if (!player.trayG || !me.seated || me.seated !== q) return; c.setPose(player, "reach", 1.0); sfx.slide && sfx.slide();
+      setTimeout(function () { if (!player.trayG || me.seated !== q) return; W.trayPlace(player, q); sfx.step && sfx.step(); toast(t("You put the tray on the table. Tap 🍴 Eat and drink.", "Baki diletakkan di meja. Ketuk 🍴 Makan dan minum."), 4200); pjRefresh(); }, 600);
+    }
+    function startMeal() {
+      if (!mealReady()) { var q = me.seated; if (player.trayG && q && !W.diningSeat(q)) toast(t("Please eat at one of the dining tables.", "Silakan makan di salah satu meja makan."), 2600); return; }
+      closePanel(); c.setSit(player, true);
+      W.mealStart(player, function () { var mt = player.mealTray; if (mt) mt.userData.eaten = true; c.setPose(player, "idle"); sfx.bell && sfx.bell(); addMerit(1); toast(t("Finished. 🙏 May all beings have enough to eat and drink.", "Selesai. 🙏 Semoga semua makhluk cukup makan dan minum."), 4600); pjRefresh(); });
+      toast(t("You eat and drink slowly. Move to stop.", "Anda makan dan minum perlahan. Bergerak untuk berhenti."), 3000); pjRefresh();
+    }
+    function tableLeft() { var mt = player.mealTray; W.mealStop(player); if (!mt) return; toast(t("A helper will clear the table. 🙏", "Helper akan membereskan meja. 🙏"), 2600); setTimeout(function () { if (player.mealTray === mt) W.mealClear(player); }, 6000); }
     /* ---------- dish area (floor 3): plates, bowls, cups, utensils, cookware, and the sink ---------- */
     var dishHeld = null, dishBusy = false;
     var DISH = { plate: [1, "plate", "piring", "🍽️"], bowl: [1, "bowl", "mangkuk", "🥣"], cup: [2, "cup", "cangkir", "☕"], utens: [0, "spoon, fork and chopsticks", "sendok, garpu dan sumpit", "🥄"], pot: [2, "small cooking pot", "panci kecil", "🍲"] };
@@ -4968,8 +5104,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function actionIds0() {
       if (me.ride) return ["getoff", "honk"];
       var ids = [], s = nearest();
-      function addStation() { if (!s) return; var acts = (ST[s.id] || []).slice(); if (s.id === "stairs") acts = acts.filter(function (a) { return a === "up" ? W.cur < 5 : W.cur > 1; }); acts.forEach(function (a) { if (ids.indexOf(a) < 0) ids.push(a); }); }
-      if (me.seated) { ids.push(me.seated.lying ? "getup" : "stand"); addStation(); return ids; }
+      function addStation() { if (!s) return; var acts = (ST[s.id] || []).slice(); if (s.id === "stairs") acts = acts.filter(function (a) { return a === "up" ? W.cur < 5 : W.cur > 1; }); if (s.id === "food" && player.trayG) acts = ["plate", "trayput", "menu"]; acts.forEach(function (a) { if (ids.indexOf(a) < 0) ids.push(a); }); }
+      if (me.seated) { ids.push(me.seated.lying ? "getup" : "stand"); if (mealReady()) ids.unshift("eatmeal"); addStation(); return ids; }
       var objs = [], np = nearNpc(), sq = nearSeat(), sb = nearBed(), sg = nearGear(), nv = nearVeh(), nr = nearRack();
       if (np) objs.push({ d: np.d, a: "talkto" }); if (sq) objs.push({ d: Math.hypot(me.x - sq.x, me.z - sq.z), a: "sit" }); if (sb) objs.push({ d: 0.8, a: "lie" }); if (sg) objs.push({ d: 0.9, a: "gear" }); if (nv) objs.push({ d: 0.9, a: "ride" });
       if (nr) objs.push({ d: Math.hypot(me.x - nr.ax, me.z - nr.az) * 0.8, a: shoesOn ? "shoeput" : "shoetake" });
@@ -4981,7 +5117,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var chipsFor = null, lastNear = null;
     function updateNear(force) {
       var rd = me.ride, nv = nearVeh(), nr = nearRack(), np = rd ? null : nearNpc(), s = rd ? null : nearest(), sq = rd ? null : nearSeat(), sb = rd ? null : nearBed(), sg = rd ? null : nearGear(), key = (rd ? "D" + rd.i : "") + (nv ? "V" + nv.i : "") + (nr ? "K" + nr.i + (shoesOn ? 1 : 0) : "") + (np ? "N" + (W.npcs.indexOf(np.p)) : "") + (s ? s.id : "") + "|" + (sq ? sq.i : "") + (sb ? "B" + sb.i : "") + (sg ? "G" + sg.i : "") + (me.seated ? (me.seated.lying ? "L" : "S") : ""), chips = $h("hChips");
-      key += pjKey(); if (!force && key === chipsFor) return; chipsFor = key; lastNear = s;
+      key += pjKey() + (player.trayG ? "T" : "") + (player.mealTray ? (player.mealTray.userData.eaten ? "e" : "m") : "") + (W.mealOn() ? "o" : ""); if (!force && key === chipsFor) return; chipsFor = key; lastNear = s;
       var acts = actionIds(); if (!acts.length) { chips.innerHTML = ""; return; }
       chips.innerHTML = chipHtml(acts);
       if (!s) return;
@@ -5409,7 +5545,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       });
     };
     E.enter = function () { var s = W.stations.filter(function (q) { return q.id === "door_out"; })[0]; if (Math.hypot(me.x - s.x, me.z - s.z) > 3.2) { walkVia(s, function () { E.goFloor(1, "door"); }); return; } E.goFloor(1, "door"); };
-    E.leave = function (instant) { if (!W.cur) return; if (instant) { W.setFloor(0); E.inside = false; unseat(); me.x = 0; me.z = W.FL - 3; me.y = 0; me.rot = Math.PI; player.g.position.set(me.x, 0, me.z); c.goals.temple.dist = c.narrow ? 11 : 9; c.goals.temple.pitch = 0.3; c.applyTod(state.tod); c.snapRig(); renderTop(); return; } E.goFloor(0, "out"); };
+    E.leave = function (instant) { if (!W.cur) return; W.trayDrop(player); W.mealClear(player); if (instant) { W.setFloor(0); E.inside = false; unseat(); me.x = 0; me.z = W.FL - 3; me.y = 0; me.rot = Math.PI; player.g.position.set(me.x, 0, me.z); c.goals.temple.dist = c.narrow ? 11 : 9; c.goals.temple.pitch = 0.3; c.applyTod(state.tod); c.snapRig(); renderTop(); return; } E.goFloor(0, "out"); };
     E.getState = function () { var g = c.goals.temple; return { f: W.cur, x: me.x, z: me.z, rot: me.rot, yaw: c.getYaw(), dist: g.dist, pitch: g.pitch, seat: me.seated && !me.seated.lying ? me.seated.i : -1, sh: shoesOn ? null : (shoeSlot && shoeSlot.rack ? [shoeSlot.rack.i, 1] : [0, 1]) }; };
     E.restore = function (st) {
       if (st && (TGMODE ? !(st.f >= 6 || (st.f === 0 && st.x > 150)) : (st.f >= 6 || st.x > 100))) return;
@@ -6275,7 +6411,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
     /* ---------- the world (building, street) and its interface (HUD, prayers) ---------- */
     var W = KK3D._world({ applyLook: applyLook, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, makePerson: makePerson, SKINS: SKINS, setPose: setPose, setSit: setSit, animateWalker: animateWalker, blob: blob, label: label, R: R, hitTargets: hitTargets, envTex: envTex, mGoldB: mGoldB, mRobe: mRobe, pushOut: function (p, r, cols) { pushOut(p, r, cols); } });
-    var E = KK3D._ui({ applyLook: applyLook, DEFAULT_LOOK: DEFAULT_LOOK, SKINS: SKINS, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, me: me, player: player, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, hemi: hemi, ambient: ambient, sunLight: sunLight, setPose: setPose, goals: goals, narrow: narrow, goNear: goNear, getYaw: function () { return userYaw; }, setSit: setSit, snapRig: function () { snapRig(); }, getYaw: function () { return userYaw; }, setSit: setSit, setYaw: setYaw, applyTod: function (t) { applyTod(t); }, setDayGoal: function (d) { state.todGoal = d ? 1 : 0; }, getGfx: function () { return gfx; }, getSpd: function () { return spdMul; }, setSpd: function (v) { spdMul = v; try { localStorage.setItem("kk_spd", String(v)); } catch (e) {} }, setGfx: function (v) { gfx = v; try { localStorage.setItem("kk_gfx", v); } catch (e) {} applyGfx(); }, gfxInfo: function () { return { pr: curPR, dpr: dpr0, w: renderer.domElement.width, h: renderer.domElement.height }; } }, W);
+    var E = KK3D._ui({ applyLook: applyLook, DEFAULT_LOOK: DEFAULT_LOOK, SKINS: SKINS, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, me: me, player: player, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, hemi: hemi, ambient: ambient, sunLight: sunLight, setPose: setPose, goals: goals, narrow: narrow, goNear: goNear, getYaw: function () { return userYaw; }, setSit: setSit, snapRig: function () { snapRig(); }, getYaw: function () { return userYaw; }, setSit: setSit, setYaw: setYaw, setFocus: function (x, y, z) { state.focus = x == null ? null : { x: x, y: y, z: z }; }, applyTod: function (t) { applyTod(t); }, setDayGoal: function (d) { state.todGoal = d ? 1 : 0; }, getGfx: function () { return gfx; }, getSpd: function () { return spdMul; }, setSpd: function (v) { spdMul = v; try { localStorage.setItem("kk_spd", String(v)); } catch (e) {} }, setGfx: function (v) { gfx = v; try { localStorage.setItem("kk_gfx", v); } catch (e) {} applyGfx(); }, gfxInfo: function () { return { pr: curPR, dpr: dpr0, w: renderer.domElement.width, h: renderer.domElement.height }; } }, W);
     if (window.KK_MODE === "tergar" && W.tgSpawn) { me.x = W.tgSpawn.stopT[0]; me.z = W.tgSpawn.stopT[1]; me.rot = Math.PI; }
 
     function resize() {
@@ -6415,7 +6551,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         if (!me.vx && !me.vz) break;
       }
       var sp = Math.hypot(me.vx, me.vz);
-      if (sp > 0.6 && !me.ride) { if (player.pose !== "idle") player.pose = "idle"; E.cancel && E.cancel(); }
+      if (sp > 0.6 && !me.ride) { if (player.pose !== "idle" && !player.trayOn) player.pose = "idle"; E.cancel && E.cancel(); }
+      if (player.trayOn && !me.seated && !me.ride && player.pose === "idle") { player.pose = "carry"; player.poseDur = 0; }
       if (sp > 0.3) { var want = Math.atan2(me.vx, me.vz); me.rot += angDiff(me.rot, want) * (1 - Math.exp(-dt * (me.ride ? 5 : 9))); }
       me.y += ((W.cur ? W.HY : 0) + (me.sitY || 0) - me.y) * (1 - Math.exp(-dt * 14));
       player.g.position.set(me.x, me.y, me.z); player.g.rotation.y = me.rot;
@@ -6505,7 +6642,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var g = state.mode === "temple" ? goals.temple : goals.hero, kc = 1 - Math.exp(-dt * (state.mode === "temple" ? 4 : 2.2)), kt = 1 - Math.exp(-dt * (state.mode === "temple" ? 7 : 2.2));
       yawS += (userYaw - yawS) * (1 - Math.exp(-dt * 9));
       var gx, gy, gz;
-      if (state.mode === "temple") { gx = me.x; gy = me.y + 1.5; gz = me.z; } else { gx = 0; gy = goals.hero.ty; gz = 4; }
+      if (state.mode === "temple") { if (state.focus) { gx = state.focus.x; gy = state.focus.y; gz = state.focus.z; } else { gx = me.x; gy = me.y + 1.5; gz = me.z; } } else { gx = 0; gy = goals.hero.ty; gz = 4; }
       rig.tx += (gx - rig.tx) * kt; rig.ty += (gy - rig.ty) * kt; rig.tz += (gz - rig.tz) * kt;
       rig.pitch += (g.pitch - rig.pitch) * kc; rig.dist += (g.dist - rig.dist) * kc;
       if (state.mode === "hero") { autoW += ((state.drag || state.idle < 4 ? 0 : 1) - autoW) * (1 - Math.exp(-dt * 0.6)); rig.yaw = yawS + heroAuto() * autoW; }
