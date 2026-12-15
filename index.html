@@ -1682,7 +1682,20 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
     /* ---------- tiny helpers ---------- */
     function M(col, o) { o = o || {}; var m = new THREE.MeshStandardMaterial({ color: col, roughness: o.r == null ? 0.85 : o.r, metalness: o.m || 0, side: o.side || THREE.FrontSide }); if (o.e) m.emissive = new THREE.Color(o.ec == null ? col : o.ec).multiplyScalar(o.e); if (o.t) { m.transparent = true; m.opacity = o.t; } return m; }
-    function cvTex(w, h, fn, rx, ry) { var cn = document.createElement("canvas"); cn.width = w; cn.height = h; fn(cn.getContext("2d"), w, h); var t = new THREE.CanvasTexture(cn); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); } return t; }
+    /* every sign text is shrunk to fit inside its board (with a margin), so no word is ever cut off at the edges */
+    var rawFill = CanvasRenderingContext2D.prototype.fillText;
+    function fitText(g, cw) {
+      g.fillText = function (t, x, y, mw) {
+        try {
+          var a = g.textAlign, m = cw * 0.04, avail = (a === "center") ? 2 * Math.min(x, cw - x) - 2 * m : (a === "right" || a === "end") ? x - m : cw - x - m;
+          if (mw) avail = Math.min(avail, mw);
+          var tw = g.measureText(t).width;
+          if (tw > avail && avail > 20) { var f = g.font, mm = /(\d+(?:\.\d+)?)px/.exec(f); if (mm) { g.font = f.replace(mm[0], Math.max(8, Math.floor(parseFloat(mm[1]) * avail / tw * 10) / 10) + "px"); rawFill.call(g, t, x, y); g.font = f; return; } }
+        } catch (e) {}
+        return rawFill.apply(g, arguments);
+      };
+    }
+    function cvTex(w, h, fn, rx, ry) { var cn = document.createElement("canvas"); cn.width = w; cn.height = h; var cx0 = cn.getContext("2d"); fitText(cx0, w); fn(cx0, w, h); var t = new THREE.CanvasTexture(cn); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); } return t; }
     function bx(p, w, h, d, x, y, z, m) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); p.add(o); return o; }
     function cy(p, rt, rb, h, x, y, z, m, s) { var o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, s || 16), m); o.position.set(x, y, z); p.add(o); return o; }
     function sp(p, r, x, y, z, m, sx, sy, sz) { var o = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m); o.position.set(x, y, z); if (sx) o.scale.set(sx, sy, sz); p.add(o); return o; }
@@ -2272,7 +2285,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var L = -IX + 0.04, R = IX - 0.04, hp = Math.PI / 2;
       [["sakyamuni", L, -14, hp, 1.9, 2.6], ["medicine", L, -19.0, hp, 1.9, 2.6], ["vajrapani", L, -9.0, hp, 1.4, 2.2],
        ["greentara", R, -3.1, -hp, 1.9, 2.6], ["whitetara", R, -8.75, -hp, 1.9, 2.6], ["mahakala", R, -14, -hp, 1.9, 2.6], ["chenrezig", R, -19, -hp, 1.9, 2.6], ["guru", R, -23.6, -hp, 1.3, 2.3]].forEach(function (a) { thangka(2, a[0], a[1], 2.55, a[2], a[3], a[4], a[5]); });
-      thangka(2, "manjushri", -3.65, 2.5, -0.04, Math.PI, 1.3, 2.1);   /* was at -7.3 = inside the WC; now on the free wall between the lift core and the window */ thangka(2, "maitreya", 0, 2.5, -0.04, Math.PI, 1.2, 1.9);
+      thangka(2, "manjushri", 3.5, 2.5, -0.04, Math.PI, 1.3, 2.1);   /* was at -7.3 = inside the WC; now on the free wall between the lift core and the window */ thangka(2, "maitreya", 0, 2.5, -0.04, Math.PI, 1.2, 1.9);
       thangka(2, "refuge", 7.3, 2.6, -0.04, Math.PI, 1.8, 2.66); thangka(2, "lineage", IX - 0.04, 2.6, -11.35, -hp, 2.3, 3.4);
     }
 
@@ -3285,13 +3298,13 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       noOff(); var L = -IX + 0.04, R = IX - 0.04, hp = Math.PI / 2, B = -IZ + 0.1;
       function tk(f, key, wall, pos, w, h, y) { var x = wall === "L" ? L : wall === "R" ? R : pos, z = wall === "B" ? B : wall === "F" ? -0.04 : pos, ry = wall === "L" ? hp : wall === "R" ? -hp : wall === "F" ? Math.PI : 0; thangka(f, key, x, y || 2.55, z, ry, w, h, 1.15); }
       // floor 1
-      tk(1, "medicine", "L", -14, 1.9, 2.6); tk(1, "whitetara", "L", -19.0, 1.2, 1.65, 2.6); tk(1, "amitabha", "L", -23.6, 1.0, 1.4, 2.65); tk(1, "greentara", "R", -19, 1.9, 2.6); tk(1, "chenrezig", "L", -9.0, 1.3, 2.3); tk(1, "maitreya", "F", -3.0, 1.4, 2.2); tk(1, "vajrapani", "F", 3.0, 1.4, 2.2);
+      tk(1, "medicine", "L", -14, 1.9, 2.6); tk(1, "whitetara", "L", -19.0, 1.2, 1.65, 2.6); tk(1, "amitabha", "L", -23.6, 1.0, 1.4, 2.65); tk(1, "greentara", "R", -19, 1.9, 2.6); tk(1, "chenrezig", "L", -9.0, 1.3, 2.3); tk(1, "maitreya", "F", 5.6, 1.4, 2.2); tk(1, "vajrapani", "F", 3.0, 1.4, 2.2);
       // floor 3
-      tk(3, "sakyamuni", "B", 2.9, 1.4, 2.2); tk(3, "mahakala", "L", -19.0, 1.9, 2.6); tk(3, "guru", "F", -3.55, 1.3, 2.1); tk(3, "greentara", "L", -23.7, 1.3, 2.3); tk(3, "whitetara", "B", 5.6, 1.5, 2.3);
+      tk(3, "sakyamuni", "B", 2.9, 1.4, 2.2); tk(3, "mahakala", "L", -19.0, 1.9, 2.6); tk(3, "guru", "F", 3.45, 1.3, 2.1); tk(3, "greentara", "L", -23.7, 1.3, 2.3); tk(3, "whitetara", "B", 5.6, 1.5, 2.3);
       // floor 4
       tk(4, "manjushri", "L", -14, 1.9, 2.6); tk(4, "chenrezig", "L", -19.0, 1.9, 2.6); tk(4, "amitabha", "L", -23.5, 1.3, 2.3); tk(4, "refuge", "B", -6.4, 2.0, 3.0, 2.7);
       // floor 5 (taller walls)
-      tk(5, "sakyamuni", "L", -14, 1.9, 2.8, 4.3); tk(5, "medicine", "L", -6.3, 1.9, 2.8, 4.3); tk(5, "vajrapani", "R", -9, 1.9, 2.8, 4.3); tk(5, "mahakala", "R", -14, 1.9, 2.8, 4.3); tk(5, "guru", "R", -19, 1.9, 2.8, 4.3); tk(5, "lineage", "B", 0.0, 2.0, 3.0, 4.0); tk(5, "refuge", "B", -3.2, 1.9, 3.0, 4.0);
+      tk(5, "sakyamuni", "L", -9.4, 1.9, 2.8, 4.3); tk(5, "medicine", "L", -6.3, 1.9, 2.8, 4.3); tk(5, "vajrapani", "R", -9, 1.9, 2.8, 4.3); tk(5, "mahakala", "R", -14, 1.9, 2.8, 4.3); tk(5, "guru", "R", -19, 1.9, 2.8, 4.3); tk(5, "lineage", "B", 0.0, 2.0, 3.0, 4.0); tk(5, "refuge", "B", -3.2, 1.9, 3.0, 4.0);
     }
     hangMoreThangkas();
     /* ---- a water dispenser on every floor: standing cabinet with a blue bottle on top, hot (red) and cold (blue) taps, drip tray and a stack of paper cups ---- */
@@ -3331,7 +3344,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       namkha(gN, 2.4, 0.9, -10.8, 0.62, 0.1); namkha(gN, 3.4, 0.9, -10.6, 0.5, -0.2); namkha(gN, 4.1, 0.9, -11.0, 0.42, 0.3);
       [[2.8, -10.3, 0xc83030], [3.0, -10.3, 0x2a5aa8], [3.2, -10.3, 0xf0c030], [3.0, -11.3, 0x2a8a5a], [3.3, -11.3, 0xf2f2e8]].forEach(function (q) { cy(gN, 0.05, 0.05, 0.1, q[0], 0.94, q[1], M(q[2]), 10); });
       [[2.0, -11.5], [3.6, -11.5]].forEach(function (q) { bx(gN, 0.5, 0.05, 0.4, q[0], 0.88, q[1], mCard); });
-      rc(4, -7.4, -4.6, -12.7, -11.3); st(4, "namkha", -6.0, -10.1, 1.7, -6.0, -12.0);
+      rc(4, -7.4, -4.6, -12.7, -11.3); st(4, "namkha", -6.0, -10.1, 1.7, -6.0, -12.0); st(4, "namkha", -6.0, -13.9, 1.7, -6.0, -12.0);   /* and from the other side of the table */
       // learning corner for the eight offering hand mudras (floor 4)
       (function () {
         var mx = -6.0, mz = -20.0, mWo = M(0x7a4a2a, { r: 0.7 }), mRug = M(0x8a1c28, { r: 0.95 });
@@ -4425,10 +4438,19 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var orb = sp(sh, 0.45, 2.4, 7.2, 0.4, new THREE.MeshBasicMaterial({ color: 0x7dffb0 }), 1, 1, 1); var halo = sp(sh, 0.9, 2.4, 7.2, 0.4, new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.25, depthWrite: false }), 1, 1, 1);
       W.tick.push(function (dt, t) { var k = 1 + Math.sin(t * 3) * 0.18; halo.scale.set(k, k, k); halo.material.opacity = 0.18 + 0.12 * Math.sin(t * 3); });
       pl(sh, 3.4, 0.7, 0, 2.2, 0.0, new THREE.MeshBasicMaterial({ map: board(label, 3.4, 0.7, "#1b6a44", "#fff", "bold 52px Arial") })).rotation.y = Math.PI;
+      /* lights: glowing roof edge, string of chasing bulbs, sign spot, warm pool of light on the pavement */
+      bx(sh, 3.2, 0.05, 0.05, 0, 2.52, 0.68, new THREE.MeshBasicMaterial({ color: 0xbaffd0 })); bx(sh, 2.9, 0.04, 0.04, 0, 2.5, -0.5, new THREE.MeshBasicMaterial({ color: 0xbaffd0 }));
+      bx(sh, 2.4, 0.03, 0.3, 0, 2.52, -0.2, new THREE.MeshBasicMaterial({ color: 0xfff1c8 }));
+      var bulbs = []; for (var bi = 0; bi < 9; bi++) { var bl = sp(sh, 0.065, -1.55 + bi * 0.3875, 2.42 - Math.sin(bi / 8 * Math.PI) * -0.08, 0.7, new THREE.MeshBasicMaterial({ color: 0xffd36a }), 1, 1, 1); bulbs.push(bl); }
+      [0, 1].forEach(function (k) { var sx = 2.4 + (k ? 1.1 : -1.1); sp(sh, 0.09, sx, 4.95, 0.9, new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), 1, 1, 1); });
+      var pool = new THREE.Mesh(new THREE.CircleGeometry(2.6, 40), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.2, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.03, 1.2); sh.add(pool);
+      var pool2 = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.5, 40), new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.35, depthWrite: false })); pool2.rotation.x = -Math.PI / 2; pool2.position.set(0, 0.035, 1.2); sh.add(pool2);
+      var ol = new THREE.PointLight(0xffe2a8, 0, 12, 1.5); ol.position.set(0, 2.3, 1.0); sh.add(ol);
+      W.tick.push(function (dt, t) { for (var q = 0; q < bulbs.length; q++) { var on = ((Math.floor(t * 4) + q) % 3) !== 0; bulbs[q].material.color.setHex(on ? 0xffd36a : 0x7a5a1c); } pool2.material.opacity = 0.3 + 0.15 * Math.sin(t * 2.4); ol.intensity = (W.lampLight && W.lampLight.intensity > 0) ? 9 : 3; });
       hit(sh, 0, id, 3.4, 2.8, 1.6, 0, 1.4, 0);
       return sh;
     }
-    if (window.KK_MODE !== "tergar") { ojekStop(12.0, FL + 2.0, "tg_stop", "OJEK ONLINE", "Ride home · Pulang"); st(0, "tg_stop", 12.0, FL + 3.8, 2.4, 12.0, FL + 2.0); }
+    if (window.KK_MODE !== "tergar") { ojekStop(18.0, FL + 2.0, "tg_stop", "OJEK ONLINE", "Ride home · Pulang"); st(0, "tg_stop", 18.0, FL + 3.8, 2.4, 18.0, FL + 2.0); }
     /* =========================================================== TERGAR MEDITATION CENTER JAKARTA (about 260 m east of ERDI along the road) */
     if (window.KK_MODE === "tergar") (function () {
       var TX = 260, SZ0 = -25.7, SZ1 = FL + 0.3; W.TX = TX;
@@ -5772,8 +5794,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       toast(h.crewName + t(" has noticed your merit is low and comes to talk to you.", " melihat pahala Anda rendah dan datang berbicara dengan Anda."), 3800);
       var wd = setTimeout(function () { if (h.bw) h.bw.stuck = 99; }, 14000), txt = SCOLD[(Math.random() * SCOLD.length) | 0];
       W.blessGo(h, tx, tz, Math.atan2(me.x - tx, me.z - tz), function () {
-        clearTimeout(wd); faceTo(h.x, h.z); sfx.bowl(); c.setPose(h, "carry", 5); say(h, "🙏 " + t(txt[0], txt[1]), 7000); c.setPose(player, "bow", 3);
-        setTimeout(function () { var wy = WAYS[(Math.random() * WAYS.length) | 0]; say(h, t("Your merit: ", "Pahala Anda: ") + merit + " 🙏 " + t(wy[0], wy[1]), 7500); sparkle(me.x, me.y + 2.0, me.z, 8, 0.4, 0.8); }, 7400);
+        clearTimeout(wd); faceTo(h.x, h.z); sfx.bowl(); c.setPose(h, "carry", 5); say(h, "🙏 " + t(txt[0], txt[1]), 9000, { max: 400, lines: 5 }); c.setPose(player, "bow", 3);
+        setTimeout(function () { var wy = WAYS[(Math.random() * WAYS.length) | 0]; say(h, t("Your merit: ", "Pahala Anda: ") + merit + " 🙏 " + t(wy[0], wy[1]), 9000, { max: 400, lines: 5 }); sparkle(me.x, me.y + 2.0, me.z, 8, 0.4, 0.8); }, 7400);
         setTimeout(function () { W.blessEnd(h); blessBusy = false; pjRefresh(); nextScold = Date.now() + 180000; }, 15500);
       });
       return true;
@@ -6157,11 +6179,16 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function killBubble(b) { var bi = E.bubMeshes.indexOf(b.sp); if (bi >= 0) E.bubMeshes.splice(bi, 1); b.p.g.remove(b.sp); b.sp.material.map.dispose(); b.sp.material.dispose(); }
     function say(p, text, ms, opt) {
       if (!p || !p.g || !text) return; text = String(text).replace(/\s+/g, " ").trim(); opt = opt || {}; var cut = false, lim = opt.max || 90, maxL = opt.lines || 4;
+      var orig = text;
       if (text.length > lim) { text = text.slice(0, lim); text = text.replace(/\s+\S*$/, "") + "…"; cut = true; } if (!text) return;
       for (var i = bubbles.length - 1; i >= 0; i--) if (bubbles[i].p === p) { killBubble(bubbles[i]); bubbles.splice(i, 1); }
       var cn = document.createElement("canvas"), g = cn.getContext("2d"), fs = 34, maxW = 400; g.font = "600 " + fs + "px system-ui, sans-serif";
       var words = text.split(" "), lines = [], cur = "";
       words.forEach(function (w) { var tryL = cur ? cur + " " + w : w; if (g.measureText(tryL).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tryL; }); if (cur) lines.push(cur); if (lines.length > maxL) { lines = lines.slice(0, maxL); cut = true; var ll = lines[maxL - 1]; lines[maxL - 1] = ll.replace(/[….\s]+$/, "") + "…"; }
+      if (cut && !opt.tap && p !== player) {   /* anything that did not fit: tap the bubble to read it all in a window */
+        opt = { max: opt.max, lines: opt.lines, hint: "👆 " + t("tap to read all", "ketuk untuk baca semua"), tap: function () { if (panelOpenNow() || E.busy) return; var w = openCard("<h3>💬 " + esc(p.name || "") + '</h3><div class="kk-lines"><p>' + esc(orig) + '</p></div><div class="kk-btns"><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div>"); w.querySelector(".kk-x").addEventListener("click", closePanel); } };
+        ms = Math.max(ms || 4500, 14000);
+      }
       if (opt.hint) lines.push(opt.hint);
       var tw = 0; lines.forEach(function (l) { tw = Math.max(tw, g.measureText(l).width); });
       var W2 = Math.ceil(tw + 44), H2 = lines.length * 44 + 40, TH = 20, NL = lines.length; cn.width = W2 + 8; cn.height = H2 + TH + 8; g = cn.getContext("2d");
