@@ -1226,6 +1226,8 @@ window.KK_DEFAULTS.sounds = {};
     { id: "sakyamuni", label: "Sakyamuni picture (3D center)", key: "sakyamuni" },
     { id: "sounds", label: "🎵 Sounds & songs", custom: openSounds },
     { id: "payments", label: "Payment notices", custom: openPayments },
+    { g: "Visitors" },
+    { id: "visitors", label: "👥 Visitor counter", custom: openVisitors },
     { g: "Account" },
     { id: "account", label: "Password & sign out", custom: openAccount }
   ];
@@ -1615,6 +1617,30 @@ window.KK_DEFAULTS.sounds = {};
       } else w = await sb.from("payments").update({ status: st }).eq("id", id);
       if (w.error) toast(errText(w.error), true); else { toast("Done."); openPayments(); }
     };
+  }
+
+  /* ---------- visitor counter (kept 30 days, admins only) ---------- */
+  async function openVisitors() {
+    ctx.root = null;
+    panel.innerHTML = "<p>Loading…</p>";
+    var r = await sb.from("visit_log").select("*").order("last_at", { ascending: false }).limit(5000);
+    if (r.error) { panel.innerHTML = '<p class="msg">' + esc(errText(r.error)) + "</p>"; return; }
+    var rows = r.data || [], by = {}, today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), tv = 0, tips = {}, days = {};
+    rows.forEach(function (x) {
+      var o = by[x.ip] || (by[x.ip] = { ip: x.ip, visits: 0, days: 0, first: x.first_at, last: x.last_at, ua: x.ua });
+      o.visits += x.visits; o.days++; if (x.first_at < o.first) o.first = x.first_at; if (x.last_at > o.last) { o.last = x.last_at; o.ua = x.ua || o.ua; }
+      days[x.day] = (days[x.day] || 0) + x.visits; if (x.day === today) { tv += x.visits; tips[x.ip] = 1; }
+    });
+    var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.last < b.last ? 1 : -1; });
+    var total = list.reduce(function (n, o) { return n + o.visits; }, 0);
+    function dev(ua) { ua = ua || ""; return /iPhone|iPad/.test(ua) ? "iPhone/iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : ua ? "Other" : "-"; }
+    var dk = Object.keys(days).sort().reverse().slice(0, 14);
+    panel.innerHTML = "<h1>Visitor counter</h1><p class='notice'>Each visit (one per browser session) is counted by IP address. The same IP is counted again and again as the same visitor. Data older than <b>30 days</b> is deleted automatically. Only admins can see this page.</p>" +
+      "<div class='records'><div class='pay'><div class='pay-top'><b>Today</b></div><div><b>" + tv + "</b> visits from <b>" + Object.keys(tips).length + "</b> different IP addresses</div></div>" +
+      "<div class='pay'><div class='pay-top'><b>Last 30 days</b></div><div><b>" + total + "</b> visits from <b>" + list.length + "</b> different IP addresses</div></div></div>" +
+      "<h2>Visits per day</h2><div class='muted'>" + (dk.map(function (d) { return esc(d) + ": <b>" + days[d] + "</b>"; }).join(" &nbsp;·&nbsp; ") || "No visits yet.") + "</div>" +
+      "<h2>IP addresses</h2>" + (list.length ? "<div style='overflow-x:auto'><table style='width:100%;border-collapse:collapse;font-size:14px'><tr style='text-align:left'><th>IP address</th><th>Visits</th><th>Days</th><th>First</th><th>Last</th><th>Device</th></tr>" +
+      list.map(function (o) { return "<tr style='border-top:1px solid #ddd'><td>" + esc(o.ip) + "</td><td><b>" + o.visits + "</b></td><td>" + o.days + "</td><td>" + esc(new Date(o.first).toLocaleString()) + "</td><td>" + esc(new Date(o.last).toLocaleString()) + "</td><td>" + esc(dev(o.ua)) + "</td></tr>"; }).join("") + "</table></div>" : '<p class="muted">No visits recorded yet.</p>');
   }
 
   async function openAccount() {

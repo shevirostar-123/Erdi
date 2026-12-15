@@ -8992,6 +8992,8 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
 
   (async function init() {
     state = await KK.loadAll();
+    /* visitor counter: one count per browser session; the server reads the IP address and keeps it for 30 days (visible in the admin page only) */
+    try { if (KK.sb && !sessionStorage.getItem("kk_visit")) { sessionStorage.setItem("kk_visit", "1"); KK.sb.rpc("log_visit", { p_ua: navigator.userAgent }).then(function () {}, function () {}); } } catch (e) {}
     renderAll();
     route(); initDone = true;
     initView();
