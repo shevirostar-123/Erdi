@@ -3180,14 +3180,14 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       /* wall-mounted TV on the wall of private puja room 1, facing the lounge */
       (function () {
         var tvx = 4.5, tvz = -3.6, tvy = 1.75, dk = M(0x14141a, { r: 0.4 });
-        bx(g, 0.09, 1.02, 1.62, tvx, tvy, tvz, dk);
+        bx(g, 0.09, 1.326, 2.106, tvx, tvy, tvz, dk);
         /* the screen is a live canvas: erdi_ui.js paints the current events and then the gallery photos onto it */
         var tvCv = document.createElement("canvas"); tvCv.width = 1024; tvCv.height = 640; var tq = tvCv.getContext("2d");
         var tgr = tq.createLinearGradient(0, 0, 1024, 640); tgr.addColorStop(0, "#2a1146"); tgr.addColorStop(1, "#6a1a2a"); tq.fillStyle = tgr; tq.fillRect(0, 0, 1024, 640);
         tq.fillStyle = "#fff3da"; tq.textAlign = "center"; tq.font = "bold 70px Georgia"; tq.fillText("ERDI Karma Kagyu Center", 512, 330);
         var tvTex = new THREE.CanvasTexture(tvCv); tvTex.anisotropy = 4; if (THREE.SRGBColorSpace) tvTex.colorSpace = THREE.SRGBColorSpace; W.tvCanvas = tvCv; W.tvTex = tvTex;
-        pl(g, 1.5, 0.9375, tvx - 0.05, tvy, tvz, new THREE.MeshBasicMaterial({ map: tvTex, toneMapped: false }), -Math.PI / 2);
-        var tg = glow(g, 2.2, tvx - 0.3, tvy, tvz, 0.18); W.tick.push(function (dt, t) { tg.material.opacity = 0.16 + Math.sin(t * 1.5) * 0.04; });
+        pl(g, 1.95, 1.219, tvx - 0.05, tvy, tvz, new THREE.MeshBasicMaterial({ map: tvTex, toneMapped: false }), -Math.PI / 2);
+        var tg = glow(g, 2.86, tvx - 0.3, tvy, tvz, 0.18); W.tick.push(function (dt, t) { tg.material.opacity = 0.16 + Math.sin(t * 1.5) * 0.04; });
       })();
       noOff();
     })();
