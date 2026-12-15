@@ -7846,12 +7846,13 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
 
   /* ---------- content ---------- */
   function lineage() { return [
+    { ic: "💎", n: "Dorje Chang", r: T("Vajradhara, the primordial Buddha", "Vajradhara, Buddha primordial"), d: T("The primordial Buddha, the source from which the Kagyu teachings first flow. The lineage begins with him, and passes to Tilopa as a direct transmission.", "Buddha primordial, sumber mengalirnya ajaran Kagyu. Silsilah dimulai dari beliau, lalu diteruskan kepada Tilopa sebagai transmisi langsung.") },
     { ic: "🏔️", n: "Tilopa", r: T("Indian mahasiddha", "Mahasiddha India"), d: T("An Indian yogi who received the teachings directly in meditation. He is the source of the lineage's Mahamudra, the 'great seal' that points straight at the nature of mind.", "Yogi India yang menerima ajaran langsung dalam meditasi. Ia sumber Mahamudra dalam garis silsilah ini, 'cap agung' yang menunjuk langsung pada hakikat batin.") },
     { ic: "📿", n: "Naropa", r: T("Scholar turned yogi", "Cendekiawan menjadi yogi"), d: T("Tilopa's chief student. He gave up a great monastic university to follow his teacher, and is remembered for the Six Yogas of Naropa.", "Murid utama Tilopa. Ia meninggalkan universitas monastik besar untuk mengikuti gurunya, dan dikenang lewat Enam Yoga Naropa.") },
     { ic: "📜", n: "Marpa", r: T("The Translator", "Sang Penerjemah"), d: T("A Tibetan householder who made the dangerous journey to India, studied with Naropa, and carried the teachings home to Tibet in the 11th century.", "Perumah tangga Tibet yang menempuh perjalanan berbahaya ke India, belajar pada Naropa, dan membawa ajaran itu pulang ke Tibet pada abad ke-11.") },
     { ic: "🎶", n: "Milarepa", r: T("Yogi and poet", "Yogi dan penyair"), d: T("Marpa's student. After years of hard retreat in mountain caves he reached realization in one lifetime, and taught through his famous songs.", "Murid Marpa. Setelah bertahun-tahun retret keras di gua pegunungan, ia mencapai realisasi dalam satu kehidupan, dan mengajar lewat nyanyian-nyanyiannya yang terkenal.") },
     { ic: "🩺", n: "Gampopa", r: T("Physician and monk", "Tabib dan biksu"), d: T("Milarepa's student. He joined the yogi's meditation with the discipline and study of the monastery, and wrote 'The Jewel Ornament of Liberation'.", "Murid Milarepa. Ia menyatukan meditasi sang yogi dengan disiplin dan studi biara, dan menulis 'Permata Hiasan Pembebasan'.") },
-    { ic: "👑", n: "Dusum Khyenpa", r: T("The 1st Karmapa", "Karmapa ke-1"), d: T("Gampopa's student, who founded the Karma Kagyu. The Karmapas are said to be the first lineage of consciously reincarnating teachers in Tibet, and the line continues to this day.", "Murid Gampopa yang mendirikan Karma Kagyu. Para Karmapa dikatakan sebagai garis guru reinkarnasi sadar yang pertama di Tibet, dan garis ini berlanjut hingga kini.") }
+    { ic: "👑", n: "Karmapa", r: T("The first and the seventeenth", "Yang pertama dan yang ketujuh belas"), d: T("Dusum Khyenpa (1110–1193), the 1st Karmapa, was Gampopa's student and founded the Karma Kagyu. The Karmapas are said to be the first lineage of consciously reincarnating teachers in Tibet.\nOgyen Trinley Dorje is the 17th Karmapa, the latest in this unbroken line that continues to this day.", "Dusum Khyenpa (1110–1193), Karmapa ke-1, adalah murid Gampopa yang mendirikan Karma Kagyu. Para Karmapa dikatakan sebagai garis guru pertama di Tibet yang menitis kembali dengan penuh kesadaran.\nOgyen Trinley Dorje adalah Karmapa ke-17, yang terbaru dalam garis tak terputus ini yang berlanjut hingga hari ini.") }
   ]; }
   function practices() { return [
     { ic: "🌌", n: "Mahamudra", r: T("The great seal", "Cap agung"), d: T("Looking directly at the mind itself: calm, clear and open. This is the heart of the Kagyu path, passed on from Tilopa.", "Memandang batin itu sendiri secara langsung: tenang, jernih dan terbuka. Inilah inti jalan Kagyu, yang diturunkan dari Tilopa.") },
@@ -7876,7 +7877,7 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
       for (k = 0; k < items.length; k++) chips.children[k].classList.toggle("next", k === nxt);
       if (o.cumulative) { var m = maxLit(); chips.style.setProperty("--fill", Math.round((m / (items.length - 1)) * 100) + "%"); for (k = 0; k <= m; k++) chips.children[k].classList.add("lit"); }
       card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
-      card.innerHTML = "<h3>" + (o.noIcon ? "" : it.ic + " ") + esc(it.n) + '</h3><p class="r">' + esc(it.r) + "</p><p>" + esc(it.d) + "</p>";
+      card.innerHTML = "<h3>" + (o.noIcon ? "" : it.ic + " ") + esc(it.n) + '</h3><p class="r">' + esc(it.r) + "</p>" + String(it.d).split("\n").map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("");
       burstAt(chips.children[i], 16);
     }
     function maxLit() { var m = 0; for (var k in lit) if (+k > m) m = +k; return m; }
@@ -8079,10 +8080,10 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
     var out = [], thread = sid === "thread", nodes = (thread && ln && Array.isArray(ln.nodes)) ? ln.nodes : [];
     [["vajradhara", "dorje chang"], ["tilopa"], ["naropa"], ["marpa"], ["milarepa"], ["gampopa"]].forEach(function (keys) {
       var nd = nodes.filter(function (x) { var nm = String(x && x.name || "").toLowerCase(); return x && x.image && keys.some(function (k) { return nm.indexOf(k) >= 0; }); })[0];
-      if (nd) out.push({ tab: keys[0] === "vajradhara" ? null : ["tilopa", "naropa", "marpa", "milarepa", "gampopa"].indexOf(keys[0]), img: nd.image, n: /vajradhara/i.test(nd.name) ? "Dorje Chang (Vajradhara)" : nd.name, r: (nd.role && typeof nd.role === "object" ? T(nd.role.en, nd.role.id) : (nd.role || "")) + (nd.years ? " · " + nd.years : "") });
+      if (nd) out.push({ tab: ["vajradhara", "tilopa", "naropa", "marpa", "milarepa", "gampopa"].indexOf(keys[0]), img: nd.image, n: /vajradhara/i.test(nd.name) ? "Dorje Chang (Vajradhara)" : nd.name, r: (nd.role && typeof nd.role === "object" ? T(nd.role.en, nd.role.id) : (nd.role || "")) + (nd.years ? " · " + nd.years : "") });
     });
     (thread && Array.isArray(k.list) ? k.list : []).filter(function (p) { return p && p.image && (+p.n === 1 || +p.n === 17); }).sort(function (x, y) { return (+x.n || 0) - (+y.n || 0); }).forEach(function (p) {
-      out.push({ tab: +p.n === 1 ? 5 : null, img: p.image, n: p.name || "", r: (p.n ? T(ord(p.n) + " Karmapa", "Karmapa ke-" + p.n) : "") + (p.years ? " · " + p.years : "") });
+      out.push({ tab: 6, img: p.image, n: p.name || "", r: (p.n ? T(ord(p.n) + " Karmapa", "Karmapa ke-" + p.n) : "") + (p.years ? " · " + p.years : "") });
     });
     ((it && Array.isArray(it["photos_" + sid])) ? it["photos_" + sid] : []).forEach(function (p) {          /* photos added by the center in Admin > Intro */
       if (p && p.image) out.push({ img: p.image, n: p.caption && typeof p.caption === "object" ? T(p.caption.en || "", p.caption.id || p.caption.en || "") : String(p.caption || ""), r: "" });
