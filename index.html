@@ -8671,7 +8671,7 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
   }
   function attach(promise, enter) { attached = Promise.resolve(promise); enterFn = enter; tryEnter(); }
 
-  function replay(enter) { if (root) return; start(); attach(Promise.resolve(true), enter); }
+  function replay(enter) { if (root) return; epicSeen = false; epicT.forEach(clearTimeout); epicT = []; start(); attach(Promise.resolve(true), enter); }
   window.KKIntro = { start: start, attach: attach, replay: replay, active: false };
 })();
 
