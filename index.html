@@ -613,6 +613,43 @@ body.home3d .nav:not(.solid) { background: linear-gradient(rgba(8, 6, 22, .72), 
 .cr-list p { margin: 0 0 .3rem; max-width: 64ch; }
 .cr-list a { color: var(--maroon-2); word-break: break-all; }
 
+/* puja books: chooser and reader with an opening cover and turning pages */
+.kkb-pick{display:grid;gap:8px;margin-top:10px}
+.kkb-pick button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px}
+.kkb-pick i{display:block;width:30px;height:42px;border-radius:3px 6px 6px 3px;border:1px solid #20120a;box-shadow:2px 2px 0 rgba(0,0,0,.35);flex:none}
+.kk-panel .kk-card:has(.kkb){width:min(900px,100%);padding:14px 16px;overflow:hidden}
+.kkb{--pw:min(40vw,330px);--ph:calc(var(--pw) * var(--r));text-align:center}
+.kkb-stage{perspective:1600px;height:calc(var(--ph) + 20px);display:flex;justify-content:center;align-items:center;margin-bottom:10px}
+.kkb-book{position:relative;width:calc(var(--pw) * 2);height:var(--ph);transform:translateX(calc(var(--pw) / -2));transition:transform .9s ease;transform-style:preserve-3d}
+.kkb-book.open{transform:translateX(0)}
+.kkb-right{position:absolute;left:50%;top:0;width:50%;height:100%;background:#f4ead0;color:#2a1a10;border-radius:0 8px 8px 0;box-shadow:inset 8px 0 14px -8px rgba(0,0,0,.35),3px 4px 12px rgba(0,0,0,.45);border:2px solid var(--bc);border-left:none;overflow:hidden}
+.kkb-pg{position:absolute;inset:0;padding:12px 14px 26px;overflow:auto;text-align:left;font:.84rem/1.4 Georgia,serif}
+.kkb-pg h4{margin:0 0 4px;font:700 1rem/1.2 Georgia,serif;color:#7a1f2b}
+.kkb-zh{font-size:.85rem;color:#7a1f2b;margin-bottom:6px}
+.kkb-tib{font-style:italic;color:#6a3a0a;background:rgba(217,164,65,.18);border-left:3px solid #c9953a;padding:5px 8px;margin:6px 0;border-radius:4px}
+.kkb-tr{margin:6px 0}.kkb-tr b{display:block;font:600 .68rem/1 system-ui,sans-serif;letter-spacing:.04em;color:#8a6a3a;margin-bottom:2px}
+.kkb-num{position:absolute;bottom:6px;left:0;right:0;font:.7rem system-ui,sans-serif;color:#8a6a3a;text-align:center;pointer-events:none}
+.kkb-cover{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.4,.1,.2,1);cursor:pointer}
+.kkb-book.open .kkb-cover{transform:rotateY(-180deg);cursor:default}
+.kkb-front,.kkb-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:0 8px 8px 0;border:2px solid #20120a;box-sizing:border-box}
+.kkb-front{background:linear-gradient(100deg,rgba(0,0,0,.35),rgba(255,255,255,.08) 8%,rgba(0,0,0,0) 30%),var(--bc);color:#f6dc9a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:3px 4px 12px rgba(0,0,0,.5);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.kkb-front::before{content:"";position:absolute;inset:8px;border:2px solid #d9a441;border-radius:0 4px 4px 0;opacity:.8;pointer-events:none}
+.kkb-front img{width:var(--es);aspect-ratio:1;object-fit:contain;border-radius:50%}
+.kkb-front b{font:700 1.15rem Georgia,serif}.kkb-front span{font:.95rem Georgia,serif;text-align:center;padding:0 10px}
+.kkb-back{background:#efe2c2;color:#2a1a10;transform:rotateY(180deg);border-radius:8px 0 0 8px;padding:12px 12px 8px;text-align:left;overflow:auto;border-color:var(--bc);box-shadow:inset -8px 0 14px -8px rgba(0,0,0,.3)}
+.kkb-back h4{margin:0 0 6px;font:700 .95rem Georgia,serif;color:#7a1f2b}
+.kkb-back ol{margin:0;padding-left:1.1em;font:.82rem/1.5 Georgia,serif}
+.kk-card .kkb-back button{background:none;border:0;padding:1px 0;color:#2a1a10;text-align:left;font:inherit;cursor:pointer}
+.kk-card .kkb-back button.on,.kk-card .kkb-back button:hover{color:#a8261f;font-weight:700;background:none}
+.kkb-leaf{position:absolute;inset:0;transform-origin:left center;background:#f4ead0;z-index:3;backface-visibility:hidden;box-shadow:-4px 0 10px rgba(0,0,0,.25)}
+.kkb-leaf.fwd{animation:kkbF .6s ease-in forwards}.kkb-leaf.bwd{animation:kkbB .6s ease-out forwards}
+@keyframes kkbF{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes kkbB{from{transform:rotateY(-180deg)}to{transform:rotateY(0)}}
+.kkb-ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.kkb-langs{display:inline-flex;gap:4px}
+.kk-card .kkb-langs button{padding:7px 9px}
+@media (max-width:700px){.kkb{--pw:min(78vw,330px)}.kkb-book.open{transform:translateX(calc(var(--pw) / -2))}.kkb-back{display:none}}
+
 </style>
 </head>
 <body>
@@ -1477,7 +1514,7 @@ window.KK_DEFAULTS.sounds = {};
     if (!document.getElementById("kkMusCss")) { var cs = document.createElement("style"); cs.id = "kkMusCss"; cs.textContent =
       ".kk-mpick{position:fixed;z-index:99999;width:min(320px,92vw);max-height:70vh;overflow:auto;background:#1c1418;color:#f4e9d6;border:1px solid #d9a441;border-radius:14px;padding:.8rem .9rem;box-shadow:0 12px 40px rgba(0,0,0,.5);font:15px/1.35 system-ui,sans-serif}" +
       ".kk-mpick h4{margin:0 0 .5rem;font-size:1rem;color:#f2b84b}.kk-mpick label{display:flex;gap:.55rem;align-items:center;padding:.45rem .3rem;border-radius:8px;cursor:pointer}.kk-mpick label:hover{background:rgba(217,164,65,.14)}" +
-      ".kk-mpick small{display:block;color:#bfae98;margin-top:.5rem}input.kkv{pointer-events:auto;touch-action:none;-webkit-appearance:none;appearance:none;width:84px;height:18px;background:transparent;vertical-align:middle;cursor:pointer;accent-color:#f2b84b;margin:0 .2rem}input.kkv::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,#f2b84b,rgba(242,184,75,.35))}input.kkv::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5px;border-radius:50%;background:#ffe9a8;border:1px solid #b8862b;box-shadow:0 0 8px rgba(242,184,75,.7)}input.kkv::-moz-range-track{height:5px;border-radius:5px;background:rgba(242,184,75,.5)}input.kkv::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#ffe9a8;border:1px solid #b8862b}#kkVolPill{position:fixed;left:14px;bottom:14px;z-index:9000;display:flex;align-items:center;gap:.25rem;padding:.2rem .65rem .2rem .25rem;border-radius:99px;border:1px solid #d9a441;background:rgba(28,20,24,.88);backdrop-filter:blur(6px)}#kkVolPill[hidden]{display:none}#kkVolPill .pb{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:#f2b84b;font-size:18px;cursor:pointer}#kkMusFab{position:fixed;left:14px;bottom:14px;z-index:9000;width:44px;height:44px;border-radius:50%;border:1px solid #d9a441;background:rgba(28,20,24,.85);color:#f2b84b;font-size:20px;cursor:pointer}"; document.head.appendChild(cs); }
+      ".kk-mpick small{display:block;color:#bfae98;margin-top:.5rem}input.kkv{pointer-events:auto;touch-action:none;-webkit-appearance:none;appearance:none;width:84px;height:18px;background:transparent;vertical-align:middle;cursor:pointer;accent-color:#f2b84b;margin:0 .2rem}input.kkv::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,#f2b84b,rgba(242,184,75,.35))}input.kkv::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5px;border-radius:50%;background:#ffe9a8;border:1px solid #b8862b;box-shadow:0 0 8px rgba(242,184,75,.7)}input.kkv::-moz-range-track{height:5px;border-radius:5px;background:rgba(242,184,75,.5)}input.kkv::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#ffe9a8;border:1px solid #b8862b}#kkVolPill{position:fixed;left:14px;bottom:74px;z-index:9000;display:flex;align-items:center;gap:.25rem;padding:.2rem .65rem .2rem .25rem;border-radius:99px;border:1px solid #d9a441;background:rgba(28,20,24,.88);backdrop-filter:blur(6px)}#kkVolPill[hidden]{display:none}#kkVolPill .pb{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:#f2b84b;font-size:18px;cursor:pointer}#kkMusFab{position:fixed;left:14px;bottom:14px;z-index:9000;width:44px;height:44px;border-radius:50%;border:1px solid #d9a441;background:rgba(28,20,24,.85);color:#f2b84b;font-size:20px;cursor:pointer}"; document.head.appendChild(cs); }
   }
   var picker = null;
   function closePicker() { if (picker) { picker.remove(); picker = null; document.removeEventListener("pointerdown", outside, true); } }
@@ -2285,7 +2322,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var L = -IX + 0.04, R = IX - 0.04, hp = Math.PI / 2;
       [["sakyamuni", L, -14, hp, 1.9, 2.6], ["medicine", L, -19.0, hp, 1.9, 2.6], ["vajrapani", L, -9.0, hp, 1.4, 2.2],
        ["greentara", R, -3.1, -hp, 1.9, 2.6], ["whitetara", R, -8.75, -hp, 1.9, 2.6], ["mahakala", R, -14, -hp, 1.9, 2.6], ["chenrezig", R, -19, -hp, 1.9, 2.6], ["guru", R, -23.6, -hp, 1.3, 2.3]].forEach(function (a) { thangka(2, a[0], a[1], 2.55, a[2], a[3], a[4], a[5]); });
-      thangka(2, "manjushri", 3.5, 2.5, -0.04, Math.PI, 1.3, 2.1);   /* was at -7.3 = inside the WC; now on the free wall between the lift core and the window */ thangka(2, "maitreya", 0, 2.5, -0.04, Math.PI, 1.2, 1.9);
+      thangka(2, "manjushri", -2.0, 2.5, -0.04, Math.PI, 1.3, 2.1);   /* was at -7.3 = inside the WC; now on the free wall between the lift core and the window */ thangka(2, "maitreya", 0, 2.5, -0.04, Math.PI, 1.2, 1.9);
       thangka(2, "refuge", 7.3, 2.6, -0.04, Math.PI, 1.8, 2.66); thangka(2, "lineage", IX - 0.04, 2.6, -11.35, -hp, 2.3, 3.4);
     }
 
@@ -2935,8 +2972,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       W.drawerPos = function (i) { var d = W.drawers[i]; return { x: d.cx - 0.3, z: CZ }; };
       /* a book flying between a drawer and a hand ("out": drawer -> hand, "in": hand -> drawer) */
       var flies = [], _v = new THREE.Vector3();
-      W.bookFly = function (i, dir, hand, dur, cb) {
-        var d = W.drawers[i], m = W.mkPecha(0xd9a441); m.scale.setScalar(1.15); g.add(m); flies.push({ m: m, d: d, dir: dir, hand: hand, t: 0, dur: dur || 0.8, cb: cb });
+      W.bookFly = function (i, dir, hand, dur, cb, spec) {
+        var d = W.drawers[i], m = spec ? W.mkBook(spec) : W.mkPecha(0xd9a441); if (!spec) m.scale.setScalar(1.15); g.add(m); flies.push({ m: m, d: d, dir: dir, hand: hand, t: 0, dur: dur || 0.8, cb: cb });
       };
       W.tick.push(function (dt) {
         W.drawers.forEach(function (d) { if (d.goal === 1) { d.hold -= dt; if (d.hold <= 0) d.goal = 0; } d.open += (d.goal - d.open) * (1 - Math.exp(-dt * 5)); d.pa.position.x = d.x0 + d.open * 0.58; });
@@ -3485,6 +3522,39 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var EMB_IMG = "data:image/png;base64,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";
     var texEmb = cvTex(128, 128, function (q, w, h) { q.clearRect(0, 0, w, h); q.fillStyle = "#ffffff"; q.beginPath(); q.arc(64, 64, 60, 0, 6.3); q.fill(); q.strokeStyle = "#f0c860"; q.lineWidth = 5; q.stroke(); });
     (function () { var im = new Image(); im.onload = function () { var q = texEmb.image.getContext("2d"); q.drawImage(im, 12, 12, 104, 104); texEmb.needsUpdate = true; }; im.src = EMB_IMG; })();
+    /* ---- a real book: coloured hard covers with the Karma Kagyu emblem, page block, spine; the front cover opens on a hinge and a leaf turns ---- */
+    W.embUrl = function () { try { return texEmb.image.toDataURL(); } catch (e) { return ""; } };
+    W.liveBooks = [];
+    W.mkBook = function (sp) {
+      var w = sp.w, h = sp.h, t = sp.t, g = new THREE.Group(), mc = M(sp.col, { r: 0.55 }), mp = M(0xf4ead0, { r: 0.9 }), mg = M(0xd9a441, { r: 0.3, m: 0.7 }), ct = 0.012;
+      bx(g, w, h, ct, 0, 0, -t / 2 + ct / 2, mc); bx(g, 0.016, h, t, -w / 2 + 0.008, 0, 0, mc);
+      bx(g, w - 0.02, h - 0.016, t - ct * 2, 0.004, 0, 0, mp);
+      bx(g, w - 0.016, 0.004, t - 0.004, 0.0, h / 2 - 0.001, 0, mg); bx(g, w - 0.016, 0.004, t - 0.004, 0.0, -h / 2 + 0.001, 0, mg);   /* gilt page edges, top and bottom */
+      /* text lines on the right-hand page (shown when the book is open) */
+      var linesTex = cvTex(128, 192, function (q, cw, ch) { q.fillStyle = "#f4ead0"; q.fillRect(0, 0, cw, ch); q.fillStyle = "#8a2a1a"; q.fillRect(12, 14, cw - 24, 5); q.fillStyle = "#3a2a22"; for (var i = 0; i < 12; i++) q.fillRect(12, 34 + i * 12, cw - 24 - (i % 4 === 3 ? 30 : 0), 3); });
+      var pg = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.03, h - 0.03), new THREE.MeshBasicMaterial({ map: linesTex })); pg.position.set(0.006, 0, t / 2 - ct - 0.001); g.add(pg);
+      /* front cover on a hinge at the spine */
+      var fc = new THREE.Group(); fc.position.set(-w / 2, 0, t / 2 - ct / 2); g.add(fc);
+      bx(fc, w, h, ct, w / 2, 0, 0, mc);
+      var es = Math.min(w * (0.34 + 0.5 * (sp.emb == null ? 0.6 : sp.emb)), h * 0.62);
+      var emT = new THREE.Mesh(new THREE.PlaneGeometry(es, es), new THREE.MeshBasicMaterial({ map: texEmb, transparent: true })); emT.position.set(w / 2, h * 0.12, ct / 2 + 0.0015); fc.add(emT);
+      var ttl = cvTex(256, 96, function (q, cw, ch) { q.clearRect(0, 0, cw, ch); q.fillStyle = "#f6dc9a"; q.font = "bold 30px Georgia"; q.textAlign = "center"; var l = sp.label || ["Karma Kagyu", ""]; q.fillText(l[0], 128, 36); q.font = "24px Georgia"; q.fillText(l[1] || "", 128, 70); });
+      var tp = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.86, w * 0.86 * 96 / 256), new THREE.MeshBasicMaterial({ map: ttl, transparent: true })); tp.position.set(w / 2, -h * 0.32, ct / 2 + 0.0015); fc.add(tp);
+      bx(fc, w - 0.03, 0.006, 0.002, w / 2, h / 2 - 0.02, ct / 2 + 0.001, mg); bx(fc, w - 0.03, 0.006, 0.002, w / 2, -h / 2 + 0.02, ct / 2 + 0.001, mg);   /* gilt cover lines */
+      var inner = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.02, h - 0.02), new THREE.MeshBasicMaterial({ color: 0xe8d9b4, side: THREE.BackSide })); inner.position.set(w / 2, 0, -ct / 2 - 0.001); inner.rotation.y = Math.PI; fc.add(inner);
+      /* a leaf that turns from the right to the left */
+      var leaf = new THREE.Group(); leaf.position.set(-w / 2 + 0.01, 0, t / 2 - ct - 0.002); g.add(leaf);
+      var lf = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.04, h - 0.03), new THREE.MeshBasicMaterial({ map: linesTex, side: THREE.DoubleSide })); lf.position.x = (w - 0.04) / 2; leaf.add(lf); leaf.visible = false;
+      var u = g.userData; u.open = 0; u.goal = 0; u.leafT = -1; u.spec = sp;
+      fc.rotation.y = 0;
+      u.setOpen = function (v) { u.goal = v ? 1 : 0; }; u.flip = function (dir) { u.leafT = 0; u.leafDir = dir || 1; };
+      u.tick = function (dt) {
+        u.open += (u.goal - u.open) * (1 - Math.exp(-dt * 4.5)); var e = u.open; fc.rotation.y = -e * 2.95;
+        if (u.leafT >= 0) { u.leafT += dt / 0.55; var k = Math.min(1, u.leafT), q = k * k * (3 - 2 * k); leaf.visible = true; leaf.rotation.y = -(u.leafDir > 0 ? q : 1 - q) * 2.95; if (k >= 1) { u.leafT = -1; leaf.visible = false; } }
+      };
+      W.liveBooks.push(g); return g;
+    };
+    W.tick.push(function (dt) { for (var i = W.liveBooks.length - 1; i >= 0; i--) { var b = W.liveBooks[i]; if (!b.parent) { W.liveBooks.splice(i, 1); continue; } b.userData.tick(dt); } });
     function isNight() { return c.state.tod < 0.5; }
     // resolve a stop that points at a bonfire seat or a bed
     function resolve(s) {
@@ -3539,7 +3609,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var PK = FL, ST_ENTRY = { x: -6.0, z: -8.0 };
     // Sangha: they roam where they are needed. d = daytime stop, n = night stop (eat and rest)
     crew("Umze Tashi", "sangha", 2, { skin: 1 }, "Umze: chants with the Sangha beside the teachers in the main puja hall, also helps on floors 1, 2 and 4.", "Umze: melantun bersama Sangha di samping para guru di ruang puja utama, juga membantu di lantai 1, 2 dan 4.", [
-      { f: 2, x: -7.4, z: -19.6, rot: Math.PI / 2, t: 55, sit: true, pose: "chant", w: "d" }, { f: 4, x: 3.2, z: -9.6, rot: Math.PI, t: 40, pose: "lift", w: "d" }, { f: 1, x: 1.8, z: -14, rot: Math.PI, t: 20, w: "d" }, { f: 2, x: -7.4, z: -19.6, rot: Math.PI / 2, t: 55, sit: true, pose: "chant", w: "d" },
+      { f: 2, x: -7.4, z: -19.6, rot: Math.PI / 2, t: 55, sit: true, pose: "chant", w: "d" }, { f: 4, x: 3.2, z: -9.6, rot: Math.PI, t: 40, pose: "pray", w: "d" }, { f: 1, x: 1.8, z: -14, rot: Math.PI, t: 20, w: "d" }, { f: 2, x: -7.4, z: -19.6, rot: Math.PI / 2, t: 55, sit: true, pose: "chant", w: "d" },
       { f: 3, x: 0.8, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { bed: 0, t: 70, lie: true, w: "n" }, { f: 3, x: -0.4, z: -17.6, rot: -Math.PI / 2, t: 35, sit: true, w: "n" }]);
     crew("Khenpo Tshering", "sangha", 0, { skin: 2 }, "Khenpo: a senior member of the Sangha who chants around the bonfire (the puja is led by Khenpo Norbu or Rinpoche).", "Khenpo: anggota senior Sangha yang melantun di sekitar api unggun (puja dipimpin Khenpo Norbu atau Rinpoche).", [
       { f: 0, fs: { kind: "sangha", k: 1 }, t: 60, sit: true, pose: "chant", w: "d" }, { f: 1, x: 0.6, z: -20.4, rot: Math.PI, t: 20, pose: "pray", w: "d" }, { f: 3, x: -0.4, z: -21.2, rot: -Math.PI / 2, t: 40, sit: true, w: "d" },
@@ -3548,16 +3618,16 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       { f: 0, fs: { kind: "leader" }, t: 60, sit: true, pose: "chant", w: "d" }, { f: 2, x: 7.4, z: -19.6, rot: -Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 3, x: -0.4, z: -22.4, rot: -Math.PI / 2, t: 45, sit: true, w: "d" }, { f: 1, x: -1.0, z: -12.5, rot: 0, t: 18, w: "d" }, { f: 5, x: 2.8, z: -2.5, rot: Math.PI / 2, t: 20, pose: "lift", w: "d" },
       { f: 3, x: 3.1, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { bed: 4, t: 70, lie: true, w: "n" }]);
     crew("Lama Kota", "sangha", 2, { robe: 0x8a2b2b, sash: 0xc8a040, skin: 2 }, "Vice Leader of the Vihara.", "Wakil Pemimpin Vihara.", [
-      { f: 2, x: -7.4, z: -18.7, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 0, fs: { kind: "sangha", k: 3 }, t: 40, sit: true, w: "d" }, { f: 4, x: 3.2, z: -12.0, rot: 0, t: 40, pose: "lift", w: "d" }, { f: 5, x: 5.3, z: -3.0, rot: Math.PI / 2, t: 20, pose: "lift", w: "d" },
+      { f: 2, x: -7.4, z: -18.7, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 0, fs: { kind: "sangha", k: 3 }, t: 40, sit: true, w: "d" }, { f: 4, x: 3.2, z: -12.0, rot: 0, t: 40, pose: "pray", w: "d" }, { f: 5, x: 5.3, z: -3.0, rot: Math.PI / 2, t: 20, pose: "lift", w: "d" },
       { f: 3, x: 0.8, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 4, x: 5.9, z: -4.9, rot: Math.PI / 2, t: 40, sit: true, pose: "chant", w: "n" }, { bed: 2, t: 70, lie: true, w: "n" }]);
     crew("Rinpoche", "sangha", 2, { robe: 0xd89a1a, sash: 0x8a1c28, skin: 4, scale: 1.05, hat: "redhat" }, "Guru (Rinpoche) in the red hat: the teacher of the Sangha. With Khenpo Norbu he leads the pujas, on the throne of the main hall.", "Guru (Rinpoche) bertopi merah: guru pengajar Sangha dan pemimpin puja di singgasana.", [
       { f: 2, x: 0, z: -19.5, rot: 0, t: 60, sit: true, y: 1.4, pose: "chant", w: "d" }, { f: 4, x: 5.9, z: -6.1, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 3.2, z: -20.0, rot: Math.PI, t: 20, pose: "pray", w: "d" }, { f: 3, x: -2.8, z: -20, rot: Math.PI / 2, t: 40, sit: true, w: "d" },
       { f: 3, x: -0.3, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { bed: 5, t: 70, lie: true, w: "n" }]);
     crew("Lama Tashi", "sangha", 2, { robe: 0xa02a2a, sash: 0xd9a441, skin: 2 }, "Lama: member of the Sangha who chants in the main puja hall and helps on floors 1-4.", "Lama: anggota Sangha yang melantun di ruang puja utama dan membantu di lantai 1-4.", [
-      { f: 2, x: -7.4, z: -17.8, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 1.0, z: -16.5, rot: Math.PI, t: 18, pose: "pray", w: "d" }, { f: 4, x: 3.2, z: -14.0, rot: 0, t: 40, pose: "lift", w: "d" },
+      { f: 2, x: -7.4, z: -17.8, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 1.0, z: -16.5, rot: Math.PI, t: 18, pose: "pray", w: "d" }, { f: 4, x: 3.2, z: -14.0, rot: 0, t: 40, pose: "pray", w: "d" },
       { f: 3, x: 1.9, z: -8.8, rot: 0, t: 40, sit: true, w: "n" }, { f: 3, x: -2.8, z: -20.0, rot: Math.PI / 2, t: 45, sit: true, pose: "chant", w: "n" }]);
     crew("Tjipa La", "sangha", 2, { robe: 0x7a2a3a, sash: 0xe0b552, skin: 1 }, "Tjipa: member of the Sangha who chants in the main puja hall and helps on floors 1-4.", "Tjipa: anggota Sangha yang melantun di ruang puja utama dan membantu di lantai 1-4.", [
-      { f: 2, x: 7.4, z: -20.5, rot: -Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: -1.0, z: -16.5, rot: 0, t: 18, w: "d" }, { f: 4, x: 3.2, z: -5.0, rot: 0, t: 40, pose: "lift", w: "d" },
+      { f: 2, x: 7.4, z: -20.5, rot: -Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: -1.0, z: -16.5, rot: 0, t: 18, w: "d" }, { f: 4, x: 3.2, z: -5.0, rot: 0, t: 40, pose: "pray", w: "d" },
       { f: 3, x: 3.1, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -18.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
     // helpers in blue shirts with the Karma Kagyu emblem
     crew("Erwin", "helper", 0, { hair: "cap", skin: 3, scale: 1.2, pants: 0x232a3a }, "Helper: arranges the parking for vehicles in the yard and helps on floors 1-3.", "Helper: mengatur parkir kendaraan di halaman dan membantu di lantai 1-3.", [
@@ -3585,7 +3655,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       { f: 1, x: 6.2, z: -19.9, rot: -Math.PI / 2, t: 30, w: "d" }, { f: 1, x: 6.2 + (IX - 7.5), z: -16.4, rot: Math.PI / 2, t: 14, w: "d" }, { f: 2, x: 5.2, z: -7.0, rot: Math.PI, t: 12, w: "d" }, { f: 3, x: 0.0, z: -6.0, rot: 0, t: 10, w: "d" },
       { f: 3, x: -0.2, z: -7.2, rot: Math.PI, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -14.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }]);
     crew("Jangpo", "sangha", 2, { robe: 0xa02a2a, sash: 0xe0b552, skin: 4, scale: 0.97, glasses: true }, "Jangpo: a young Western Sangha member (wears glasses). He chants in the main puja hall and helps on floors 1-4.", "Jangpo: anggota Sangha muda dari Barat (berkacamata). Ia melantun di ruang puja utama dan membantu di lantai 1-4.", [
-      { f: 2, x: -7.4, z: -16.0, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 0.0, z: -16.5, rot: Math.PI, t: 18, pose: "pray", w: "d" }, { f: 0, fs: { kind: "sangha", k: 5 }, t: 40, sit: true, w: "d" }, { f: 4, x: 3.2, z: -9.0, rot: 0, t: 40, pose: "lift", w: "d" },
+      { f: 2, x: -7.4, z: -16.0, rot: Math.PI / 2, t: 50, sit: true, pose: "chant", w: "d" }, { f: 1, x: 0.0, z: -16.5, rot: Math.PI, t: 18, pose: "pray", w: "d" }, { f: 0, fs: { kind: "sangha", k: 5 }, t: 40, sit: true, w: "d" }, { f: 4, x: 3.2, z: -9.0, rot: 0, t: 40, pose: "pray", w: "d" },
       { f: 3, x: -0.4, z: -14.0, rot: -Math.PI / 2, t: 40, sit: true, w: "n" }, { f: 3, x: -0.4, z: -19.0, rot: -Math.PI / 2, t: 40, sit: true, pose: "chant", w: "n" }]);
     /* ---- duty roster: the Information desk / office and the Book Store are manned by priority (Asan, Rina, Nelly, Herni, Erwin, Kusnin) ---- */
     (function () {
@@ -4913,7 +4983,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       $h("hLook").textContent = "🧍 " + t("Look", "Tampilan"); $h("hPhone").textContent = "📱 " + t("Phone", "Ponsel"); $h("hChat").textContent = "💬 " + t("Chat", "Chat"); $h("hName").textContent = "✎ " + (myName || t("Your name", "Nama Anda")); var pn = W.cur === 0 && atTergar() ? ["Tergar Meditation Center · Jakarta", "Tergar Meditation Center · Jakarta"] : FN[W.cur]; $h("hPlace").textContent = t(pn[0], pn[1]);
     }
     var BAR = [["pray", "🙏", "Pray", "Berdoa"], ["bow", "🙇", "Bow", "Sujud"], ["nama", "🧎", "Namaskara", "Namaskara"], ["meditate", "🧘", "Meditate", "Meditasi"], ["mantra", "🎵", "Mantra", "Mantra"], ["prayers", "📜", "Prayers", "Doa"]];
-    function renderBar() { $h("hBar").innerHTML = BAR.map(function (x) { return '<button type="button" data-a="' + x[0] + '"><span>' + x[1] + "</span><em>" + t(x[2], x[3]) + "</em></button>"; }).join(""); }
+    function renderBar() { $h("hBar").innerHTML = BAR.concat(heldOn ? [["readbook", "📖", "Read book", "Baca buku"]] : []).map(function (x) { return '<button type="button" data-a="' + x[0] + '"><span>' + x[1] + "</span><em>" + t(x[2], x[3]) + "</em></button>"; }).join(""); }
     function refresh() { renderBar(); renderTop(); renderMerit(); renderPath(); relabel(); chipsFor = null; updateNear(true); loadPhoto(); loadZPic(); loadSPic(); if (panel) panel.refresh && panel.refresh(); }
     hud.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return; var a = b.getAttribute("data-a");
@@ -5034,7 +5104,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
 
     /* ---------- panels ---------- */
     var panel = null;
-    function closePanel() { stopPrayer(); if (panel) { panel.close(); } layer.innerHTML = ""; panel = null; }
+    function closePanel() { stopPrayer(); if (panel) { panel.close(); } layer.innerHTML = ""; panel = null; if (reading) { reading = false; if (heldBook) heldBook.userData.setOpen(false); if (heldOn) c.setPose(player, "idle", 0); } }
     function openCard(html, cls) { closePanel(); var wrap = document.createElement("div"); wrap.className = "kk-panel " + (cls || ""); wrap.innerHTML = '<div class="kk-card">' + html + "</div>"; layer.appendChild(wrap); panelAnchor = { x: me.x, z: me.z, f: W.cur }; panelKeep = /kk-keep/.test(cls || ""); panel = { el: wrap, close: function () { wrap.remove(); panel = null; } }; wrap.addEventListener("click", function (e) { if (e.target === wrap) closePanel(); }); return wrap; }
 
     /* ---- prayers (editable content) ---- */
@@ -5390,27 +5460,85 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     INFO.pujabooks = ["Puja book drawers at the back of the hall (entrance side, under the thangkas). Everyone, Sangha and visitors, can take a puja book here and return it after the puja.", "Laci buku puja di bagian belakang ruangan. Semua orang, Sangha dan pengunjung, boleh mengambil buku puja di sini dan mengembalikannya setelah puja."];
     INFO.instR = ["Beside the Sangha: the big ritual drum (nga), cymbals (rolmo), damaru, gyaling oboes, a conch and a bell. They are played during pujas.", "Di samping Sangha: genderang besar (nga), simbal (rolmo), damaru, gyaling (seruling oboe), kerang dan lonceng. Dimainkan saat puja."];
     INFO.instL = ["Beside the Sangha: two long horns (dungchen), bamboo flutes (lingbu), tingsha, a thighbone trumpet (kangling) and a conch.", "Di samping Sangha: dua terompet panjang (dungchen), seruling bambu (lingbu), tingsha, kangling dan kerang."];
-    var heldBook = null, heldOn = false, playTok = 0;
-    function showBook() { if (heldOn && !heldBook && W.mkPecha && player.arms) { heldBook = W.mkPecha(0xd9a441); heldBook.scale.setScalar(0.75); heldBook.position.set(0, 0.0, 0.1); heldBook.rotation.set(0.5, 1.3, 0.2); player.arms[1].children[1].add(heldBook); } if (heldBook) heldBook.visible = heldOn && !(proneAct && pr > 0.03); }
+    var heldBook = null, heldOn = false, playTok = 0, bk = null, reading = false;
+    function bkRandom(a) { return a[(Math.random() * a.length) | 0]; }
+    /* the three books: Pocket Prayer (gold), Ngondro (red) and a Puja Book of random colour, size and subject */
+    function mkSpec(kind) {
+      var B = window.KK_BOOKS || {}, r = Math.random, sp;
+      if (kind === "pocket") sp = { kind: kind, col: 0xd9a441, w: 0.17, h: 0.25, t: 0.04, emb: 0.45, label: ["Karma Kagyu", "Pocket Prayer"] };
+      else if (kind === "ngondro") sp = { kind: kind, col: 0xb0282e, w: 0.23, h: 0.32, t: 0.07, emb: 0.7, label: ["Karma Kagyu", "Ngondro"] };
+      else { var w = 0.19 + r() * 0.17, ck = bkRandom(["blue", "yellow", "green", "white", "red", "gold"]), pu = (r() * (B.PUJAS ? B.PUJAS.length : 1)) | 0; sp = { kind: "puja", col: B.COLS ? B.COLS[ck] : 0x2a5aa8, w: w, h: w * (1.2 + r() * 0.3), t: 0.04 + r() * 0.05, emb: r(), idx: pu, label: ["Karma Kagyu", B.PUJAS ? B.PUJAS[pu].n.en : "Puja Book"] }; }
+      return sp;
+    }
+    function holdPlace(b) { b.scale.setScalar(1.35); b.position.set(0.0, -0.1, 0.16); b.rotation.set(0.35, 0.25, 0.0); }
+    function showBook() {
+      if (heldOn && !heldBook && W.mkBook && player.arms && bk) { heldBook = W.mkBook(bk); holdPlace(heldBook); player.arms[1].children[1].add(heldBook); }
+      if (heldBook) heldBook.visible = heldOn && !(proneAct && pr > 0.03);
+    }
+    function dropBook() { if (heldBook && heldBook.parent) heldBook.parent.remove(heldBook); heldBook = null; }
     var bookBusy = false;
     function bookHand() { return player.arms && player.arms[1].children[1]; }
-    ACT.takebook = ["📖", function () { return t("Take a puja book", "Ambil buku puja"); }, function () {
-      if (bookBusy) return; if (heldOn) { toast(t("You already hold a puja book. Return it first.", "Anda sudah memegang buku puja. Kembalikan dulu.")); return; }
-      var i = W.drawerFor(me.x), dp = W.drawerPos(i); faceTo(dp.x, dp.z); bookBusy = true;
+    function bookName(sp) { var T = (window.KK_BOOKS && KK_BOOKS.TITLES[sp.kind]) || { en: "Puja book", id: "Buku puja" }; return t(T.en, T.id); }
+    function doTake(kind) {
+      var i = W.drawerFor(me.x), dp = W.drawerPos(i); faceTo(dp.x, dp.z); bookBusy = true; bk = mkSpec(kind); var sp = bk;
       W.drawerOpen(i, 2.4); sfx.slide(); c.setPose(player, "carry", 2.4);                    // pull the drawer out, reach in
-      setTimeout(function () { W.bookFly(i, "out", bookHand(), 0.8, function () { heldOn = true; showBook(); sfx.step && sfx.step(); }); }, 700);   // the book lifts out into the hand
+      setTimeout(function () { W.bookFly(i, "out", bookHand(), 0.8, function () { heldOn = true; showBook(); renderBar(); sfx.step && sfx.step(); }, sp); }, 700);   // the book lifts out into the hand
       setTimeout(function () { sfx.slide(); bookBusy = false; }, 2000);                        // the drawer slides shut
       addMerit(1);
-      toast(t("You took a puja book from the drawer. Return it after the puja.", "Anda mengambil buku puja dari laci. Kembalikan setelah puja."), 4500);
+      toast(t("You took ", "Anda mengambil ") + bookName(sp) + t(". Tap 📖 Read book to open it, and return it after the puja.", ". Ketuk 📖 Baca buku untuk membukanya, dan kembalikan setelah puja."), 5200);
+    }
+    ACT.takebook = ["📖", function () { return t("Take a puja book", "Ambil buku puja"); }, function () {
+      if (bookBusy) return; if (heldOn) { toast(t("You already hold a book. Return it first.", "Anda sudah memegang buku. Kembalikan dulu.")); return; }
+      var cs = [["pocket", "Karma Kagyu Pocket Prayer", "Doa Saku Karma Kagyu", "#d9a441"], ["ngondro", "Karma Kagyu Ngondro Book", "Buku Ngondro Karma Kagyu", "#b0282e"], ["puja", "Karma Kagyu Puja Book", "Buku Puja Karma Kagyu", "linear-gradient(90deg,#2a5aa8,#e0b020,#2e8a52,#eeeadc,#b0282e)"]];
+      var w = openCard("<h3>📖 " + t("Choose a book", "Pilih buku") + '</h3><p class="kk-mean">' + esc(t("Which book would you like to take? The Puja Book comes in a random colour, size and subject.", "Buku mana yang ingin Anda ambil? Buku Puja datang dengan warna, ukuran dan tema acak.")) + '</p><div class="kkb-pick">' + cs.map(function (b) { return '<button type="button" data-b="' + b[0] + '"><i style="background:' + b[3] + '"></i><span>' + esc(t(b[1], b[2])) + "</span></button>"; }).join("") + '</div><div class="kk-btns"><button type="button" class="kk-x">' + t("Cancel", "Batal") + "</button></div>");
+      w.querySelectorAll("[data-b]").forEach(function (b) { b.addEventListener("click", function () { closePanel(); doTake(b.getAttribute("data-b")); }); });
+      w.querySelector(".kk-x").addEventListener("click", closePanel);
     }];
     ACT.retbook = ["📚", function () { return t("Return the puja book", "Kembalikan buku puja"); }, function () {
-      if (bookBusy) return; if (!heldOn) { toast(t("You have no puja book in your hand.", "Anda tidak sedang memegang buku puja.")); return; }
-      var i = W.drawerFor(me.x), dp = W.drawerPos(i); faceTo(dp.x, dp.z); bookBusy = true;
+      if (bookBusy) return; if (!heldOn) { toast(t("You have no book in your hand.", "Anda tidak sedang memegang buku.")); return; }
+      if (reading) closeRead(true);
+      var i = W.drawerFor(me.x), dp = W.drawerPos(i); faceTo(dp.x, dp.z); bookBusy = true; var sp = bk;
       W.drawerOpen(i, 2.3); sfx.slide(); c.setPose(player, "carry", 2.2);
-      setTimeout(function () { heldOn = false; showBook(); W.bookFly(i, "in", bookHand(), 0.8, function () { sfx.step && sfx.step(); }); }, 700);   // the book leaves the hand and goes into the drawer
+      setTimeout(function () { heldOn = false; dropBook(); W.bookFly(i, "in", bookHand(), 0.8, function () { sfx.step && sfx.step(); }, sp); renderBar(); }, 700);   // the book leaves the hand and goes into the drawer
       setTimeout(function () { sfx.slide(); bookBusy = false; }, 2000);
-      toast(t("Puja book returned to the drawer. Thank you.", "Buku puja dikembalikan ke laci. Terima kasih."), 3500);
+      toast(t("Book returned to the drawer. Thank you.", "Buku dikembalikan ke laci. Terima kasih."), 3500);
     }];
+    ACT.readbook = ["📖", function () { return t("Read the book", "Baca buku"); }, function () { readBook(); }];
+    /* ---- reading: the book opens in the hand and in a window with turning pages ---- */
+    function hex(n) { return "#" + ("000000" + n.toString(16)).slice(-6); }
+    function closeRead(quiet) { reading = false; if (heldBook) heldBook.userData.setOpen(false); if (!quiet) closePanel(); if (heldOn) c.setPose(player, "idle", 0); }
+    function readBook() {
+      if (!heldOn || !bk) { toast(t("Take a book from the drawers first.", "Ambil buku dari laci dulu.")); return; }
+      if (reading && panelOpenNow()) return; closePanel();
+      var B = window.KK_BOOKS; if (!B) return; var pages = B.pages(bk.kind, bk.idx || 0), pi = 0, lang = "all", open = false, T = B.TITLES[bk.kind], ratio = Math.max(1.15, Math.min(1.6, bk.h / bk.w));
+      var langs = [["all", t("All", "Semua")], ["zh", "中文"], ["en", "English"], ["id", "Indonesia"]];
+      function pageHtml(p) {
+        var h = '<h4>' + esc(p.h[t("en", "id")] || p.h.en) + "</h4>" + (p.h.zh ? '<div class="kkb-zh">' + esc(p.h.zh) + "</div>" : "");
+        if (p.tib) h += '<div class="kkb-tib">' + esc(p.tib).replace(/\n/g, "<br>") + "</div>";
+        [["zh", "中文"], ["en", "English"], ["id", "Indonesia"]].forEach(function (l) { if ((lang === "all" || lang === l[0]) && p[l[0]]) h += '<div class="kkb-tr"><b>' + l[1] + "</b>" + esc(p[l[0]]).replace(/\n/g, "<br>") + "</div>"; });
+        return h;
+      }
+      var toc = pages.map(function (p, i) { return '<li><button type="button" data-p="' + i + '">' + esc(p.h[t("en", "id")] || p.h.en) + "</button></li>"; }).join("");
+      var w = openCard('<div class="kkb" style="--bc:' + hex(bk.col) + ";--r:" + ratio + ";--es:" + Math.round(34 + 50 * (bk.emb == null ? 0.6 : bk.emb)) + '%">' +
+        '<div class="kkb-stage"><div class="kkb-book"><div class="kkb-right"><div class="kkb-pg"></div><div class="kkb-num"></div></div>' +
+        '<div class="kkb-cover"><div class="kkb-front"><img alt="" src="' + (W.embUrl ? W.embUrl() : "") + '"><b>Karma Kagyu</b><span>' + esc(bk.label[1]) + '</span></div><div class="kkb-back"><h4>' + esc(t(T.en, T.id)) + "</h4><ol>" + toc + "</ol></div></div></div></div>" +
+        '<div class="kkb-ctl"><button type="button" class="kk-go" data-c="open">📖 ' + t("Open", "Buka") + '</button><button type="button" data-c="prev" disabled>◀</button><button type="button" data-c="next" disabled>▶</button><span class="kkb-langs">' + langs.map(function (l) { return '<button type="button" data-l="' + l[0] + '"' + (l[0] === lang ? ' class="on"' : "") + ">" + l[1] + "</button>"; }).join("") + '</span><button type="button" class="kk-x">' + t("Close", "Tutup") + "</button></div></div>", "kk-keep");
+      reading = true; c.setPose(player, "carry", 600);
+      var bookEl = w.querySelector(".kkb-book"), pg = w.querySelector(".kkb-pg"), num = w.querySelector(".kkb-num"), bPrev = w.querySelector('[data-c="prev"]'), bNext = w.querySelector('[data-c="next"]'), bOpen = w.querySelector('[data-c="open"]');
+      function render() { pg.innerHTML = pageHtml(pages[pi]); pg.scrollTop = 0; num.textContent = (pi + 1) + " / " + pages.length; bPrev.disabled = !open || pi === 0; bNext.disabled = !open || pi === pages.length - 1; w.querySelectorAll("[data-p]").forEach(function (b) { b.classList.toggle("on", +b.getAttribute("data-p") === pi); }); }
+      function leafTurn(dir, newPi) {
+        var lf = document.createElement("div"); lf.className = "kkb-leaf " + (dir > 0 ? "fwd" : "bwd"); lf.innerHTML = '<div class="kkb-pg">' + pageHtml(pages[dir > 0 ? pi : newPi]) + "</div>"; w.querySelector(".kkb-right").appendChild(lf);
+        pi = newPi; if (dir > 0) render(); setTimeout(function () { if (dir < 0) render(); lf.remove(); }, 620); sfx.slide && sfx.slide(); if (heldBook) heldBook.userData.flip(dir);
+      }
+      function doOpen() { if (open) return; open = true; bookEl.classList.add("open"); bOpen.hidden = true; render(); if (heldBook) heldBook.userData.setOpen(true); sfx.slide && sfx.slide(); }
+      render(); pg.innerHTML = "";
+      bOpen.addEventListener("click", doOpen); bookEl.addEventListener("click", function (e) { if (!open && !e.target.closest("button")) doOpen(); });
+      bPrev.addEventListener("click", function () { if (open && pi > 0) leafTurn(-1, pi - 1); });
+      bNext.addEventListener("click", function () { if (open && pi < pages.length - 1) leafTurn(1, pi + 1); });
+      w.querySelectorAll("[data-p]").forEach(function (b) { b.addEventListener("click", function () { var n = +b.getAttribute("data-p"); if (n !== pi) leafTurn(n > pi ? 1 : -1, n); }); });
+      w.querySelectorAll("[data-l]").forEach(function (b) { b.addEventListener("click", function () { lang = b.getAttribute("data-l"); w.querySelectorAll("[data-l]").forEach(function (x) { x.classList.toggle("on", x === b); }); if (open) render(); }); });
+      w.querySelector(".kk-x").addEventListener("click", function () { closeRead(); });
+    }
     ACT.play = ["🥁", function () { return t("Play the instruments", "Mainkan alat musik"); }, function () {
       var s = nearest(); if (!s) return; if (s.fx != null) faceTo(s.fx, s.fz); E.cancel(); var tok = ++playTok; function at(ms, fn) { setTimeout(function () { if (tok === playTok) fn(); }, ms); }
       c.setPose(player, "chant", 9);
@@ -5482,11 +5610,25 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       W.pjStart(venue); sfx.bell(); sfx.cymbal && sfx.cymbal(); sfx.bowl();
       toast(venue === 0 ? t("The sur-chod puja is starting! Everyone gathers around the bonfire 🔥", "Puja sur-chod dimulai! Semua berkumpul di sekitar api unggun 🔥") : t("The puja is starting! Everyone gathers in the Puja Room 🙏", "Puja dimulai! Semua berkumpul di Ruang Puja 🙏"), 5200);
       pjRefresh();
+      /* opening: Rinpoche or Khenpo Norbu speak (Pijen translates) and the Sangha plays its instruments */
+      var ens = {
+        conch: function () { sfx.horn(3.2); sparkle(me.x, me.y + 1.2, me.z - 2, 6, 0.5, 0.8, 0xffe9a0); },
+        drums: function () { [0, 450, 900, 1200, 1500, 2100, 2550, 3000].forEach(function (ms) { setTimeout(function () { if (pj.on && pjHere()) { sfx.drum(); W.drumPulse = 1; } }, ms); }); },
+        timpani: function () { [0, 380, 760, 1000, 1500, 1900, 2300].forEach(function (ms, k) { setTimeout(function () { if (pj.on && pjHere()) { tone(k % 2 ? 70 : 82, 0, 0.7, 0.4, "sine", 40); W.drumPulse = 1; } }, ms); }); },
+        cymbals: function () { [0, 1500, 3000].forEach(function (ms) { setTimeout(function () { if (pj.on && pjHere()) { sfx.cymbal(); sparkle(me.x - 0.4, me.y + 1.0, me.z - 1.5, 6, 0.4, 0.8, 0xffe9a0); } }, ms); }); },
+        flutes: function () { [523, 587, 659, 784, 659, 587, 523, 440, 523, 587].forEach(function (f, i) { setTimeout(function () { if (pj.on && pjHere()) { tone(f, 0, 0.55, 0.07, "sine"); tone(f * 2, 0, 0.4, 0.015, "sine"); } }, i * 520); }); },
+        gyaling: function () { [392, 440, 494, 440, 392, 330, 392, 294].forEach(function (f, i) { setTimeout(function () { if (pj.on && pjHere()) { tone(f, 0, 0.5, 0.05, "sawtooth"); tone(f * 1.003, 0, 0.5, 0.04, "sawtooth"); } }, i * 520); }); }
+      }, ensNames = { conch: ["🐚", "Conch"], drums: ["🥁", "Drums"], timpani: ["🥁", "Timpani"], cymbals: ["🔔", "Cymbals"], flutes: ["🎶", "Flutes"], gyaling: ["🎺", "Gyaling"] };
+      function playEns(k) { if (!pj.on) return; var f = ens[k]; if (!pjHere()) return; f(); var a = seatedCrew(), p = a[Math.floor(Math.random() * a.length)]; if (p && Math.random() < 0.7) say(p, ensNames[k][0], 2600); }
+      var seq = [["conch", 2000], ["drums", 5200], ["flutes", 12000], ["cymbals", 21500], ["gyaling", 27000], ["timpani", 34500], ["conch", 41000]];
+      seq.forEach(function (q) { if (Math.random() < 0.85) pjAt(q[1], function () { playEns(q[0]); }); });
+      var opening = [["Welcome, everyone. Today we practise together, for the benefit of all beings.", "Selamat datang semuanya. Hari ini kita berlatih bersama, demi manfaat semua makhluk."], ["Let us calm the mind, and generate a pure motivation before we begin.", "Mari menenangkan batin dan membangkitkan motivasi yang murni sebelum kita mulai."], ["May this puja bring peace to us, our families and the whole world. Let us begin.", "Semoga puja ini membawa kedamaian bagi kita, keluarga kita dan seluruh dunia. Mari kita mulai."]];
+      opening.forEach(function (q, i) { pjAt(6500 + i * 11000, function () { var ls = leaders(), ld = ls[Math.floor(Math.random() * ls.length)] || ls[0], pi = crewP("Pijen"); if (ld) { pose(ld, "idle", 1); say(ld, q[0], 4800); } pjAt(5000, function () { if (pi) say(pi, "🌐 " + q[1], 4800); }); }); });
       pjAt(45000, function () { pj.phase = "chant"; W.pjPhase("chant"); pjChantOn = pjHere(); sfx.chant(pjChantOn); sfx.bowl(196); toast(t("Chanting together 🎶  Join in.", "Melantun bersama 🎶  Ikutlah."), 4200); pjRefresh(); });
       var chantBub = function () { if (pj.phase === "chant" || pj.phase === "chant2") { var a = seatedCrew(), p = a[Math.floor(Math.random() * a.length)]; if (p) say(p, pick(["Om Mani Padme Hum 🙏", "Om Ah Hum 🙏", "Karmapa Khyenno 🙏"]), 3200); } if (pj.on) pjAt(7000, chantBub); }; pjAt(50000, chantBub);
       var talk = [["Let us remember why we practise: for the benefit of all beings.", "Mari ingat mengapa kita berlatih: demi manfaat semua makhluk."], ["Offering Kalpe makes the merit of this puja grow.", "Persembahan Kalpe menambah kebajikan puja ini."], ["Recite the Kalpe mantra before you enjoy it.", "Bacalah mantra Kalpe sebelum menikmatinya."]];
-      pjAt(115000, function () { pj.phase = "speech"; W.pjPhase("speech"); sfx.chant(false); pjRefresh(); toast(t("The Puja Leader speaks · Pijen translates", "Pemimpin Puja berbicara · Pijen menerjemahkan"), 4200); });
-      talk.forEach(function (q, i) { pjAt(118000 + i * 10000, function () { var ld = leaders()[0], pi = crewP("Pijen"); if (ld) { pose(ld, "idle", 1); say(ld, q[0], 4200); } pjAt(4500, function () { if (pi) say(pi, "🌐 " + q[1], 4800); }); }); });
+      pjAt(115000, function () { pj.phase = "speech"; W.pjPhase("speech"); sfx.chant(false); pjRefresh(); playEns(Math.random() < 0.5 ? "cymbals" : "conch"); toast(t("The Puja Leader speaks · Pijen translates", "Pemimpin Puja berbicara · Pijen menerjemahkan"), 4200); });
+      talk.forEach(function (q, i) { pjAt(118000 + i * 10000, function () { var lds = leaders(), ld = lds[Math.floor(Math.random() * lds.length)], pi = crewP("Pijen"); if (ld) { pose(ld, "idle", 1); say(ld, q[0], 4200); } pjAt(4500, function () { if (pi) say(pi, "🌐 " + q[1], 4800); }); }); });
       pjAt(148000, function () { if (!pj.kalpe) { toChant2(); return; } pj.phase = "serve"; W.pjPhase("serve"); sfx.bell(); toast(t("Kalpe is being served by the helpers 🍵", "Kalpe disajikan oleh para helper 🍵"), 4600); pjRefresh(); });
       pjAt(160000, function () { if (pj.phase !== "serve") return; var hs = ["Erwin", "Kusnin", "Ibu Masak Anna", "Asan", "Nelly", "Rina", "Pijen"].map(crewP).filter(Boolean); hs.forEach(function (p, i) { setTimeout(function () { if (pj.on) say(p, pick(["Kalpe 🍵", "Silakan, Kalpe 🙏", "Kalpe, please 🍵"]), 2800); }, i * 1400); }); });
       pjAt(173000, function () { if (pj.phase === "serve" && pjHere() && !player.kal) { W.pjGive(player); toast(t("A helper hands you the Kalpe 🍵 (don't enjoy it yet)", "Helper memberi Anda Kalpe 🍵 (jangan dinikmati dulu)"), 4200); pjRefresh(); } });
@@ -7517,6 +7659,35 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       yawS = userYaw; rig.yaw = userYaw + (state.mode === "hero" ? heroAuto() * autoW : 0);
     }
     snapRig();
+    /* ---------- nothing may block the camera: any object between the camera and the player fades out until the way is clear ---------- */
+    var occRay = new THREE.Raycaster(), occDir = new THREE.Vector3(), occTarget = new THREE.Vector3(), occList = [], occFloor = -1, occNext = 0, occFade = [], occHit = {}, occN = 0;
+    function occCollect() {
+      var root = W.floors && W.floors[W.cur]; occList.length = 0; occFloor = W.cur; occNext = state.t + 4; if (!root) return;
+      var skip = []; if (player && player.g) skip.push(player.g); (W.people || []).forEach(function (q) { if (q.p && q.p.g) skip.push(q.p.g); }); (W.helpers || []).forEach(function (h) { if (h && h.g) skip.push(h.g); });
+      (function walk(o) { if (skip.indexOf(o) >= 0 || o.userData && o.userData.noOcc) return; if (o.isMesh && !o.isInstancedMesh && o.geometry && o.material && !Array.isArray(o.material) && o.material.opacity > 0.05) occList.push(o); for (var i = 0; i < o.children.length; i++) walk(o.children[i]); })(root);
+    }
+    function occVisible(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
+    function occUpdate(dt) {
+      if (state.mode !== "temple") { occRestore(true); return; }
+      if (occFloor !== W.cur || state.t >= occNext) occCollect();
+      occTarget.set(rig.tx, rig.ty, rig.tz); occDir.copy(camera.position).sub(occTarget); var dist = occDir.length(); if (dist < 0.5) { occRestore(false); return; } occDir.divideScalar(dist);
+      occHit = {}; occN++;
+      if (occN % 2 === 0 || occFade.length === 0) {
+        occRay.set(occTarget, occDir); occRay.near = 0.45; occRay.far = dist - 0.1;
+        var hits = occRay.intersectObjects(occList, false);
+        for (var i = 0; i < hits.length; i++) { var m = hits[i].object; if (!occVisible(m)) continue; var u = m.userData; if (m.material.side === THREE.BackSide && false) continue; occHit[m.id] = m; }
+        occHit.__t = occN;
+      } else occHit = occLast;
+      occLast = occHit;
+      for (var k in occHit) { if (k === "__t") continue; var mm = occHit[k], o = mm.userData.occ; if (!o) { var om = mm.material, fm = om.clone(); fm.transparent = true; fm.depthWrite = false; o = mm.userData.occ = { orig: om, fm: fm, base: om.opacity == null ? 1 : om.opacity, a: 1, m: mm }; mm.material = fm; occFade.push(o); } o.goal = 0.1; }
+      for (var j = occFade.length - 1; j >= 0; j--) {
+        var f = occFade[j]; if (!occHit[f.m.id]) f.goal = 1;
+        f.a += (f.goal - f.a) * (1 - Math.exp(-dt * 9)); f.fm.opacity = f.base * f.a;
+        if (f.goal === 1 && f.a > 0.97) { f.m.material = f.orig; f.fm.dispose(); f.m.userData.occ = null; occFade.splice(j, 1); }
+      }
+    }
+    var occLast = {};
+    function occRestore(now) { for (var j = occFade.length - 1; j >= 0; j--) { var f = occFade[j]; if (now) { f.m.material = f.orig; f.fm.dispose(); f.m.userData.occ = null; occFade.splice(j, 1); } else f.goal = 1; } occHit = {}; occLast = {}; }
     var camPos = new THREE.Vector3();
     function frame(now) {
       state.raf = requestAnimationFrame(frame);
@@ -7540,7 +7711,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var cp = Math.cos(rig.pitch);
       camPos.set(rig.tx + Math.sin(rig.yaw) * cp * rig.dist, rig.ty + Math.sin(rig.pitch) * rig.dist, rig.tz + Math.cos(rig.yaw) * cp * rig.dist);
       W.camClamp(camPos);
-      camera.position.copy(camPos); camera.lookAt(rig.tx, rig.ty, rig.tz);
+      camera.position.copy(camPos); camera.lookAt(rig.tx, rig.ty, rig.tz); camera.updateMatrixWorld(); try { occUpdate(dt); } catch (eo) { occFade.length = 0; }
       skyG.position.copy(camera.position); sunLight.target.position.set(rig.tx, rig.ty, rig.tz);
       var night = 1 - state.tod;
       starMats[1].opacity = (0.55 + Math.sin(t * 1.9) * 0.3) * night; starMats[0].opacity = (0.65 + Math.sin(t * 1.3 + 2) * 0.2) * night;
@@ -7746,6 +7917,112 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
   ];
 
   window.KK_TEACH = { INTRO: INTRO, TK: TK, DT: DT, NUDGE: NUDGE };
+})();
+
+</script>
+<script>
+/* Puja books of the 3D center: contents of the Pocket Prayer, the Ngondro Book and the random puja books.
+   Each page: { h: {en,id,zh}, tib: "Tibetan / Sanskrit in Latin letters", zh, en, id }.
+   The translations are in our own wording: please check them (and the Tibetan spelling) against your center's printed liturgy. */
+(function () {
+  "use strict";
+  var REFUGE = {
+    tib: "Sangye chö dang tsok kyi chok nam la\nJangchub bar du dag ni kyab su chi\nDag gi jin sok gyi pe tsok nam kyi\nDro la phen chir sangye drub par shok",
+    zh: "皈依佛、法與殊勝僧眾，直至證得菩提。\n以我佈施等善行的功德，願為利益一切眾生而成就佛果。",
+    en: "I take refuge in the Buddha, the Dharma and the supreme Sangha until I reach enlightenment.\nBy the merit of generosity and my other practices, may I attain Buddhahood for the benefit of all beings.",
+    id: "Aku berlindung pada Buddha, Dharma dan Sangha yang luhur hingga mencapai pencerahan.\nDengan pahala dana dan latihanku yang lain, semoga aku mencapai kebuddhaan demi manfaat semua makhluk."
+  };
+  var DEDIC = {
+    tib: "Sö nam di yi tam che zig pa nyi\nTob ne nye pei dra nam pam je ne\nKye ga na chi ba lab truk pa yi\nSi pei tso le dro wa dröl war shok",
+    zh: "以此功德，願一切眾生證得遍知，\n降伏過患之敵；\n願眾生從生、老、病、死的波濤中，\n從輪迴的大海中解脫。",
+    en: "By this merit may all beings attain omniscience and defeat the enemy, wrongdoing.\nMay they be freed from the ocean of samsara, troubled by the waves of birth, old age, sickness and death.",
+    id: "Dengan pahala ini semoga semua makhluk mencapai kemahatahuan dan mengalahkan musuh, yaitu perbuatan buruk.\nSemoga mereka bebas dari samudra samsara yang bergelora oleh ombak kelahiran, usia tua, sakit dan kematian."
+  };
+  var BODHI = {
+    tib: "Jangchub sem ni rinpoche\nMa kye pa nam kye gyur chik\nKye pa nyam pa me pa yang\nGong ne gong du pel war shok",
+    zh: "珍貴的菩提心，\n未生起者願其生起；\n已生起者願其不衰退，\n輾轉增長，愈來愈廣大。",
+    en: "May the precious bodhicitta arise where it has not yet arisen.\nWhere it has arisen, may it never decline but grow ever greater.",
+    id: "Semoga bodhicitta yang berharga timbul di mana ia belum timbul.\nDi mana ia sudah timbul, semoga tidak merosot, tetapi terus bertambah."
+  };
+  var VAJ100 = "Om Vajrasattva Samaya Manupalaya\nVajrasattva Tvenopatishtha\nDridho Me Bhava\nSutoshyo Me Bhava\nSuposhyo Me Bhava\nAnurakto Me Bhava\nSarva Siddhi Me Prayaccha\nSarva Karma Su Cha Me\nChittam Shriyam Kuru Hung\nHa Ha Ha Ha Ho\nBhagavan Sarva Tathagata\nVajra Ma Me Muncha\nVajri Bhava Maha Samaya Sattva Ah";
+
+  var POCKET = [
+    { h: { en: "1. Lineage Prayer", id: "1. Doa Silsilah", zh: "一、傳承祈請" },
+      tib: "Dorje Chang Chen Telo Naro Dang\nMarpa Mila Chöje Gampopa …\n\nKarmapa Khyenno (3×)",
+      zh: "大金剛持、帝洛巴、那洛巴，\n瑪爾巴、密勒日巴法主、岡波巴……\n\n噶瑪巴千諾（噶瑪巴，請垂念我）（三遍）",
+      en: "Great Vajradhara, Tilopa and Naropa,\nMarpa, Milarepa the lord of Dharma, and Gampopa …\n\nKarmapa, think of me. (3 times)",
+      id: "Dorje Chang yang agung, Tilopa dan Naropa,\nMarpa, Milarepa sang tuan Dharma, dan Gampopa …\n\nKarmapa, ingatlah kami. (3 kali)" },
+    { h: { en: "2. Refuge Prayer", id: "2. Doa Perlindungan", zh: "二、皈依祈請" }, tib: REFUGE.tib, zh: REFUGE.zh, en: REFUGE.en, id: REFUGE.id },
+    { h: { en: "3. The 4 Immeasurables", id: "3. Empat Tak Terukur", zh: "三、四無量心" },
+      tib: "Sem chen tam che de wa dang de wai gyu dang den par gyur chik\nDug ngal dang dug ngal gyi gyu dang dral war gyur chik\nDug ngal me pai de wa dam pa dang mi dral war gyur chik\nNye ring chag dang nyi dang dral wai tang nyom la ne par gyur chik",
+      zh: "願一切眾生具足安樂與安樂之因。\n願一切眾生遠離痛苦與痛苦之因。\n願一切眾生不離無苦的殊勝安樂。\n願一切眾生安住平等捨，遠離親疏、貪執與瞋恨。",
+      en: "May all beings have happiness and its causes.\nMay they be free of suffering and its causes.\nMay they never be parted from the sublime happiness that is free of suffering.\nMay they rest in equanimity, free of attachment and aversion toward near and far.",
+      id: "Semoga semua makhluk memiliki kebahagiaan dan sebab-sebabnya.\nSemoga mereka bebas dari penderitaan dan sebab-sebabnya.\nSemoga mereka tak berpisah dari kebahagiaan luhur yang bebas dari penderitaan.\nSemoga mereka berdiam dalam keseimbangan batin, bebas dari kemelekatan dan kebencian terhadap yang dekat dan yang jauh." },
+    { h: { en: "4. Vajrasattva Mantra", id: "4. Mantra Vajrasattva", zh: "四、金剛薩埵咒" },
+      tib: "Short mantra:\nOm Vajrasattva Hung\n\n100 syllables:\n" + VAJ100,
+      zh: "金剛薩埵心咒：嗡 班雜薩埵 吽\n\n金剛薩埵百字明（上方梵音）。\n誦咒時觀想白色光明與甘露從金剛薩埵流下，洗淨一切惡業與障礙。",
+      en: "The purification mantra of Vajrasattva, short and in 100 syllables. While reciting, imagine white light and nectar flowing from Vajrasattva, washing away harmful actions and obscurations.",
+      id: "Mantra pemurnian Vajrasattva, versi pendek dan 100 suku kata. Sambil melafalkan, bayangkan cahaya putih dan nektar mengalir dari Vajrasattva, membersihkan perbuatan buruk dan halangan batin." },
+    { h: { en: "5. Mandala Mantra", id: "5. Mantra Mandala", zh: "五、獻曼達咒" },
+      tib: "Om Vajra Bhumi Ah Hung\n\nSa zhi pö chü juk shing me tog tram\nRi rab ling zhi nyi de gyen pa di\nSang gye zhing du mig te ül wa yi\nDro kun nam dag zhing la chö par shok\n\nIdam guru ratna mandalakam niryatayami",
+      zh: "嗡 班雜 布彌 阿 吽\n\n以香水塗地、鮮花遍灑，\n須彌山、四大部洲、日月莊嚴，\n觀想為佛的淨土而奉獻，\n願一切眾生皆得受用清淨剎土。\n\n我將此上師寶曼達奉獻。",
+      en: "Om Vajra Bhumi Ah Hung\n\nThe ground sprinkled with perfumed water and covered with flowers, adorned with Mount Meru, the four continents, the sun and the moon:\nI imagine it as a buddha-field and offer it, so that all beings may enjoy a pure land.\n\nI offer this jewelled mandala to the guru.",
+      id: "Om Vajra Bhumi Ah Hung\n\nTanah yang dipercik air wangi dan ditaburi bunga, dihiasi Gunung Meru, empat benua, matahari dan bulan:\nKubayangkan sebagai alam Buddha dan kupersembahkan, agar semua makhluk menikmati tanah suci.\n\nAku mempersembahkan mandala permata ini kepada guru." },
+    { h: { en: "6. Bodhicitta and the Wheel of Dharma", id: "6. Bodhicitta dan Roda Dharma", zh: "六、菩提心與請轉法輪" },
+      tib: BODHI.tib + "\n\nChö kyi khor lo kor du sol",
+      zh: BODHI.zh + "\n\n祈請轉動法輪。",
+      en: BODHI.en + "\n\nPlease turn the wheel of the Dharma.",
+      id: BODHI.id + "\n\nMohon putarlah roda Dharma." },
+    { h: { en: "7. Emaho: Pure Land Prayer", id: "7. Emaho: Doa Tanah Suci", zh: "七、噫嘛吙（淨土祈願）" },
+      tib: "Emaho!\nNgo tsar sangye nang wa tha ye dang\nYe su jo wo thuk je chen po dang …",
+      zh: "噫嘛吙！\n奇妙啊！無量光佛（阿彌陀佛），\n其右側是大悲怙主（觀世音）……",
+      en: "Emaho! How wonderful!\nBuddha Amitabha, boundless light,\nand on his right the Lord of great compassion … (the prayer continues)",
+      id: "Emaho! Sungguh menakjubkan!\nBuddha Amitabha, cahaya tanpa batas,\ndan di sisi kanannya Penguasa welas asih agung … (doa berlanjut)" },
+    { h: { en: "8. Dedication", id: "8. Dedikasi", zh: "八、迴向" }, tib: DEDIC.tib, zh: DEDIC.zh, en: DEDIC.en, id: DEDIC.id }
+  ];
+
+  /* Ngondro: the four preliminary practices; text comes from KK_TEACH (teach.js) when it is loaded */
+  var NGONDRO = [
+    { k: "ng1", h: { en: "Ngondro 1: Refuge and Bodhicitta", id: "Ngondro 1: Perlindungan dan Bodhicitta", zh: "加行一：皈依與發菩提心" },
+      tib: REFUGE.tib + "\n\n" + BODHI.tib + "\n\nTraditionally 100,000 prostrations.", zh: REFUGE.zh + "\n\n傳統上頂禮十萬遍。", en: "Take refuge and awaken bodhicitta, with prostrations. Traditionally 100,000.", id: "Berlindung dan membangkitkan bodhicitta, disertai sujud. Secara tradisi 100.000 kali." },
+    { k: "ng2", h: { en: "Ngondro 2: Vajrasattva", id: "Ngondro 2: Vajrasattva", zh: "加行二：金剛薩埵" },
+      tib: "Om Vajrasattva Hung (short)\n\n" + VAJ100 + "\n\nTraditionally 100,000 recitations.", zh: "金剛薩埵百字明，傳統上誦十萬遍。\n觀想白色甘露洗淨罪障。", en: "Purify harmful actions with the four powers and the 100-syllable mantra. Traditionally 100,000.", id: "Memurnikan perbuatan buruk dengan empat kekuatan dan mantra 100 suku kata. Secara tradisi 100.000 kali." },
+    { k: "ng3", h: { en: "Ngondro 3: Mandala Offering", id: "Ngondro 3: Persembahan Mandala", zh: "加行三：獻曼達" },
+      tib: "Om Vajra Bhumi Ah Hung\nSa zhi pö chü juk shing me tog tram\nRi rab ling zhi nyi de gyen pa di\nSang gye zhing du mig te ül wa yi\nDro kun nam dag zhing la chö par shok\nIdam guru ratna mandalakam niryatayami\n\nTraditionally 100,000 offerings.", zh: "獻上整個宇宙（須彌山、四大部洲）作為供養，傳統上獻十萬次。", en: "Offer the whole universe, imagined as Mount Meru with the four continents. Traditionally 100,000 offerings.", id: "Mempersembahkan seluruh alam semesta, dibayangkan sebagai Gunung Meru dengan empat benua. Secara tradisi 100.000 persembahan." },
+    { k: "ng4", h: { en: "Ngondro 4: Guru Yoga", id: "Ngondro 4: Guru Yoga", zh: "加行四：上師瑜伽" },
+      tib: "Karmapa Khyenno\nKarmapa Khyenno\nKarmapa Khyenno\n\nTraditionally 100,000 recitations.", zh: "噶瑪巴千諾（噶瑪巴，請垂念我）\n觀想上師與諸佛無二，祈請加持。傳統上誦十萬遍。", en: "Picture the guru as one with the Buddha and the lineage, and pray with devotion: Karmapa, think of me. Traditionally 100,000.", id: "Bayangkan guru sebagai satu dengan Buddha dan silsilah, dan berdoa dengan bakti: Karmapa, ingatlah aku. Secara tradisi 100.000 kali." }
+  ];
+
+  /* random puja books: opening, main practice, dedication */
+  var PUJAS = [
+    { n: { en: "Manjushri Puja", id: "Puja Manjushri", zh: "文殊菩薩儀軌" }, tib: "Om Ah Ra Pa Tsa Na Dhi", zh: "文殊菩薩是智慧的化身。誦「嗡 阿 惹 巴 札 那 諦」以增長智慧與辯才。", en: "Manjushri embodies wisdom. The mantra increases clarity, wisdom and eloquence.", id: "Manjushri adalah perwujudan kebijaksanaan. Mantra ini menambah kejernihan, kebijaksanaan dan kefasihan.", c: "yellow" },
+    { n: { en: "Zhambala Puja", id: "Puja Zhambala", zh: "財寶天王儀軌" }, tib: "Om Zhambala Zalen Draye Svaha", zh: "財寶天王（藏巴拉）代表布施與豐盛。誦咒時發願利益眾生。", en: "Zhambala (Jambhala) stands for generosity and abundance. Recite with the wish to benefit all beings.", id: "Zhambala (Jambhala) melambangkan kedermawanan dan kelimpahan. Lantunkan dengan tekad bermanfaat bagi semua makhluk.", c: "gold" },
+    { n: { en: "Mahakala Puja", id: "Puja Mahakala", zh: "大黑天儀軌" }, tib: "Om Mahakala Hung Phat", zh: "大黑天是護法，守護佛法與修行者，消除障礙。", en: "Mahakala is a Dharma protector who guards the teachings and practitioners and clears obstacles.", id: "Mahakala adalah pelindung Dharma yang menjaga ajaran dan para pelaku serta menyingkirkan halangan.", c: "red" },
+    { n: { en: "Tara Puja", id: "Puja Tara", zh: "度母儀軌" }, tib: "Om Tare Tuttare Ture Soha", zh: "度母是慈悲與迅速救度的化身。誦咒祈請免除恐懼與危難。", en: "Tara is swift compassion. Her mantra is recited for protection from fear and danger.", id: "Tara adalah welas asih yang cepat menolong. Mantranya dilantunkan untuk perlindungan dari rasa takut dan bahaya.", c: "green" },
+    { n: { en: "Lung Ta (Wind Horse) Puja", id: "Puja Lung Ta (Kuda Angin)", zh: "隆達（風馬）儀軌" }, tib: "Ki Ki So So Lha Gyalo", zh: "風馬象徵提升運勢、活力與吉祥。", en: "The wind horse lifts fortune, vitality and good energy for all beings.", id: "Kuda angin mengangkat keberuntungan, vitalitas dan energi baik bagi semua makhluk.", c: "blue" },
+    { n: { en: "Amitabha Puja", id: "Puja Amitabha", zh: "阿彌陀佛儀軌" }, tib: "Om Amideva Hrih", zh: "南無阿彌陀佛。祈願往生極樂淨土，並利益一切眾生。", en: "Buddha of boundless light. Pray to be reborn in the pure land of Dewachen for the sake of all beings.", id: "Buddha cahaya tanpa batas. Berdoa agar terlahir di tanah suci Dewachen demi semua makhluk.", c: "white" },
+    { n: { en: "Chenrezig Puja", id: "Puja Chenrezig", zh: "觀世音菩薩儀軌" }, tib: "Om Mani Padme Hung", zh: "觀世音菩薩是大悲的化身。六字大明咒。", en: "Chenrezig embodies great compassion. The six-syllable mantra.", id: "Chenrezig adalah perwujudan welas asih agung. Mantra enam suku kata.", c: "white" },
+    { n: { en: "Medicine Buddha Puja", id: "Puja Buddha Obat", zh: "藥師佛儀軌" }, tib: "Tayata Om Bekandze Bekandze Maha Bekandze Radza Samudgate Soha", zh: "藥師佛能消除身心疾苦，帶來健康與長壽。", en: "The Medicine Buddha heals suffering of body and mind and brings health and long life.", id: "Buddha Obat menyembuhkan penderitaan badan dan batin serta membawa kesehatan dan umur panjang.", c: "blue" }
+  ];
+  var pujaPages = function (p) {
+    return [
+      { h: { en: "Opening: Refuge", id: "Pembuka: Perlindungan", zh: "開經：皈依" }, tib: REFUGE.tib, zh: REFUGE.zh, en: REFUGE.en, id: REFUGE.id },
+      { h: p.n, tib: p.tib + "\n(recite 7, 21 or 108 times)", zh: p.zh, en: p.en, id: p.id },
+      { h: { en: "Dedication", id: "Dedikasi", zh: "迴向" }, tib: DEDIC.tib, zh: DEDIC.zh, en: DEDIC.en, id: DEDIC.id }
+    ];
+  };
+
+  var COLS = { blue: 0x2a5aa8, yellow: 0xe0b020, green: 0x2e8a52, white: 0xeeeadc, red: 0xb0282e, gold: 0xd9a441 };
+  window.KK_BOOKS = {
+    COLS: COLS, PUJAS: PUJAS, POCKET: POCKET, NGONDRO: NGONDRO,
+    TITLES: {
+      pocket: { en: "Karma Kagyu Pocket Prayer", id: "Doa Saku Karma Kagyu", zh: "噶瑪噶舉口袋祈願文" },
+      ngondro: { en: "Karma Kagyu Ngondro Book", id: "Buku Ngondro Karma Kagyu", zh: "噶瑪噶舉加行buku" },
+      puja: { en: "Karma Kagyu Puja Book", id: "Buku Puja Karma Kagyu", zh: "噶瑪噶舉法會儀軌" }
+    },
+    pages: function (kind, idx) { return kind === "pocket" ? POCKET : kind === "ngondro" ? NGONDRO : pujaPages(PUJAS[idx % PUJAS.length]); }
+  };
+  window.KK_BOOKS.TITLES.ngondro.zh = "噶瑪噶舉加行手冊";
 })();
 
 </script>
