@@ -1447,6 +1447,7 @@ window.KK_DEFAULTS.sounds = {};
     PAGES.forEach(function (p) { if (S.has(p)) S.loop(p, p === use, 2); });
   };
   S.anyPage = function () { return PAGES.some(function (p) { return S.has(p); }) || S.has("i_door"); };
+  S.playing = function () { return Object.keys(st).some(function (id) { var x = st[id]; return x.a && !x.a.paused && x.v > 0.02; }) || !!(curOnce && curOnce.a && !curOnce.a.paused); };
   S.isMuted = function () { return muted; };
   S.mute = function (m) { muted = !!m; try { window.localStorage.setItem("kk_mute", muted ? "1" : "0"); } catch (e) {} kick(); };
   S.stopAll = function () { Object.keys(st).forEach(function (id) { if (PAGES.indexOf(id) >= 0) return; st[id].want = false; st[id].fade = 0.3; }); kick(); };
@@ -8451,6 +8452,15 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
     var S = snd(); if (!S) return;
     var go2 = function () { if (root) { S.page("i_music"); sndBtn(); } };
     go2(); if (S.ready && S.ready.then) S.ready.then(go2, go2);
+    /* browsers block sound until the visitor taps, clicks or presses a key once: show a clear hint until the music really plays */
+    if (S.playing && root && !root.querySelector(".ki-tapsnd") && S.anyPage()) {
+      var h = el('<div class="ki-tapsnd" style="position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:5;padding:10px 18px;border-radius:999px;background:rgba(20,10,35,.88);border:1px solid #e0b64d;color:#ffe9b0;font:600 15px Georgia,serif;text-align:center;pointer-events:none;animation:kkTapPulse 1.6s ease-in-out infinite;max-width:90vw">\uD83D\uDD0A ' + T("Tap or click anywhere to play the music", "Ketuk atau klik di mana saja untuk memutar musik") + '</div>');
+      if (!document.getElementById("kkTapCss")) { var st2 = document.createElement("style"); st2.id = "kkTapCss"; st2.textContent = "@keyframes kkTapPulse{0%,100%{opacity:.55;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.05)}}"; document.head.appendChild(st2); }
+      root.appendChild(h);
+      var tm = setInterval(function () { if (!root || !root.isConnected) { clearInterval(tm); h.remove(); return; } if (S.isMuted() || S.playing()) { clearInterval(tm); h.remove(); } }, 300);
+      var wake = function () { try { S.page("i_music"); } catch (e) {} };
+      ["pointerdown", "keydown", "touchend"].forEach(function (ev) { document.addEventListener(ev, wake, { once: true, capture: true }); });
+    }
   }
 
   /* ---------- picture transition on the title slide.
