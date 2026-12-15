@@ -3128,14 +3128,13 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       /* wall-mounted TV on the wall of private puja room 1, facing the lounge */
       (function () {
         var tvx = 4.5, tvz = -3.6, tvy = 1.75, dk = M(0x14141a, { r: 0.4 });
-        bx(g, 0.09, 0.98, 1.68, tvx, tvy, tvz, dk);
-        var tvTex = cvTex(512, 288, function (q, w, h) {
-          var gr = q.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#2a1146"); gr.addColorStop(1, "#6a1a2a"); q.fillStyle = gr; q.fillRect(0, 0, w, h);
-          q.strokeStyle = "rgba(246,207,122,.5)"; q.lineWidth = 3; q.beginPath(); q.arc(w / 2, 96, 52, 0, 6.3); q.stroke();
-          for (var a2 = 0; a2 < 8; a2++) { q.save(); q.translate(w / 2, 96); q.rotate(a2 * Math.PI / 4); q.fillStyle = "rgba(246,207,122,.8)"; q.beginPath(); q.ellipse(0, -30, 9, 20, 0, 0, 6.3); q.fill(); q.restore(); }
-          q.fillStyle = "#fff3da"; q.textAlign = "center"; q.font = "bold 38px Georgia"; q.fillText("ERDI Karma Kagyu Center", w / 2, 196); q.fillStyle = "#f6cf7a"; q.font = "italic 28px Georgia"; q.fillText("Om Mani Padme Hum", w / 2, 244);
-        });
-        pl(g, 1.52, 0.86, tvx - 0.05, tvy, tvz, new THREE.MeshBasicMaterial({ map: tvTex }), -Math.PI / 2);
+        bx(g, 0.09, 1.02, 1.62, tvx, tvy, tvz, dk);
+        /* the screen is a live canvas: erdi_ui.js paints the current events and then the gallery photos onto it */
+        var tvCv = document.createElement("canvas"); tvCv.width = 1024; tvCv.height = 640; var tq = tvCv.getContext("2d");
+        var tgr = tq.createLinearGradient(0, 0, 1024, 640); tgr.addColorStop(0, "#2a1146"); tgr.addColorStop(1, "#6a1a2a"); tq.fillStyle = tgr; tq.fillRect(0, 0, 1024, 640);
+        tq.fillStyle = "#fff3da"; tq.textAlign = "center"; tq.font = "bold 70px Georgia"; tq.fillText("ERDI Karma Kagyu Center", 512, 330);
+        var tvTex = new THREE.CanvasTexture(tvCv); tvTex.anisotropy = 4; if (THREE.SRGBColorSpace) tvTex.colorSpace = THREE.SRGBColorSpace; W.tvCanvas = tvCv; W.tvTex = tvTex;
+        pl(g, 1.5, 0.9375, tvx - 0.05, tvy, tvz, new THREE.MeshBasicMaterial({ map: tvTex, toneMapped: false }), -Math.PI / 2);
         var tg = glow(g, 2.2, tvx - 0.3, tvy, tvz, 0.18); W.tick.push(function (dt, t) { tg.material.opacity = 0.16 + Math.sin(t * 1.5) * 0.04; });
       })();
       noOff();
@@ -6246,6 +6245,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     var AD = { gm: false, imgs: {}, g: null, board: null, meshes: [], list: [], sig: "", idx: 0, tm: 0, spin: -1, swapped: false, hov: 0, hovT: 0, pulse: 0, chk: 0, tex: null, cv: null, bulbs: [], bOn: null, bOff: null, wheel: null, badge: null, glow: null, beams: [] };
     function kkL() { return (window.KK && KK.lang) || "en"; }
     function kkT(o) { if (!o) return ""; if (typeof o === "string") return o; return o[kkL()] || o.en || o.id || ""; }
+    var adNoHint = false;   /* the floor-4 TV draws the same slides as the street board, without the "tap" hints */
     function adToday() { return (window.KK && KK.today && KK.today()) || new Date().toISOString().slice(0, 10); }
     function adEvents() {
       var ev = []; try { ev = (opts.getEvents && opts.getEvents()) || []; } catch (e) {}
@@ -6274,7 +6274,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         var pr = +ev.price_idr > 0 ? ((window.KK && KK.rupiah) ? KK.rupiah(ev.price_idr) : "Rp " + ev.price_idr) : (id ? "Gratis" : "Free");
         q.font = "bold 34px Georgia, serif"; var pw = q.measureText(pr).width + 56; q.fillStyle = "#fff0c0"; q.beginPath(); q.roundRect ? q.roundRect(64, 530, pw, 54, 27) : q.rect(64, 530, pw, 54); q.fill(); q.fillStyle = "#7a1424"; q.textAlign = "left"; q.fillText(pr, 92, 558); q.textAlign = "center";
       }
-      q.font = "bold 34px Georgia, serif"; q.fillStyle = "#ffe9a8"; q.textAlign = "right"; q.fillText((id ? "Ketuk untuk lihat" : "Tap to view") + "  ▸", WW - 64, 558); q.textAlign = "center";
+      if (!adNoHint) { q.font = "bold 34px Georgia, serif"; q.fillStyle = "#ffe9a8"; q.textAlign = "right"; q.fillText((id ? "Ketuk untuk lihat" : "Tap to view") + "  ▸", WW - 64, 558); q.textAlign = "center"; }
       for (var d = 0; d < n && n > 1; d++) { q.fillStyle = d === i ? "#ffe27a" : "rgba(255,226,122,.35)"; q.beginPath(); q.arc(WW / 2 + (d - (n - 1) / 2) * 30, 560, 8, 0, 6.283); q.fill(); }
     }
     function adPhotos() { var g = null; try { g = opts.getContent && opts.getContent("gallery"); } catch (e) {} return ((g && g.photos) || []).filter(function (p) { return p && p.image && !(AD.imgs[p.image] && AD.imgs[p.image].bad); }); }
@@ -6292,7 +6292,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var cap = kkT(p.caption);
       if (cap) { var gr = q.createLinearGradient(0, HH - 190, 0, HH); gr.addColorStop(0, "rgba(40,6,16,0)"); gr.addColorStop(1, "rgba(40,6,16,.88)"); q.fillStyle = gr; q.fillRect(30, HH - 190, WW - 60, 160); q.font = "bold 44px Georgia, serif"; q.fillStyle = "#fff6dc"; q.textAlign = "center"; q.textBaseline = "middle"; q.fillText(wrapLines(q, cap, WW - 160)[0], WW / 2, HH - 78); }
       q.strokeStyle = "#f2c04c"; q.lineWidth = 14; q.strokeRect(14, 14, WW - 28, HH - 28); q.strokeStyle = "#ffe9a8"; q.lineWidth = 3; q.strokeRect(34, 34, WW - 68, HH - 68);
-      q.font = "bold 30px Georgia, serif"; q.textAlign = "right"; q.fillStyle = "#ffe9a8"; q.fillText((id ? "Ketuk: Galeri" : "Tap: Gallery") + "  ▸", WW - 64, 66);
+      if (!adNoHint) { q.font = "bold 30px Georgia, serif"; q.textAlign = "right"; q.fillStyle = "#ffe9a8"; q.fillText((id ? "Ketuk: Galeri" : "Tap: Gallery") + "  ▸", WW - 64, 66); }
     }
     function setAdTex() { if (!AD.cv) return; var L = AD.list; if (AD.gm) { if (L[AD.idx]) drawPhoto(AD.cv, L[AD.idx], AD.idx, L.length); } else drawAd(AD.cv, L[AD.idx] || null, AD.idx, L.length); AD.tex.needsUpdate = true; }
     function buildAd() {
@@ -6333,7 +6333,28 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       var lg = new THREE.PointLight(0xffc878, 1.6, 40, 1.6); lg.position.set(0, 9.4, 4); g.add(lg);
       AD.sig = ""; AD.chk = 0;
     }
+    /* the TV on floor 4: current events first, then the gallery photos, one every few seconds */
+    var TV = { i: 0, tm: 0, chk: 0, list: [], sig: "", tex: null, cv: null };
+    function tvSlides() { var out = []; adEvents().forEach(function (e) { out.push({ e: e }); }); adPhotos().forEach(function (p) { out.push({ p: p }); }); return out; }
+    function tvDraw() {
+      if (!TV.cv) return; var sl = TV.list[TV.i]; adNoHint = true;
+      try { if (!sl) drawAd(TV.cv, null, 0, 0); else if (sl.e) drawAd(TV.cv, sl.e, 0, 0); else drawPhoto(TV.cv, sl.p, 0, 0); } catch (e) {}
+      adNoHint = false; TV.tex.needsUpdate = true;
+    }
+    function tvUpdate(dt) {
+      if (W.cur !== 4) return;
+      if (!TV.cv) { if (!W.tvCanvas) return; TV.cv = W.tvCanvas; TV.tex = W.tvTex; TV.chk = 0; }
+      TV.chk -= dt; TV.tm += dt; var redraw = false;
+      if (TV.chk <= 0) {
+        TV.chk = 1; var L = tvSlides(), sig = kkL() + "|" + L.map(function (x) { return x.e ? x.e.id + x.e.starts_on + kkT(x.e.title) : x.p.image + kkT(x.p.caption); }).join(",");
+        if (sig !== TV.sig) { TV.sig = sig; TV.list = L; TV.i = 0; TV.tm = 0; } redraw = true;     /* also repaints a photo that has just finished loading */
+      }
+      if (TV.list.length > 1 && TV.tm > 8) { TV.tm = 0; TV.i = (TV.i + 1) % TV.list.length; redraw = true; }
+      if (redraw) tvDraw();
+    }
+    E.tvInfo = function () { return { n: TV.list.length, i: TV.i, ev: TV.list.filter(function (x) { return x.e; }).length }; };
     function adUpdate(dt, t) {
+      tvUpdate(dt);
       if (!AD.g) return;
       var show = c.state.mode === "hero" || W.cur === 0; AD.g.visible = show; if (!show) return;
       AD.chk -= dt;
