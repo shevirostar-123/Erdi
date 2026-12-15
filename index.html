@@ -8628,6 +8628,7 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
 
   function start() {
     if (root) return; window.KKIntro.active = true;
+    opening = 0; fast = false; wantEnter = false; attached = null; enterFn = null; doneFlag = false; idx = 0; busy = false;   /* so the intro can be played again from the menu */
     var css = document.createElement("style"); css.id = "kkIntroCss"; css.textContent = CSS; document.head.appendChild(css);
     root = el('<div id="kkIntro" role="dialog" aria-modal="true" aria-label="Karma Kagyu"><canvas class="ki-sky" aria-hidden="true"></canvas><div class="ki-glow"></div>' + mandala() + '<div class="ki-flags" aria-hidden="true">' + flagsHtml() + '</div><div class="ki-top"><button type="button" class="ki-lang"></button><button type="button" class="ki-snd" hidden></button><button type="button" class="ki-skip"></button></div><div class="ki-stage"></div><div class="ki-wait"></div><nav class="ki-nav"><button type="button" class="nb ki-back"></button><div class="ki-dots"></div><button type="button" class="nb ki-next"></button></nav></div>');
     document.body.appendChild(root); document.documentElement.style.overflow = "hidden"; document.body.style.overflow = "hidden";
@@ -8653,7 +8654,8 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
   }
   function attach(promise, enter) { attached = Promise.resolve(promise); enterFn = enter; tryEnter(); }
 
-  window.KKIntro = { start: start, attach: attach, active: false };
+  function replay(enter) { if (root) return; start(); attach(Promise.resolve(true), enter); }
+  window.KKIntro = { start: start, attach: attach, replay: replay, active: false };
 })();
 
 </script>
@@ -9150,9 +9152,15 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
     document.title = s.name + " — " + T(s.tagline);
     $("#brand").innerHTML = '<span class="brand-tib" lang="bo">' + esc(s.tibetan.split("།")[0]) + "</span> " + esc(s.name);
     var keys = ["top"].concat(menuKeys());
-    $("#navLinks").innerHTML = keys.map(function (k) { return '<a href="#' + k + '">' + esc(k === "top" ? u.nav.home : u.nav[k]) + "</a>"; }).join("") +
+    var introLink = (window.KK_MODE !== "tergar" && window.KKIntro) ? '<a href="#intro" id="introLink">Intro</a>' : "";
+    $("#navLinks").innerHTML = introLink + keys.map(function (k) { return '<a href="#' + k + '">' + esc(k === "top" ? u.nav.home : u.nav[k]) + "</a>"; }).join("") +
       '<button type="button" class="lang" id="langBtn" lang="' + (KK.lang === "en" ? "id" : "en") + '">' + esc(u.langName) + "</button>";
     $("#langBtn").addEventListener("click", function () { KK.setLang(KK.lang === "en" ? "id" : "en"); renderAll(); });
+    var il = $("#introLink");
+    if (il) il.addEventListener("click", function (e) {      /* "Intro": play the opening animation again, then return to the 3D center */
+      e.preventDefault();
+      if (window.KKIntro && !KKIntro.active) { if (current !== "top") { location.hash = "top"; } KKIntro.replay(function () { try { if (window.KK3D) setMode("temple"); } catch (x) {} }); }
+    });
     $$("#navLinks a").forEach(function (a) { a.addEventListener("click", function () { $("#nav").classList.remove("open"); $("#burger").setAttribute("aria-expanded", "false"); }); });
     $("#heroTib").textContent = s.tibetan;
     $("#heroName").textContent = s.name;
