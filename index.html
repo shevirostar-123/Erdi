@@ -7930,7 +7930,7 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
       burstAt(chips.children[i], 16);
     }
     function maxLit() { var m = 0; for (var k in lit) if (+k > m) m = +k; return m; }
-    items.forEach(function (it, i) { var b = el('<button type="button" class="chip">' + (o.noIcon ? "" : "<i>" + it.ic + "</i>") + "<em>" + esc(it.n) + "</em></button>"); b.addEventListener("click", function () { sndOnce("i_tap"); show(i); }); chips.appendChild(b); });
+    items.forEach(function (it, i) { var b = el('<button type="button" class="chip">' + (o.noIcon ? "" : "<i>" + it.ic + "</i>") + "<em>" + esc(it.n) + "</em></button>"); b.addEventListener("click", function () { sndOnce("i_tap"); show(i); if (o.onPick) o.onPick(i); }); chips.appendChild(b); });
     show(0);
     return { select: function (i) { if (i !== cur && items[i]) show(i); } };
   }
@@ -8053,7 +8053,7 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
     } },
     { id: "thread", get dot() { return T("Gurus Lineage", "Silsilah Guru"); }, build: function () {
       return '<h2 class="ki-h2">' + words(T("Gurus Lineage", "Silsilah Guru"), 0, 0.07) + '</h2><div class="ki-chips line"></div><div class="ki-card"></div><p class="ki-hint">' + esc(T("Tap each teacher to light the thread.", "Ketuk setiap guru untuk menyalakan benangnya.")) + "</p>";
-    }, wire: function (box) { threadApi = chipScene(box, lineage(), { cumulative: true, noIcon: true }); } },
+    }, wire: function (box) { threadApi = chipScene(box, lineage(), { cumulative: true, noIcon: true, onPick: function (i) { if (picApi) picApi.jump(i); } }); } },
     { id: "path", get dot() { return T("The path", "Jalan"); }, build: function () {
       return '<h2 class="ki-h2">' + words(T("How it is practised", "Bagaimana dijalani"), 0, 0.07) + '</h2><div class="ki-chips"></div><div class="ki-card"></div><p class="ki-hint">' + esc(T("Tap to explore the four doors of practice.", "Ketuk untuk menjelajahi empat pintu latihan.")) + "</p>";
     }, wire: function (box) { chipScene(box, practices(), {}); } },
@@ -8122,7 +8122,7 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
      Order: Dorje Chang (Vajradhara), Tilopa, Naropa, Marpa, Milarepa, Gampopa (pictures from the Lineage section), then the Karmapas 1 to 17 (Karmapas section).
      One picture at a time fades in slowly, first on the left, then on the right, at a random place; it fades away slowly and the next one follows.
      The last one is Sakyamuni Buddha, which stays in the middle at the top of the circle. ---------- */
-  var picT = 0, pics = [], picAlive = 0, threadApi = null;   /* threadApi: lets the guru pictures select the matching tab */
+  var picT = 0, pics = [], picAlive = 0, threadApi = null, picApi = null;   /* threadApi: lets the guru pictures select the matching tab */
   function ord(n) { return n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"); }
   function picList(sid) {
     var get = window.KK_C; if (!get) return null;
@@ -8148,7 +8148,7 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
   }
   function rnd(a, b) { return a + Math.random() * Math.max(0, b - a); }
   function startPics(sid) {
-    stopPics(); if (!root) return; var my = picAlive, tries = 0, lastY = {}, loop = sid !== "thread";
+    stopPics(); if (!root) return; var my = picAlive, tries = 0, lastY = {}, loop = sid !== "thread", gen = 0;
     function begin(list) {
       if (my !== picAlive || !root || !list.length) return;
       var ref = root.querySelector(".ki-top"), j = 0;
@@ -8177,7 +8177,7 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
         pre.src = item.img;
       }
       function next() {
-        if (my !== picAlive) return;
+        if (my !== picAlive) return; var mg = ++gen;
         if (loop && j >= list.length) j = 0;                           /* the other pages repeat their photos */
         var item = list[j]; if (!item) return;
         if (item.last) { buddha(item); return; }
@@ -8187,17 +8187,24 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
         place(e, side); e.querySelector(".cap b").textContent = item.n; e.querySelector(".cap i").textContent = item.r;
         var pre = new Image();
         pre.onload = pre.onerror = function () {
-          if (my !== picAlive) return;
+          if (my !== picAlive || mg !== gen) return;
           e.querySelector("img").src = item.img; requestAnimationFrame(function () { requestAnimationFrame(function () { e.classList.add("on"); }); });
           if (item.tab != null && item.tab >= 0 && threadApi) threadApi.select(item.tab);          /* the tab follows the picture */
           picT = setTimeout(function () {                              /* hold, then fade away slowly while the next one rises on the other side */
-            if (my !== picAlive) return; e.classList.remove("on"); e.classList.add("gone");
+            if (my !== picAlive || mg !== gen) return; e.classList.remove("on"); e.classList.add("gone");
             setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); pics = pics.filter(function (x) { return x !== e; }); }, loop ? 3400 : 1500);
             picT = setTimeout(next, loop ? 1100 : 250);
           }, loop ? 2600 + 3000 : 3300);
         };
         pre.src = item.img;
       }
+      if (!loop) picApi = { jump: function (tab) {                     /* a tapped teacher: show his picture again, then carry on with the animation from there */
+        var k = -1; for (var q = 0; q < list.length; q++) if (list[q].tab === tab && !list[q].last) { k = q; break; }
+        if (k < 0 || my !== picAlive) return;
+        clearTimeout(picT); gen++;
+        pics = pics.filter(function (x) { if (x.classList.contains("ki-buddha")) return true; x.classList.remove("on"); x.classList.add("gone"); setTimeout(function () { if (x.parentNode) x.parentNode.removeChild(x); }, 1500); return false; });
+        j = k; picT = setTimeout(next, 350);
+      } };
       next();
     }
     (function poll() {                                                /* the content may still be loading when the intro starts */
@@ -8208,7 +8215,7 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
 
   function go(n, dir) {
     if (busy || opening || n < 0 || n >= SCENES.length || n === idx && stage.children.length) return;
-    busy = true; threadApi = null; stopPics(); var old = stage.querySelector(".ki-s:not(.out)"), sc = SCENES[n];
+    busy = true; threadApi = null; picApi = null; stopPics(); var old = stage.querySelector(".ki-s:not(.out)"), sc = SCENES[n];
     root.querySelectorAll(".ki-bp").forEach(function (x) { x.classList.add("out"); setTimeout(function () { if (x.parentNode) x.parentNode.removeChild(x); }, 3000); });
     var box = el('<section class="ki-s in' + (dir < 0 ? " back" : "") + '" aria-label="' + esc(sc.dot) + '">' + sc.build() + "</section>"); stage.appendChild(box);
     if (old) { old.classList.add("out"); setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 460); }
