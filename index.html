@@ -7849,7 +7849,8 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
 #kkIntro .ki-pic .fr{position:absolute;inset:0;overflow:hidden;opacity:.96;-webkit-mask-image:linear-gradient(to right,transparent,#000 17%,#000 83%,transparent),linear-gradient(to bottom,transparent,#000 17%,#000 83%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 17%,#000 83%,transparent),linear-gradient(to bottom,transparent,#000 17%,#000 83%,transparent);mask-composite:intersect}\
 #kkIntro .ki-pic.fast{transition:opacity 1.1s ease,transform 2.6s ease-out,filter 1.1s ease}\
 #kkIntro .ki-pic.fast.gone{transition:opacity 1.2s ease,transform 1.5s ease-in,filter 1.2s ease}\
-#kkIntro .ki-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;transform:scale(1.09);filter:brightness(1.1) saturate(1.12);transition:transform 9s ease-out}\
+#kkIntro .ki-pic.dim img{filter:brightness(.92) saturate(1.05)!important}\
+#kkIntro .ki-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;transform:scale(1.09);filter:brightness(1.22) saturate(1.12);transition:transform 9s ease-out}\
 #kkIntro .ki-pic.on img{transform:scale(1)}\
 #kkIntro .ki-pic .cap{position:absolute;left:-14%;right:-14%;top:100%;margin-top:.55rem;text-align:center;font-family:var(--display,serif);color:#f6dfa4;font-size:clamp(.8rem,1.5vw,1.05rem);line-height:1.25;text-shadow:0 1px 12px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8)}\
 #kkIntro .ki-pic .cap b{display:block;font-weight:600}\
@@ -8133,7 +8134,7 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
       if (nd) out.push({ tab: ["vajradhara", "tilopa", "naropa", "marpa", "milarepa", "gampopa"].indexOf(keys[0]), img: nd.image, n: /vajradhara/i.test(nd.name) ? "Dorje Chang (Vajradhara)" : nd.name, r: (nd.role && typeof nd.role === "object" ? T(nd.role.en, nd.role.id) : (nd.role || "")) + (nd.years ? " · " + nd.years : "") });
     });
     (thread && Array.isArray(k.list) ? k.list : []).filter(function (p) { return p && p.image && (+p.n === 1 || +p.n === 17); }).sort(function (x, y) { return (+x.n || 0) - (+y.n || 0); }).forEach(function (p) {
-      out.push({ tab: 6, img: p.image, n: p.name || "", r: (p.n ? T(ord(p.n) + " Karmapa", "Karmapa ke-" + p.n) : "") + (p.years ? " · " + p.years : "") });
+      out.push({ tab: 6, dim: +p.n === 1, img: p.image, n: p.name || "", r: (p.n ? T(ord(p.n) + " Karmapa", "Karmapa ke-" + p.n) : "") + (p.years ? " · " + p.years : "") });
     });
     ((it && Array.isArray(it["photos_" + sid])) ? it["photos_" + sid] : []).forEach(function (p) {          /* photos added by the center in Admin > Intro */
       if (p && p.image) out.push({ img: p.image, n: p.caption && typeof p.caption === "object" ? T(p.caption.en || "", p.caption.id || p.caption.en || "") : String(p.caption || ""), r: "" });
@@ -8182,6 +8183,7 @@ window.KK_INTRO_BUDDHA = "data:image/webp;base64,UklGRmhSAABXRUJQVlA4WAoAAAAQAAA
         if (item.last) { buddha(item); return; }
         var side = j % 2 ? "r" : "l"; j++;
         var e = el('<div class="ki-pic ' + (loop ? "" : "fast ") + side + '" aria-hidden="true"><div class="fr"><img alt=""></div><div class="cap"><b></b><i></i></div></div>'); root.insertBefore(e, ref); pics.push(e);
+        if (item && item.dim) e.classList.add("dim");
         place(e, side); e.querySelector(".cap b").textContent = item.n; e.querySelector(".cap i").textContent = item.r;
         var pre = new Image();
         pre.onload = pre.onerror = function () {
