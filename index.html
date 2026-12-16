@@ -8261,6 +8261,7 @@ window.KK_INTRO_SYMS = { flag: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
 #kkIntro .ki-card.pop{animation:kiPop .45s ease}\
 #kkIntro .ki-sym{position:absolute;top:50%;pointer-events:none;z-index:1;opacity:0;transform:translate(var(--sx,0),-50%);transition:opacity 1.6s .6s,transform 2.2s .6s cubic-bezier(.16,.8,.3,1)}\
 #kkIntro.sym .ki-sym{opacity:1;transform:translate(0,-50%)}\
+#kkIntro.opening .ki-sym{opacity:0;transition:opacity .5s,transform .5s}\
 #kkIntro .ki-sym.fl{left:clamp(14px,3.5vw,80px);width:clamp(150px,16vw,300px);border-radius:8px;border:2px solid rgba(240,200,110,.75);box-shadow:0 0 34px rgba(240,190,90,.35);--sx:-70px}\
 #kkIntro .ki-sym.sw{right:clamp(14px,4vw,90px);width:clamp(110px,11vw,210px);filter:drop-shadow(0 0 14px rgba(150,190,255,.7));--sx:70px}\
 @media (max-width:1100px){#kkIntro .ki-sym{display:none}}\
@@ -8758,7 +8759,7 @@ window.KK_INTRO_SYMS = { flag: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
   }
   function openDoor() {
     if (opening) return; opening = performance.now(); sndOnce("i_door"); var d = root.querySelector(".ki-door"), b = root.querySelector("[data-open]");
-    if (d) d.classList.add("open"); if (b) { b.disabled = true; b.textContent = T("Entering…", "Masuk…"); }
+    root.classList.remove("sym"); root.classList.add("opening"); if (d) d.classList.add("open"); if (b) { b.disabled = true; b.textContent = T("Entering…", "Masuk…"); }
     burstAt(d, 80); setTimeout(function () { if (root) root.classList.add("dolly"); }, 1000); setTimeout(function () { if (root) root.classList.add("flash"); }, 2000);
     setTimeout(function () { if (root && !doneFlag) root.classList.add("wait"); }, 3400);
     guard(); wantEnter = true; tryEnter();
