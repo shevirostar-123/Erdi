@@ -1484,12 +1484,14 @@ window.KK_DEFAULTS.sounds = {};
   };
   /* load the uploaded list (public read). Without Supabase only KK_DEFAULTS.sounds is used. */
   S.load = function () {
-    cfg = Object.assign({}, (window.KK_DEFAULTS || {}).sounds || {}); applyMine();
+    cfg = Object.assign({}, (window.KK_DEFAULTS || {}).sounds || {});
+    try { var cached = JSON.parse(window.localStorage.getItem("kk_sounds_cache") || "null"); if (cached && typeof cached === "object") cfg = Object.assign(cfg, cached); } catch (e) {}   /* last known songs: the intro music can start at once, without waiting for the network */
+    applyMine();
     var KK = window.KK;
     if (!(KK && KK.configured && KK.sb)) return Promise.resolve();
     return KK.sb.from("site_content").select("key,value").in("key", ["sounds", "sound_library"]).then(function (r) {
       (r && r.data || []).forEach(function (row) {
-        if (row.key === "sounds" && row.value && typeof row.value === "object") cfg = Object.assign(cfg, row.value);
+        if (row.key === "sounds" && row.value && typeof row.value === "object") { cfg = Object.assign({}, (window.KK_DEFAULTS || {}).sounds || {}, row.value); try { window.localStorage.setItem("kk_sounds_cache", JSON.stringify(row.value)); } catch (e) {} }
         if (row.key === "sound_library" && row.value && Array.isArray(row.value.songs)) { var seen = {}; lib = row.value.songs.filter(function (x) { if (!x || !x.url) return false; var k = (x.name || "").trim().toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; }); }
       });
       applyMine(); S.place(place); S.page(pageId);
@@ -1541,6 +1543,8 @@ window.KK_DEFAULTS.sounds = {};
     setTimeout(function () { document.addEventListener("pointerdown", outside, true); }, 0);
   };
   S.ready = S.load();
+  /* browsers refuse sound until the visitor does something: on the first tap, click or key press, retry the song that should be playing right now */
+  ["pointerdown", "keydown", "touchend", "click"].forEach(function (ev) { document.addEventListener(ev, function () { kick(); var w = winner(); if (w && st[w] && st[w].a.paused) playEl(st[w].a); }, true); });
 })();
 
 </script>
@@ -4203,7 +4207,66 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
           { k: "champagne", n: ["Luxury sedan, champagne gold, black roof", "Sedan mewah emas sampanye atap hitam"], col: 0xd8b878, o: { len: 5.3, roofCol: 0x0e0e14, stripe: 0x0e0e14 } },
           { k: "ruby-red", n: ["Luxury sedan, ruby red metallic", "Sedan mewah merah rubi metalik"], col: 0x8a0a22, o: { len: 5.3, stripe: 0xe8b830 } }]
       };
-      W.pickVar = function (id) { var a = VR[id]; return a ? a[Math.floor(Math.random() * a.length)] : null; };
+      VR.shoes = [
+        { k: "sneaker-white", n: ["White leather sneakers", "Sepatu kets kulit putih"], t: "sneaker", c: 0xf4f4f0, c2: 0x1b6bd0, sole: 0xf0f0ec },
+        { k: "loafer-brown", n: ["Leather loafers, brown", "Sepatu pantofel kulit cokelat"], t: "loafer", c: 0x5a3216, c2: 0xe3b657, sole: 0x2a1a10 },
+        { k: "oxford-black", n: ["Polished oxford shoes, black", "Sepatu pantofel hitam mengkilap"], t: "loafer", c: 0x0e0e14, c2: 0x3a3a44, sole: 0x1a1a1e },
+        { k: "boot-tan", n: ["Leather boots, tan", "Sepatu bot kulit cokelat muda"], t: "boot", c: 0xa8743f, c2: 0x5a3a22, sole: 0x2a1a10 },
+        { k: "sandal-gold", n: ["Strap sandals, gold", "Sandal tali emas"], t: "sandal", c: 0xe8b830, c2: 0xf4f4f0, sole: 0x3a2a1a }];
+      VR.pants = [
+        { k: "jeans-blue", n: ["Denim jeans, blue", "Celana jeans biru"], t: "jeans", c: 0x2a4a8a, c2: 0xe0b060, sh: 0.1 },
+        { k: "chino-khaki", n: ["Chino trousers, khaki", "Celana chino khaki"], t: "chino", c: 0xb8a070, c2: 0x8a7040, sh: 0.1 },
+        { k: "cargo-olive", n: ["Cargo pants, olive", "Celana kargo hijau zaitun"], t: "cargo", c: 0x5a6a3a, c2: 0x3a4a28, sh: 0.05 },
+        { k: "shorts-sport", n: ["Sport shorts, navy", "Celana pendek olahraga biru tua"], t: "shorts", c: 0x1a2a5a, c2: 0xf4f4f0, sh: 0.3 },
+        { k: "formal-black", n: ["Tailored trousers, black", "Celana bahan hitam"], t: "formal", c: 0x15151c, c2: 0x3a3a44, sh: 0.4 }];
+      VR.moto = [
+        { k: "sport-red", n: ["Sport motorbike, red", "Motor sport merah"], col: 0xc83030, o: { sport: true } },
+        { k: "street-black", n: ["Street motorbike, black", "Motor jalanan hitam"], col: 0x1a1a20, o: {} },
+        { k: "cruiser-grey", n: ["Cruiser motorbike, grey", "Motor cruiser abu-abu"], col: 0x8a8a92, o: { cruiser: true } },
+        { k: "sport-blue", n: ["Sport motorbike, blue", "Motor sport biru"], col: 0x2a5aa8, o: { sport: true } },
+        { k: "street-orange", n: ["Street motorbike, orange", "Motor jalanan oranye"], col: 0xf08a1c, o: {} }];
+      VR.scooter = [
+        { k: "scoot-red", n: ["Scooter, red", "Skuter merah"], col: 0xc83030, o: {} },
+        { k: "scoot-mint", n: ["Scooter, mint", "Skuter hijau mint"], col: 0x5ad0b0, o: {} },
+        { k: "scoot-cream", n: ["Scooter, cream", "Skuter krem"], col: 0xe8d8b0, o: {} },
+        { k: "scoot-purple", n: ["Scooter, purple", "Skuter ungu"], col: 0x6a3a9a, o: {} },
+        { k: "scoot-pink", n: ["Scooter, pink", "Skuter pink"], col: 0xd04a7a, o: {} }];
+      VR.bicycle = [
+        { k: "bike-yellow", n: ["Bicycle, yellow", "Sepeda kuning"], col: 0xe0a020, o: {} },
+        { k: "bike-green", n: ["Bicycle, green", "Sepeda hijau"], col: 0x2a9a6a, o: {} },
+        { k: "bike-pink", n: ["Bicycle, pink", "Sepeda pink"], col: 0xd04a7a, o: {} },
+        { k: "bike-blue", n: ["Bicycle, blue", "Sepeda biru"], col: 0x2a5aa8, o: {} },
+        { k: "bike-red", n: ["Bicycle, red", "Sepeda merah"], col: 0xc83030, o: {} }];
+      var VTYPE = { car: "car", luxcar: "car", moto: "moto", scooter: "scooter", bicycle: "bike" };
+      var METALS = [[0xf0c040, "gold", "emas"], [0xe8e8f0, "white gold", "emas putih"], [0xe8a090, "rose gold", "emas rose"]];
+      var HUEN = [[0.03, "red", "merah"], [0.08, "orange", "oranye"], [0.17, "golden", "keemasan"], [0.27, "lime", "hijau muda"], [0.44, "green", "hijau"], [0.53, "teal", "tosca"], [0.66, "blue", "biru"], [0.76, "purple", "ungu"], [0.88, "pink", "merah muda"], [1.01, "red", "merah"]];
+      function hueName(h, l) { h = ((h % 1) + 1) % 1; var q = HUEN.filter(function (x) { return h < x[0]; })[0]; return [(l < 0.2 ? "dark " : "") + q[1], (l < 0.2 ? "" : "") + q[2] + (l < 0.2 ? " tua" : "")]; }
+      function mulb(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      function HC(hex, h, sMin, dl) { var c = new THREE.Color(hex), o = {}; c.getHSL(o); c.setHSL(((h % 1) + 1) % 1, Math.max(o.s, sMin), Math.min(0.85, Math.max(0.1, o.l + (dl || 0)))); return c.getHex(); }
+      /* every exchange gives another model AND another colour: key "<base>~<seed>" rebuilds the same item from its seed, plain "<base>" is the original look (old saves) */
+      W.getVar = function (id, k) {
+        var a = VR[id]; if (!a) return null; var ix = String(k || "").split("~"), base = a.filter(function (x) { return x.k === ix[0]; })[0] || a[0], seed = parseInt(ix[1] || "0", 36) || 0;
+        if (!seed) return base;
+        var r = mulb(seed), h = r(), off = r() < 0.5 ? 0.5 : 0.08, v = Object.assign({}, base), metal = METALS[Math.floor(r() * 3)], hl = 0.45, nm = null;
+        if (id === "shirt") { var pats = ["solid", "stripe", "plaid", "batik", "kawung"]; if (r() < 0.55) v.pat = pats[Math.floor(r() * 5)]; v.c = HC(base.c, h, 0.5, 0); v.c2 = HC(base.c2, h + off, 0.3, 0); v.collar = v.pat === "stripe" ? 0xf4f4f0 : HC(v.c, h, 0.5, -0.08); v.shine = v.pat === "solid" ? 0.3 + 0.65 * r() : 0.1 + 0.1 * r(); v.btn = v.pat === "solid" && r() < 0.5 ? 1 : 0; hl = new THREE.Color(v.c).getHSL({}).l; }
+        else if (id === "earrings") { v.metal = metal[0]; if (base.t === "pearl") { v.gem = 0xfff6ee; nm = [metal[1] + " & pearl", metal[2] + " & mutiara"]; } else if (base.t === "hoop") { nm = [metal[1], metal[2]]; } else { v.gem = HC(base.gem || 0xeaf7ff, h, 0.7, -0.15); } }
+        else if (id === "necklace") { v.metal = metal[0]; if (base.t === "prl") { nm = [metal[1] + " clasp", "kait " + metal[2]]; } else v.gem = HC(base.gem, h, 0.7, -0.15); }
+        else if (id === "watch") { v.bez = HC(base.bez, h, 0.55, 0); v.dial = HC(base.dial, h + off, 0.35, 0); if (base.bez2) v.bez2 = HC(base.bez2, h + 0.5, 0.6, 0); if (!base.band2) v.band = r() < 0.5 ? 0xc8ccd2 : 0xe8b830; hl = 0.45; }
+        else if (id === "bag") { v.c = HC(base.c, h, 0.45, 0); v.c2 = HC(base.c2, h + off, 0.35, 0); if (base.c3) v.c3 = HC(base.c3, h + 0.5, 0.5, 0); if (base.trim) v.trim = HC(base.trim, h, 0.4, 0); hl = new THREE.Color(v.c).getHSL({}).l; }
+        else if (id === "phone") { v.c = HC(base.c, h, 0.45, 0.06); hl = 0.4; }
+        else if (id === "shoes") { v.c = HC(base.c, h, base.t === "sneaker" ? 0.0 : 0.4, 0); v.c2 = HC(base.c2, h + off, 0.5, 0); if (base.t === "sneaker" && r() < 0.6) v.c = HC(0x808080, h, 0.6, 0.1); hl = new THREE.Color(v.c).getHSL({}).l; }
+        else if (id === "pants") { v.c = HC(base.c, h, 0.4, 0); v.c2 = HC(base.c2, h + off, 0.4, 0); hl = new THREE.Color(v.c).getHSL({}).l; }
+        else if (VTYPE[id]) { v.col = HC(base.col, h, 0.55, 0); hl = new THREE.Color(v.col).getHSL({}).l; var o2 = Object.assign({}, base.o), SC = [0xe8b830, 0xd8dce4, 0xf4f4f0, 0x0e0e14]; if (id === "luxcar" || (id === "car" && o2.stripe)) o2.stripe = SC[Math.floor(r() * 4)]; v.o = o2; }
+        if (!nm) nm = hueName(h, hl);
+        function cap(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
+        var EAR = { stud: ["studs", "anting tusuk"], hoop: ["hoops", "anting lingkar"], pearl: ["pearl drops", "anting mutiara"], chand: ["chandelier earrings", "anting lampu gantung"] }, NEC = { sol: ["pendant necklace", "kalung liontin"], ten: ["tennis necklace", "kalung tennis"], prl: ["pearl strand", "kalung mutiara"], emd: ["drop necklace", "kalung tetes"] };
+        if (id === "earrings" || id === "necklace") { var tb = (id === "earrings" ? EAR : NEC)[base.t], pl2 = base.t === "hoop" || base.t === "pearl" || base.t === "prl"; v.n = pl2 ? [cap(metal[1]) + (base.t === "hoop" ? " " : " & ") + tb[0], cap(tb[1]) + " " + metal[2]] : [cap(nm[0]) + " " + tb[0], cap(tb[1]) + " " + nm[1]]; }
+        else if (id === "shirt") { var PN = { solid: [v.shine > 0.6 ? "Satin shirt" : "Plain shirt", v.shine > 0.6 ? "Kemeja satin" : "Kemeja polos"], stripe: ["Striped polo shirt", "Kaos polo garis"], plaid: ["Tartan check shirt", "Kemeja kotak tartan"], batik: ["Batik Parang shirt", "Kemeja Batik Parang"], kawung: ["Batik Kawung shirt", "Kemeja Batik Kawung"] }[v.pat]; v.n = [PN[0] + ", " + nm[0], PN[1] + " " + nm[1]]; }
+        else if (id === "watch") { v.n = ["Rolex-style " + (base.sub ? "chronograph" : "watch") + ", " + nm[0] + " bezel", "Jam gaya Rolex" + (base.sub ? " kronograf" : "") + ", bezel " + nm[1]]; }
+        else v.n = base.n.map(function (txt, i) { var m = txt.match(/^([^,(]*?)\s*(?:,[^(]*)?(\(.*\))?$/), stem = m ? m[1] : txt, par = m && m[2] && /style/.test(m[2]) ? " " + m[2] : ""; return stem + ", " + nm[i] + par; });
+        v.k = k; return v;
+      };
+      W.pickVar = function (id) { var a = VR[id]; if (!a) return null; var b = a[Math.floor(Math.random() * a.length)], sd = 1 + Math.floor(Math.random() * 1e9); return W.getVar(id, b.k + "~" + sd.toString(36)); };
       function shirtTex(v) {
         return cvTex(256, 256, function (q, w, h) {
           q.fillStyle = hx(v.c); q.fillRect(0, 0, w, h);
@@ -4276,6 +4339,29 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         if (v.fold) bx(o, 0.0015, 0.176, 0.0125, 0, 0, 0, new THREE.MeshStandardMaterial({ color: 0x050508 }));
         return o;
       }
+      /* one shoe, built in leg-local space (the foot box of the rig sits at y -0.52, z 0.06) */
+      function buildShoe(v) {
+        var g = new THREE.Group(), mU = shM(v.c, v.t === "sandal" ? 0.5 : 0.7), mC = shM(v.c2, 0.5), mS = shM(v.sole, 0.1);
+        if (v.t === "sandal") { bx(g, 0.215, 0.035, 0.36, 0, -0.585, 0.07, mS); bx(g, 0.2, 0.03, 0.05, 0, -0.55, 0.18, mU); bx(g, 0.2, 0.03, 0.05, 0, -0.55, 0.06, mU); bx(g, 0.04, 0.1, 0.05, 0, -0.52, -0.07, mC); }
+        else {
+          bx(g, 0.225, 0.045, 0.37, 0, -0.585, 0.07, mS); bx(g, 0.205, 0.1, 0.335, 0, -0.53, 0.065, mU); var tc = sp(g, 0.1, 0, -0.545, 0.2, mU, 1, 0.65, 1.15); 
+          if (v.t === "sneaker") { bx(g, 0.211, 0.03, 0.12, 0, -0.5, 0.0, mC); bx(g, 0.21, 0.045, 0.02, 0, -0.52, 0.14, mC); bx(g, 0.1, 0.012, 0.1, 0, -0.475, 0.1, mC); }
+          else if (v.t === "loafer") { bx(g, 0.1, 0.012, 0.045, 0, -0.475, 0.13, mC); bx(g, 0.205, 0.04, 0.09, 0, -0.5, -0.085, mU); }
+          else if (v.t === "boot") { cy(g, 0.108, 0.115, 0.3, 0, -0.38, -0.02, mU, 14); bx(g, 0.22, 0.03, 0.04, 0, -0.5, 0.0, mC); }
+        }
+        return g;
+      }
+      function buildPants(v, sd) {
+        var g = new THREE.Group(), m = shM(v.c, v.sh), mC = shM(v.c2, 0.3), sh = v.t === "shorts", L = sh ? 0.27 : 0.5, y = sh ? -0.135 : -0.255;
+        cy(g, 0.113, sh ? 0.12 : 0.125, L, 0, y, 0, m, 14);
+        if (v.t !== "shorts") cy(g, 0.12, 0.12, 0.035, 0, -0.005, 0, mC, 14);
+        if (v.t === "jeans") { bx(g, 0.01, 0.09, 0.005, 0.0, -0.06, 0.115, mC); cy(g, 0.126, 0.126, 0.02, 0, -0.505, 0, mC, 14); }
+        else if (v.t === "cargo") { bx(g, 0.03, 0.13, 0.1, sd * 0.125, -0.22, 0.03, mC); }
+        else if (v.t === "formal") { bx(g, 0.012, 0.46, 0.006, 0, -0.26, 0.117, mC); }
+        else if (v.t === "shorts") { bx(g, 0.012, 0.26, 0.05, sd * 0.118, -0.135, 0, mC); }
+        else if (v.t === "chino") { cy(g, 0.126, 0.126, 0.03, 0, -0.495, 0, mC, 14); }
+        return g;
+      }
       function heldModel(kind, v) {
         if (!v) return null; var o = new THREE.Group();
         if (kind === "shirt") { var mt = new THREE.MeshStandardMaterial({ map: shirtTex(v), roughness: 0.8 - 0.6 * v.shine, emissive: v.c, emissiveIntensity: 0.15 }); bx(o, 0.17, 0.2, 0.012, 0, 0, 0, mt); [-1, 1].forEach(function (sx) { var sl = bx(o, 0.1, 0.07, 0.012, sx * 0.12, 0.085, 0, mt); sl.rotation.z = sx * -0.5; }); }
@@ -4284,6 +4370,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         else if (kind === "watch") { var w2 = buildWatch(v); w2.scale.setScalar(0.62); w2.rotation.y = Math.PI / 2; o.add(w2); }
         else if (kind === "bag") { var b2 = buildBag(v); b2.scale.setScalar(0.72); o.add(b2); }
         else if (kind === "phone") { var p2 = buildPhone(v); p2.scale.setScalar(1.15); o.add(p2); }
+        else if (kind === "pants") { var mp = shM(v.c, v.sh); bx(o, 0.17, 0.035, 0.2, 0, 0, 0, mp); bx(o, 0.175, 0.012, 0.205, 0, 0.02, 0, shM(v.c2, 0.3)); o.rotation.y = 0.4; }
+        else if (kind === "shoes") { var sg = buildShoe(v); sg.scale.setScalar(0.5); sg.rotation.y = 0.6; o.add(sg); }
         else return null;
         return o;
       }
@@ -4308,6 +4396,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
           else if (slot === "necklace") { var nk = put(p.upper, buildNeck(v), 0, 0.74, 0); nk.rotation.x = -0.12; }
           else if (slot === "watch") { put(p.arms[0], buildWatch(v), 0, -0.34, 0); }
           else if (slot === "bag") { var bg = put(p.arms[0], buildBag(v), -0.03, -0.78, 0.02); bg.rotation.y = -Math.PI / 2; }
+          else if (slot === "pants") { p.legs.forEach(function (lg, li) { put(lg, buildPants(v, li ? 1 : -1), 0, 0, 0); }); }
+          else if (slot === "shoes") { p.legs.forEach(function (lg) { put(lg, buildShoe(v), 0, 0, 0); }); }
           else if (slot === "phone") { var ph = put(p.arms[1].children[1], buildPhone(v), 0.0, 0.03, 0.12); ph.rotation.set(-0.5, 0.2, 0); ph.scale.setScalar(1.5); }
         }
         W.reWear(p);
@@ -4373,17 +4463,21 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         u.off = true; u.g.visible = false; u.cols.forEach(function (cl) { var k = W.cols[0].indexOf(cl); if (k >= 0) W.cols[0].splice(k, 1); });
         for (var hi = c.hitTargets.length - 1; hi >= 0; hi--) { var ht = c.hitTargets[hi]; if (ht.userData && ht.userData.veh === u.i) c.hitTargets.splice(hi, 1); }
       }
-      W.giftCar = function (kind, silent, vk) {
-        if (!W.vehAdd) return null; var lux = kind === "luxcar", arr = VR[kind], vd = arr.filter(function (a) { return a.k === vk; })[0] || arr[Math.floor(Math.random() * arr.length)], rowZ = FL + 5.6;
+      W.giftCar = function (kind, silent, vk, uid) {
+        if (!W.vehAdd || (W.myCars || []).length >= 10) return null; var lux = kind === "luxcar", arr = VR[kind], vd = W.getVar(kind, vk || arr[Math.floor(Math.random() * arr.length)].k), rowZ = FL + 5.6;
         W.myCars = W.myCars || []; var used = {}; W.myCars.forEach(function (q) { used[q.bay] = 1; }); var bay = 0; while (used[bay]) bay++;
         var bx0 = ((bay % 2) ? 1 : -1) * Math.ceil(bay / 2) * 6.8; if (Math.abs(bx0) > 34 || W.blocked(bx0, rowZ)) bx0 = 0;
         var o = Object.assign({ shiny: true, lux: lux }, vd.o);
-        var v2 = W.vehAdd("car", vd.col, bx0, rowZ, Math.PI / 2, "Your " + vd.n[0], "Milik Anda: " + vd.n[1], o); if (!v2) return null;
+        var v2 = W.vehAdd(VTYPE[kind] || "car", vd.col, bx0, rowZ, Math.PI / 2, "Your " + vd.n[0], "Milik Anda: " + vd.n[1], o); if (!v2) return null;
         v2.mine = true; v2.bay = bay;
         W.vehicles.forEach(function (u) { if (u === v2 || u.off || u.mine || u.riding) return; for (var a = 0; a < u.cols.length; a++) for (var b = 0; b < v2.cols.length; b++) { var A = u.cols[a], B = v2.cols[b]; if (Math.hypot(A.x - B.x, A.z - B.z) < A.r + B.r + 0.3) { evictVeh(u); return; } } });
         if (!silent) { W.fxBeam(bx0, rowZ, 0xffd36a, 5, OUT, true); W.fxCoins(bx0, 0, rowZ, 24, 4, OUT); }
-        var mg = new THREE.Group(), ar = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.9, 4), new THREE.MeshBasicMaterial({ color: 0xffd36a })); ar.rotation.x = Math.PI; mg.add(ar); var rg = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.06, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: 0.8 })); rg.rotation.x = Math.PI / 2; rg.position.y = -0.7; mg.add(rg); OUT.add(mg); W.myCars.push({ v: v2, m: mg, bay: bay });
+        var mg = new THREE.Group(), ar = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.9, 4), new THREE.MeshBasicMaterial({ color: 0xffd36a })); ar.rotation.x = Math.PI; mg.add(ar); var rg = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.06, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: 0.8 })); rg.rotation.x = Math.PI / 2; rg.position.y = -0.7; mg.add(rg); OUT.add(mg); W.myCars.push({ v: v2, m: mg, bay: bay, u: uid });
         return v2;
+      };
+      W.removeCar = function (uid) {
+        var q = (W.myCars || []).filter(function (z) { return z.u === uid; })[0]; if (!q) return true; if (q.v.riding) return false;
+        evictVeh(q.v); q.m.parent && q.m.parent.remove(q.m); W.myCars.splice(W.myCars.indexOf(q), 1); return true;
       };
       W.tick.push(function (dt, tt) { (W.myCars || []).forEach(function (q) { q.m.visible = !q.v.riding && W.cur === 0; q.m.position.set(q.v.x, 3.6 + Math.sin(tt * 3) * 0.25, q.v.z); q.m.rotation.y += dt * 1.5; }); });
       W.tick.push(function (dt) {
@@ -4507,17 +4601,18 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function ojekStop(wx, wz, id, label, sub) {
       var sh = new THREE.Group(); sh.position.set(wx, 0, wz); OUT.add(sh);
       bx(sh, 3.2, 0.12, 1.4, 0, 2.6, 0, M(0x1b6a44)); [-1.5, 1.5].forEach(function (x) { cy(sh, 0.05, 0.05, 2.6, x, 1.3, -0.5, M(0x555a60), 8); }); pl(sh, 3.0, 2.2, 0, 1.4, -0.58, M(0xaed4ee, { e: 0.2, ec: 0xaed4ee })); bx(sh, 2.4, 0.08, 0.4, 0, 0.5, -0.2, M(0xa8743f));
-      cy(sh, 0.07, 0.07, 6.2, 0.45, 3.1, 0.4, M(0x2a2a2e), 8);   /* pole at the left edge so it never crosses the sign */
+      var PX = 2.0;   /* the sign pole stands clear of the shelter roof (roof edge is at 1.6), the sign hangs to its right */
+      cy(sh, 0.07, 0.07, 6.2, PX, 3.1, 0.4, M(0x2a2a2e), 8);
       var bt = board(label + "\n" + sub, 3.4, 1.5, "#1b6a44", "#ffffff", "bold 54px Arial"); var bm = new THREE.MeshBasicMaterial({ map: bt });
-      pl(sh, 3.4, 1.5, 2.3, 5.8, 0.46, bm); pl(sh, 3.4, 1.5, 2.3, 5.8, 0.34, bm, Math.PI); bx(sh, 0.5, 0.08, 0.1, 0.65, 5.3, 0.4, M(0x2a2a2e)); bx(sh, 0.5, 0.08, 0.1, 0.65, 6.3, 0.4, M(0x2a2a2e));
-      var orb = sp(sh, 0.45, 0.45, 7.2, 0.4, new THREE.MeshBasicMaterial({ color: 0x7dffb0 }), 1, 1, 1); var halo = sp(sh, 0.9, 0.45, 7.2, 0.4, new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.25, depthWrite: false }), 1, 1, 1);
+      pl(sh, 3.4, 1.5, PX + 1.85, 5.8, 0.46, bm); pl(sh, 3.4, 1.5, PX + 1.85, 5.8, 0.34, bm, Math.PI); bx(sh, 0.5, 0.08, 0.1, PX + 0.2, 5.3, 0.4, M(0x2a2a2e)); bx(sh, 0.5, 0.08, 0.1, PX + 0.2, 6.3, 0.4, M(0x2a2a2e));
+      var orb = sp(sh, 0.45, PX, 7.2, 0.4, new THREE.MeshBasicMaterial({ color: 0x7dffb0 }), 1, 1, 1); var halo = sp(sh, 0.9, PX, 7.2, 0.4, new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.25, depthWrite: false }), 1, 1, 1);
       W.tick.push(function (dt, t) { var k = 1 + Math.sin(t * 3) * 0.18; halo.scale.set(k, k, k); halo.material.opacity = 0.18 + 0.12 * Math.sin(t * 3); });
       pl(sh, 3.4, 0.7, 0, 2.2, 0.0, new THREE.MeshBasicMaterial({ map: board(label, 3.4, 0.7, "#1b6a44", "#fff", "bold 52px Arial") })).rotation.y = Math.PI;
       /* lights: glowing roof edge, string of chasing bulbs, sign spot, warm pool of light on the pavement */
       bx(sh, 3.2, 0.05, 0.05, 0, 2.52, 0.68, new THREE.MeshBasicMaterial({ color: 0xbaffd0 })); bx(sh, 2.9, 0.04, 0.04, 0, 2.5, -0.5, new THREE.MeshBasicMaterial({ color: 0xbaffd0 }));
       bx(sh, 2.4, 0.03, 0.3, 0, 2.52, -0.2, new THREE.MeshBasicMaterial({ color: 0xfff1c8 }));
       var bulbs = []; for (var bi = 0; bi < 9; bi++) { var bl = sp(sh, 0.065, -1.55 + bi * 0.3875, 2.42 - Math.sin(bi / 8 * Math.PI) * -0.08, 0.7, new THREE.MeshBasicMaterial({ color: 0xffd36a }), 1, 1, 1); bulbs.push(bl); }
-      [0, 1].forEach(function (k) { var sx = 2.4 + (k ? 1.1 : -1.1); sp(sh, 0.09, sx, 4.95, 0.9, new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), 1, 1, 1); });
+      [0, 1].forEach(function (k) { var sx = PX + 1.95 + (k ? 1.1 : -1.1); sp(sh, 0.09, sx, 4.95, 0.9, new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), 1, 1, 1); });
       var pool = new THREE.Mesh(new THREE.CircleGeometry(2.6, 40), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.2, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.03, 1.2); sh.add(pool);
       var pool2 = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.5, 40), new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.35, depthWrite: false })); pool2.rotation.x = -Math.PI / 2; pool2.position.set(0, 0.035, 1.2); sh.add(pool2);
       var ol = new THREE.PointLight(0xffe2a8, 0, 12, 1.5); ol.position.set(0, 2.3, 1.0); sh.add(ol);
@@ -5611,7 +5706,14 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function seatedCrew() { return (W.pj.ents || []).filter(function (e) { return e.st === "sit" && e.p.floor === W.pj.floor; }).map(function (e) { return e.p; }); }
     E.pujaStart = function (venue) {
       if (pj.on) { E.pujaEnd(true); return; }
-      if (me.ride) return; closePanel(); offer.on = false; W.angpaoClear(); pj.on = true; pj.venue = venue; pj.recited = false; pj.phase = "gather"; pj.joined = pjHere(); pj.timers = [];
+      if (me.ride) return;
+      /* the sur-chod puja is held in the open air at the bonfire: not while it rains */
+      if (venue === 0 && (W.rainK || 0) > 0.2) {
+        closePanel(); var RN = ["We cannot hold the Sur-Chod Puja now because it is raining. Please wait until the rain has stopped and try again.", "Kita tidak bisa mengadakan Puja Sur-Chod sekarang karena sedang hujan. Silakan tunggu sampai hujan berhenti dan coba lagi."];
+        if (blessBusy || !scoldPlayer(RN)) toast("🌧️ " + t(RN[0], RN[1]), 5200);
+        return;
+      }
+      closePanel(); offer.on = false; W.angpaoClear(); pj.on = true; pj.venue = venue; pj.recited = false; pj.phase = "gather"; pj.joined = pjHere(); pj.timers = [];
       W.pjStart(venue); sfx.bell(); sfx.cymbal && sfx.cymbal(); sfx.bowl();
       toast(venue === 0 ? t("The sur-chod puja is starting! Everyone gathers around the bonfire 🔥", "Puja sur-chod dimulai! Semua berkumpul di sekitar api unggun 🔥") : t("The puja is starting! Everyone gathers in the Puja Room 🙏", "Puja dimulai! Semua berkumpul di Ruang Puja 🙏"), 5200);
       pjRefresh();
@@ -5852,27 +5954,33 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     try { goods = JSON.parse(sget("kk_goods", "{}")) || {}; } catch (e) { goods = {}; } try { repay = JSON.parse(sget("kk_repay", "null")); } catch (e) { repay = null; }
     var WORLDLY = [
       { id: "shirt", cost: 10, rp: "± Rp 300 rb", ic: "👕", en: "New shirts", idn: "Baju baru" },
+      { id: "pants", cost: 15, rp: "± Rp 400 rb", ic: "👖", en: "New pants", idn: "Celana baru" },
+      { id: "shoes", cost: 25, rp: "± Rp 2 jt", ic: "👟", en: "New shoes", idn: "Sepatu baru" },
       { id: "earrings", cost: 30, rp: "± Rp 3 jt", ic: "✨", en: "Earrings", idn: "Anting" },
       { id: "phone", cost: 45, rp: "± Rp 8 jt", ic: "📱", en: "A new phone", idn: "Ponsel baru" },
       { id: "money", cost: 60, rp: "Rp 10 jt", ic: "💰", en: "Wealth: Rp 10,000,000", idn: "Kekayaan: Rp 10.000.000" },
       { id: "bag", cost: 90, rp: "± Rp 50 jt", ic: "👜", en: "Designer bag (LV / Gucci style)", idn: "Tas desainer (gaya LV / Gucci)" },
       { id: "watch", cost: 130, rp: "± Rp 150 jt", ic: "⌚", en: "Rolex-style watch", idn: "Jam tangan gaya Rolex" },
       { id: "necklace", cost: 170, rp: "± Rp 300 jt", ic: "💎", en: "Diamond necklace", idn: "Kalung berlian" },
-      { id: "car", cost: 240, rp: "± Rp 350 jt", ic: "🚗", en: "A new car", idn: "Mobil baru" },
-      { id: "luxcar", cost: 450, rp: "± Rp 3 M", ic: "🏎️", en: "A luxury car", idn: "Mobil mewah" }];
+      { id: "bicycle", cost: 40, rp: "± Rp 3 jt", ic: "🚲", en: "A bicycle (one only)", idn: "Sepeda (hanya satu)" },
+      { id: "scooter", cost: 90, rp: "± Rp 25 jt", ic: "🛵", en: "A scooter (one only)", idn: "Skuter (hanya satu)" },
+      { id: "moto", cost: 140, rp: "± Rp 40 jt", ic: "🏍️", en: "A motorbike (one only)", idn: "Sepeda motor (hanya satu)" },
+      { id: "car", cost: 240, rp: "± Rp 350 jt", ic: "🚗", en: "A car (one only)", idn: "Mobil (hanya satu)" },
+      { id: "luxcar", cost: 450, rp: "± Rp 3 M", ic: "🏎️", en: "A luxury car (one only)", idn: "Mobil mewah (hanya satu)" }];
     var OTHERS = [
       { id: "pain", cost: 20, mul: [8, 12], ic: "🕊️", en: "Release a few beings from pain", idn: "Bebaskan beberapa makhluk dari penderitaan" },
       { id: "happy", cost: 60, mul: [12, 18], ic: "🌸", en: "Make many beings happy and give them what they wish", idn: "Bahagiakan banyak makhluk dan penuhi harapan mereka" },
       { id: "realms", cost: 150, mul: [18, 30], ic: "🌈", en: "Lead all beings of the six realms toward enlightenment", idn: "Tuntun semua makhluk enam alam menuju pencerahan" }];
     var REALMS = [["Hell beings are freed from burning and cold", "Makhluk neraka bebas dari panas dan dingin", "#ff6a5a"], ["Hungry ghosts are fed and satisfied", "Hantu lapar kenyang dan puas", "#ffb04a"], ["Animals are freed from fear", "Hewan bebas dari rasa takut", "#e8e06a"], ["Humans find peace and what they wish", "Manusia menemukan damai dan harapannya", "#7ee08a"], ["Asuras let go of jealousy", "Asura melepas iri hati", "#6ab8ff"], ["Gods wake from their long dream", "Dewa terbangun dari mimpi panjang", "#c89aff"]];
     /* everything bought with merit is kept in the inventory with its own brand-style, colour and shine; worn items are chosen in the Look menu */
-    var inv = [], eq = {}, SLOTS = ["shirt", "earrings", "necklace", "watch", "bag", "phone"], SLIC = { shirt: "👕", earrings: "✨", necklace: "💎", watch: "⌚", bag: "👜", phone: "📱", car: "🚗", luxcar: "🏎️" };
+    var VEHS = { car: 1, luxcar: 1, moto: 1, scooter: 1, bicycle: 1 }, MAXLOT = 10;
+    var inv = [], eq = {}, SLOTS = ["shirt", "pants", "shoes", "earrings", "necklace", "watch", "bag", "phone"], SLIC = { shirt: "👕", shoes: "👟", earrings: "✨", necklace: "💎", watch: "⌚", bag: "👜", phone: "📱", car: "🚗", luxcar: "🏎️", moto: "🏍️", scooter: "🛵", bicycle: "🚲", pants: "👖" };
     try { inv = JSON.parse(sget("kk_inv", "[]")) || []; } catch (e) { inv = []; } try { eq = JSON.parse(sget("kk_eq", "{}")) || {}; } catch (e) { eq = {}; }
     if (!inv.length) Object.keys(goods).forEach(function (id) { var a = W.VARS && W.VARS[id]; if (!a) return; for (var q = 0; q < Math.min(3, goods[id] || 0); q++) inv.push({ u: "m" + id + q, id: id, v: a[q % a.length].k }); });
     function saveInv() { sset("kk_inv", JSON.stringify(inv)); sset("kk_eq", JSON.stringify(eq)); }
-    function varOf(it) { var a = (W.VARS && W.VARS[it.id]) || []; return a.filter(function (x) { return x.k === it.v; })[0] || a[0]; }
+    function varOf(it) { return W.getVar(it.id, it.v); }
     /* put-on animation: the character shows off the item with a matching pose, a twinkle and a short note */
-    var WPOSE = { shirt: ["showoff", "Looking sharp!", "Tampil keren!"], earrings: ["touchear", "Earrings on!", "Anting terpasang!"], necklace: ["mala", "Necklace on!", "Kalung terpasang!"], watch: ["showwatch", "Checking the time...", "Melihat jam..."], bag: ["showbag", "Bag on the arm!", "Tas di lengan!"], phone: ["usephone", "Checking the phone...", "Melihat ponsel..."] };
+    var WPOSE = { shirt: ["showoff", "Looking sharp!", "Tampil keren!"], shoes: ["showoff", "Fresh shoes!", "Sepatu baru!"], pants: ["showoff", "Nice pants!", "Celana baru!"], earrings: ["touchear", "Earrings on!", "Anting terpasang!"], necklace: ["mala", "Necklace on!", "Kalung terpasang!"], watch: ["showwatch", "Checking the time...", "Melihat jam..."], bag: ["showbag", "Bag on the arm!", "Tas di lengan!"], phone: ["usephone", "Checking the phone...", "Melihat ponsel..."] };
     function wearAnim(sl) {
       var w = WPOSE[sl]; if (!w || me.ride || W.cur === undefined) return;
       try { player.pose = w[0]; player.poseT = 0; player.poseDur = 2.8; } catch (e) {}
@@ -5882,7 +5990,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function wearApply() { SLOTS.forEach(function (sl) { var it = inv.filter(function (x) { return x.u === eq[sl]; })[0]; W.wearSet(player, sl, it ? varOf(it) : null); }); }
     function goodsText() { var tx = inv.map(function (it) { var v = varOf(it); return v ? (SLIC[it.id] || "") + " " + t(v.n[0], v.n[1]) : ""; }).join(" · "); if (wealth) tx = "💰 Rp " + wealth.toLocaleString("id-ID") + (tx ? " · " + tx : ""); return tx; }
     function exchangeCard() {
-      var opt = function (o, kind) { var ok = merit >= o.cost; return '<button type="button" data-k="' + kind + '" data-o="' + o.id + '"' + (ok ? "" : ' disabled style="opacity:.45;cursor:not-allowed"') + "><span>" + o.ic + "</span>" + esc(t(o.en, o.idn)) + (o.rp ? ' <small style="opacity:.7">(' + o.rp + ")</small>" : "") + ' <b style="color:#ffd070">· ' + o.cost + " " + t("merit", "pahala") + "</b></button>"; };
+      var opt = function (o, kind) { var own = kind === "w" && VEHS[o.id] && inv.some(function (x) { return x.id === o.id; }), ok = merit >= o.cost && !own; return '<button type="button" data-k="' + kind + '" data-o="' + o.id + '"' + (ok ? "" : ' disabled style="opacity:.45;cursor:not-allowed"') + "><span>" + o.ic + "</span>" + esc(t(o.en, o.idn)) + (own ? ' <small style="opacity:.85">' + t("(you own one: remove it first)", "(sudah punya: hapus dulu)") + "</small>" : "") + (o.rp ? ' <small style="opacity:.7">(' + o.rp + ")</small>" : "") + ' <b style="color:#ffd070">· ' + o.cost + " " + t("merit", "pahala") + "</b></button>"; };
       var w = openCard("<h3>🪷 " + t("Exchange merit", "Tukar pahala") + "</h3><p>" + t("Your merit: ", "Pahala Anda: ") + "<b>" + merit + "</b>. " + t("Before the golden Zhambala you may offer merit in exchange for wishes.", "Di depan Zhambala emas Anda dapat menukar pahala dengan permohonan.") + "</p>" +
         "<h4>🌟 " + t("For the benefit of others", "Untuk manfaat makhluk lain") + "</h4><p class=\"kk-mean\">" + t("The more beings you liberate, the more merit it costs. But after a while the beings repay your kindness and your merit comes back many, many times over.", "Makin banyak makhluk yang dibebaskan, makin banyak pahala yang dibutuhkan. Tetapi setelah beberapa saat para makhluk membalas kebaikan Anda dan pahala Anda kembali berlipat-lipat ganda.") + '</p><div class="kk-offs">' + OTHERS.map(function (o) { return opt(o, "o"); }).join("") + "</div>" +
         "<h4>💰 " + t("Worldly or physical benefit", "Manfaat duniawi atau jasmani") + "</h4><p class=\"kk-mean\">" + t("Granted at once. The more expensive the item, the more merit it costs. Each item comes with its own brand-style, colour and shine, and you can wear it from the Look menu. With little merit left you may be reborn in a lower realm. Think carefully.", "Dikabulkan langsung. Makin mahal barangnya, makin banyak pahala yang dibutuhkan. Tiap barang punya merek-gaya, warna dan kilap sendiri, dan bisa dipakai lewat menu Tampilan. Dengan pahala yang tinggal sedikit Anda bisa terlahir di alam rendah. Pikirkan baik-baik.") + '</p><div class="kk-offs">' + WORLDLY.map(function (o) { return opt(o, "w"); }).join("") + "</div>" +
@@ -5892,7 +6000,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     }
     ACT.exchange = ["🪷", function () { return t("Exchange merit for wishes", "Tukar pahala dengan permohonan"); }, function () { exchangeCard(); }];
     function doExchange(o, kind) {
-      if (exBusy || blessBusy) return; if (merit < o.cost) { toast(t("Not enough merit.", "Pahala tidak cukup."), 2400); return; }
+      if (exBusy || blessBusy) return; if (kind === "w" && VEHS[o.id] && inv.some(function (x) { return x.id === o.id; })) { toast(t("You already own one of this vehicle type. Remove it first (Look → Items) to exchange again.", "Anda sudah punya satu kendaraan jenis ini. Hapus dulu (Tampilan → Barang) untuk menukar lagi."), 4200); return; } if (merit < o.cost) { toast(t("Not enough merit.", "Pahala tidak cukup."), 2400); return; }
       exBusy = true; pjRefresh(); faceTo(0, -19); var X = me.x, Y = me.y, Z = me.z, nm = t(o.en, o.idn);
       addMerit(-o.cost); c.setPose(player, "pray", kind === "o" ? 8 : 4); sfx.bell(); sfx.chant(true);
       floatText("Om Zhambala Zalen Draye Svaha", X, Y + 3.1, Z, "#ffe9a8"); W.fxBeam(X, Z, kind === "o" ? 0xfff0b0 : 0xffd36a, kind === "o" ? 8 : 5, null, kind === "o");
@@ -5903,7 +6011,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
           if (o.id === "money") { W.fxCoins(X, Y, Z, 70, 4.2); W.holdGood(player, "money", 5200); wealth += 10000000; sset("kk_wealth", String(wealth)); floatText("+ Rp 10.000.000", X, Y + 2.6, Z, "#ffe9a8"); }
           else {
             var vd = W.pickVar(o.id), it = { u: Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), id: o.id, v: vd.k }; inv.push(it); var vnm = t(vd.n[0], vd.n[1]);
-            if (o.id === "car" || o.id === "luxcar") { W.holdGood(player, "key", 5200); W.giftCar(o.id, false, vd.k); setTimeout(function () { toast(t("Your car is parked on the road just outside the gate. Follow the golden arrow and tap the car to drive.", "Mobil Anda diparkir di jalan tepat di luar gerbang. Ikuti panah emas dan ketuk mobil untuk mengemudi."), 6500); }, 3500); floatText("🔑 " + vnm, X, Y + 2.6, Z, "#ffe9a8"); }
+            if (VEHS[o.id]) { W.holdGood(player, "key", 5200); W.giftCar(o.id, false, vd.k, it.u); setTimeout(function () { toast(t("Your car is parked on the road just outside the gate. Follow the golden arrow and tap the car to drive.", "Mobil Anda diparkir di jalan tepat di luar gerbang. Ikuti panah emas dan ketuk mobil untuk mengemudi."), 6500); }, 3500); floatText("🔑 " + vnm, X, Y + 2.6, Z, "#ffe9a8"); }
             else { W.holdGood(player, o.id, 5200, vd); floatText(o.ic + " " + vnm, X, Y + 2.6, Z, "#ffe9a8"); setTimeout(function () { eq[o.id] = it.u; saveInv(); wearApply(); wearAnim(o.id); }, 5400); }
             exLast = vnm; saveInv();
           }
@@ -5911,7 +6019,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         }, 1700);
         setTimeout(function () {
           exBusy = false; pjRefresh();
-          toast((o.id === "car" || o.id === "luxcar" ? t("Your car is waiting outside the gate. 🔑 ", "Mobil Anda menunggu di luar gerbang. 🔑 ") : t("Granted: ", "Dikabulkan: ")) + exLast + (o.id === "car" || o.id === "luxcar" ? "" : t(". You are wearing it now; change it in Look → Items.", ". Sedang Anda pakai; ganti lewat Tampilan → Barang.")) + (merit < 50 ? t(" ⚠️ Your merit is low now (", " ⚠️ Pahala Anda kini rendah (") + merit + t("). Do more puja and good deeds so you are not reborn in a lower realm.", "). Perbanyak puja dan kebajikan agar tidak terlahir di alam rendah.") : ""), 7000);
+          toast((VEHS[o.id] ? t("Your vehicle is waiting outside the gate. 🔑 ", "Kendaraan Anda menunggu di luar gerbang. 🔑 ") : t("Granted: ", "Dikabulkan: ")) + exLast + (VEHS[o.id] ? "" : t(". You are wearing it now; change it in Look → Items.", ". Sedang Anda pakai; ganti lewat Tampilan → Barang.")) + (merit < 50 ? t(" ⚠️ Your merit is low now (", " ⚠️ Pahala Anda kini rendah (") + merit + t("). Do more puja and good deeds so you are not reborn in a lower realm.", "). Perbanyak puja dan kebajikan agar tidak terlahir di alam rendah.") : ""), 7000);
           if (merit < 50) scoldForce = Date.now() + 6000;
         }, 6200);
       } else {
@@ -5935,13 +6043,14 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     /* Rinpoche or Khenpo Norbu notice low merit, walk up to the player and remind them to practise */
     var SCOLD = [["Your merit is below 50. Please do puja, chant, make offerings and help others, so that you are not reborn in a lower realm.", "Pahala Anda di bawah 50. Silakan puja, melantun, berdana dan menolong sesama, agar Anda tidak terlahir di alam rendah."], ["Do not spend all your merit on worldly wishes. Come to the puja and dedicate your practice to all beings.", "Jangan habiskan semua pahala untuk keinginan duniawi. Ikutlah puja dan dedikasikan latihan Anda untuk semua makhluk."], ["A mind turned to good deeds protects you. Light a candle, chant the Zhambala mantra and join the next puja.", "Pikiran yang tertuju pada kebajikan melindungi Anda. Nyalakan lilin, lantunkan mantra Zhambala dan ikuti puja berikutnya."]];
     var WAYS = [["How to raise it: chant the Zhambala mantra (+5), do a Ngondro on floor 4, and make a namaskara at the altar.", "Cara menambah: lantunkan mantra Zhambala (+5), lakukan Ngondro di lantai 4, dan bersujud di altar."], ["How to raise it: join a puja, recite the Refuge prayer and the Dedication, and light a candle for someone (+2).", "Cara menambah: ikuti puja, bacakan Doa Perlindungan dan Dedikasi, dan nyalakan lilin untuk seseorang (+2)."], ["How to raise it: make an offering at the donation box (+2), greet the sangha and ask for a Dharma talk, and help others.", "Cara menambah: berdana di kotak donasi (+2), sapa sangha dan mintalah ceramah Dharma, serta bantu sesama."]];
-    function scoldPlayer() {
+    function scoldPlayer(custom) {
       var h = W.blessPick("K", me.x, me.z); if (!h) return false; blessBusy = true; pjRefresh();
       var tx = me.x + Math.sin(me.rot) * 1.0, tz = me.z + Math.cos(me.rot) * 1.0; if (W.blocked && W.blocked(tx, tz)) { tx = me.x - Math.sin(me.rot) * 1.0; tz = me.z - Math.cos(me.rot) * 1.0; }
-      toast(h.crewName + t(" has noticed your merit is low and comes to talk to you.", " melihat pahala Anda rendah dan datang berbicara dengan Anda."), 3800);
-      var wd = setTimeout(function () { if (h.bw) h.bw.stuck = 99; }, 14000), txt = SCOLD[(Math.random() * SCOLD.length) | 0];
+      toast(h.crewName + (custom ? t(" comes to talk to you.", " datang berbicara dengan Anda.") : t(" has noticed your merit is low and comes to talk to you.", " melihat pahala Anda rendah dan datang berbicara dengan Anda.")), 3800);
+      var wd = setTimeout(function () { if (h.bw) h.bw.stuck = 99; }, 14000), txt = custom || SCOLD[(Math.random() * SCOLD.length) | 0];
       W.blessGo(h, tx, tz, Math.atan2(me.x - tx, me.z - tz), function () {
         clearTimeout(wd); faceTo(h.x, h.z); sfx.bowl(); c.setPose(h, "carry", 5); say(h, "🙏 " + t(txt[0], txt[1]), 9000, { max: 400, lines: 5 }); c.setPose(player, "bow", 3);
+        if (custom) { setTimeout(function () { W.blessEnd(h); blessBusy = false; pjRefresh(); }, 10500); return; }
         setTimeout(function () { var wy = WAYS[(Math.random() * WAYS.length) | 0]; say(h, t("Your merit: ", "Pahala Anda: ") + merit + " 🙏 " + t(wy[0], wy[1]), 9000, { max: 400, lines: 5 }); sparkle(me.x, me.y + 2.0, me.z, 8, 0.4, 0.8); }, 7400);
         setTimeout(function () { W.blessEnd(h); blessBusy = false; pjRefresh(); nextScold = Date.now() + 180000; }, 15500);
       });
@@ -5955,7 +6064,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if ((scoldForce && now >= scoldForce) || now >= nextScold) { var forced = scoldForce && now >= scoldForce; scoldForce = 0; if (!scoldPlayer()) nextScold = now + 30000; }
     }
     function panelOpenNow() { return !!document.querySelector(".kk-panel"); }
-    (function () { inv.filter(function (it) { return it.id === "car" || it.id === "luxcar"; }).slice(0, 3).forEach(function (it) { if (W.giftCar) W.giftCar(it.id, true, it.v); }); wearApply(); })();
+    (function () { inv.filter(function (it) { return VEHS[it.id]; }).slice(0, MAXLOT).forEach(function (it) { if (W.giftCar) W.giftCar(it.id, true, it.v, it.u); }); wearApply(); })();
     /* ---------- umbrellas (rainy season) ---------- */
     var umbCol = null;
     ACT.umbtake = ["☂️", function () { return umbCol == null ? t("Take an umbrella", "Ambil payung") : t("Put the umbrella back", "Kembalikan payung"); }, function () {
@@ -6005,10 +6114,16 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function itemsHtml() {
       if (!inv.length) return "";
       var h = "<h4>🛍 " + t("Items bought with merit", "Barang dari pahala") + "</h4>";
-      SLOTS.forEach(function (sl) { var its = inv.filter(function (x) { return x.id === sl; }); if (!its.length) return; h += '<div class="kk-row">' + its.map(function (it) { var v = varOf(it); return '<button type="button" data-item="' + it.u + '" data-slot="' + sl + '"><span>' + SLIC[sl] + "</span> " + esc(t(v.n[0], v.n[1])) + "</button>"; }).join("") + '<button type="button" data-off="' + sl + '">' + t("Take off", "Lepas") + "</button></div>"; });
-      var cars = inv.filter(function (x) { return x.id === "car" || x.id === "luxcar"; });
-      if (cars.length) h += '<div class="kk-row">' + cars.map(function (it) { var v = varOf(it); return '<button type="button" data-car="' + it.u + '"><span>' + SLIC[it.id] + "</span> " + esc(t(v.n[0], v.n[1])) + " →</button>"; }).join("") + "</div>";
+      SLOTS.forEach(function (sl) { var its = inv.filter(function (x) { return x.id === sl; }); if (!its.length) return; h += '<div class="kk-row">' + its.map(function (it) { var v = varOf(it); return '<button type="button" data-item="' + it.u + '" data-slot="' + sl + '"><span>' + SLIC[sl] + "</span> " + esc(t(v.n[0], v.n[1])) + '</button><button type="button" class="kk-del" data-del="' + it.u + '" title="' + t("Remove", "Hapus") + '">🗑</button>'; }).join("") + '<button type="button" data-off="' + sl + '">' + t("Take off", "Lepas") + "</button></div>"; });
+      var cars = inv.filter(function (x) { return VEHS[x.id]; });
+      if (cars.length) h += '<div class="kk-row">' + cars.map(function (it) { var v = varOf(it); return '<button type="button" data-car="' + it.u + '"><span>' + SLIC[it.id] + "</span> " + esc(t(v.n[0], v.n[1])) + ' →</button><button type="button" class="kk-del" data-del="' + it.u + '" title="' + t("Remove", "Hapus") + '">🗑</button>'; }).join("") + "</div>";
+      h += '<div class="kk-row"><button type="button" data-delall>🗑 ' + t("Remove all items", "Hapus semua barang") + "</button></div>";
       return h;
+    }
+    function delItem(u) {
+      var it = inv.filter(function (x) { return x.u === u; })[0]; if (!it) return true;
+      if (VEHS[it.id] && W.removeCar && !W.removeCar(u)) { toast(t("Get out of the car first.", "Turun dari mobil dulu."), 2600); return false; }
+      inv = inv.filter(function (x) { return x.u !== u; }); Object.keys(eq).forEach(function (k) { if (eq[k] === u) eq[k] = null; }); return true;
     }
     function openLook() {
       var w = openCard("<h3>🧍 " + t("Your character", "Karakter Anda") + '</h3><button type="button" class="kk-x">×</button>' +
@@ -6030,8 +6145,10 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         if (b.hasAttribute("data-k")) { var k = b.getAttribute("data-k"), v = b.getAttribute("data-v"); set(k, /^(sex|hair|outfit)$/.test(k) ? v : +v); }
         else if (b.hasAttribute("data-acc")) { var L = Object.assign({}, player.look); L.acc = Object.assign({}, L.acc); var a = b.getAttribute("data-acc"); L.acc[a] = !L.acc[a]; if (L.acc[a] && (a === "beanie" || a === "cap")) { L.acc.beanie = a === "beanie"; L.acc.cap = a === "cap"; } c.applyLook(player, L); saveLook(); sync(); }
         else if (b.hasAttribute("data-item")) { var sl = b.getAttribute("data-slot"), u = b.getAttribute("data-item"); var wasOn = eq[sl] === u; eq[sl] = wasOn ? null : u; saveInv(); wearApply(); if (!wasOn) { closePanel(); wearAnim(sl); } sync(); }
+        else if (b.hasAttribute("data-del")) { if (delItem(b.getAttribute("data-del"))) { saveInv(); wearApply(); closePanel(); toast(t("Item removed.", "Barang dihapus."), 1800); openLook(); } }
+        else if (b.hasAttribute("data-delall")) { var okAll = true; inv.slice().forEach(function (x) { if (!delItem(x.u)) okAll = false; }); saveInv(); wearApply(); closePanel(); if (okAll) toast(t("All items removed.", "Semua barang dihapus."), 1800); openLook(); }
         else if (b.hasAttribute("data-off")) { eq[b.getAttribute("data-off")] = null; saveInv(); wearApply(); sync(); }
-        else if (b.hasAttribute("data-car")) { var cv = (W.myCars || []).filter(function (q) { return inv.filter(function (x) { return x.u === b.getAttribute("data-car"); })[0] && q.v && !q.v.off; }); var ci = inv.filter(function (x) { return x.id === "car" || x.id === "luxcar"; }).map(function (x) { return x.u; }).indexOf(b.getAttribute("data-car")); var tv = cv[ci] || cv[0]; closePanel(); if (tv && W.cur === 0) E.tapVeh(tv.v.i); else toast(t("Go outside to your car.", "Keluar menuju mobil Anda."), 2600); }
+        else if (b.hasAttribute("data-car")) { var tv = (W.myCars || []).filter(function (q) { return q.u === b.getAttribute("data-car") && q.v && !q.v.off; })[0]; closePanel(); if (tv && W.cur === 0) E.tapVeh(tv.v.i); else toast(t("Go outside to your vehicle.", "Keluar menuju kendaraan Anda."), 2600); }
         else if (b.hasAttribute("data-reset")) { c.applyLook(player, {}); saveLook(); sync(); }
         else if (b.hasAttribute("data-done") || b.classList.contains("kk-x")) closePanel();
       });
@@ -7699,7 +7816,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
       if (!state.visible || document.hidden) { state.last = now; return; }
       var raw = Math.min(0.1, (now - state.last) / 1000); state.last = now; dtS += (raw - dtS) * 0.25; var dt = Math.min(0.05, dtS);
       frameEma += (raw * 1000 - frameEma) * 0.06; state.pt = (state.pt || 0) + raw;
-      if (gfx === "auto" && state.pt > 0.6) { state.pt = 0; state.cool = Math.max(0, (state.cool || 0) - 0.6); var np = curPR, lo = Math.min(maxPR, 0.95); if (frameEma > 23 && curPR > lo) { np = Math.max(lo, curPR * 0.9); state.cool = 5; } else if (frameEma < 18.6 && curPR < maxPR && state.cool <= 0) np = Math.min(maxPR, curPR * 1.1); if (Math.abs(np - curPR) > 0.01) { curPR = np; renderer.setPixelRatio(curPR); resize(); } }
+      if (gfx === "auto" && state.pt > 0.6) { state.pt = 0; state.cool = Math.max(0, (state.cool || 0) - 0.6); var np = curPR, lo = Math.min(maxPR, frameEma > 40 ? 0.6 : 0.95);   /* a very slow screen may drop further, down to 60% of the pixels */ if (frameEma > 23 && curPR > lo) { np = Math.max(lo, curPR * 0.9); state.cool = 5; } else if (frameEma < 18.6 && curPR < maxPR && state.cool <= 0) np = Math.min(maxPR, curPR * 1.1); if (Math.abs(np - curPR) > 0.01) { curPR = np; renderer.setPixelRatio(curPR); resize(); } }
       state.t += dt; var t = state.t;
       state.idle += dt;
       if (Math.abs(state.tod - state.todGoal) > 0.001 || W.rainDirty) { W.rainDirty = false; state.tod += clamp(state.todGoal - state.tod, -dt * 0.45, dt * 0.45); applyTod(state.tod); }
@@ -8484,15 +8601,26 @@ window.KK_INTRO_SYMS = { flag: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
     var S = snd(); if (!S) return;
     var go2 = function () { if (root) { S.page("i_music"); sndBtn(); } };
     go2(); if (S.ready && S.ready.then) S.ready.then(go2, go2);
-    /* browsers block sound until the visitor taps, clicks or presses a key once: show a clear hint until the music really plays */
-    if (S.playing && root && !root.querySelector(".ki-tapsnd") && S.anyPage()) {
-      var h = el('<div class="ki-tapsnd" style="position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:5;padding:10px 18px;border-radius:999px;background:rgba(20,10,35,.88);border:1px solid #e0b64d;color:#ffe9b0;font:600 15px Georgia,serif;text-align:center;pointer-events:none;animation:kkTapPulse 1.6s ease-in-out infinite;max-width:90vw">\uD83D\uDD0A ' + T("Tap or click anywhere to play the music", "Ketuk atau klik di mana saja untuk memutar musik") + '</div>');
-      if (!document.getElementById("kkTapCss")) { var st2 = document.createElement("style"); st2.id = "kkTapCss"; st2.textContent = "@keyframes kkTapPulse{0%,100%{opacity:.55;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.05)}}"; document.head.appendChild(st2); }
-      root.appendChild(h);
-      var tm = setInterval(function () { if (!root || !root.isConnected) { clearInterval(tm); h.remove(); return; } if (S.isMuted() || S.playing()) { clearInterval(tm); h.remove(); } }, 300);
-      var wake = function () { try { S.page("i_music"); } catch (e) {} };
-      ["pointerdown", "keydown", "touchend"].forEach(function (ev) { document.addEventListener(ev, wake, { once: true, capture: true }); });
-    }
+    /* browsers block sound until the visitor taps, clicks or presses a key once: show a clear hint whenever a song is set but is not really playing yet
+       (checked again and again, because the song list may arrive a moment after the intro opens) */
+    if (!S.playing || !root || root._tapWatch) return;
+    var hint = null, tries = 0;
+    if (!document.getElementById("kkTapCss")) { var st2 = document.createElement("style"); st2.id = "kkTapCss"; st2.textContent = "@keyframes kkTapPulse{0%,100%{opacity:.55;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.05)}}"; document.head.appendChild(st2); }
+    root._tapWatch = setInterval(function () {
+      if (!root || !root.isConnected) { clearInterval(this_); if (hint) hint.remove(); return; }
+      tries++;
+      var need = !S.isMuted() && S.anyPage() && !S.playing() && tries > 2;                 /* ~1 s grace so music that can start by itself is not flagged */
+      if (need && !hint) {
+        hint = el('<div class="ki-tapsnd" style="position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:5;padding:10px 18px;border-radius:999px;background:rgba(20,10,35,.88);border:1px solid #e0b64d;color:#ffe9b0;font:600 15px Georgia,serif;text-align:center;pointer-events:none;animation:kkTapPulse 1.6s ease-in-out infinite;max-width:90vw">\uD83C\uDFB5 ' + esc(T("Tap or click anywhere to play the music", "Ketuk atau klik di mana saja untuk memutar musik")) + "</div>");
+        root.appendChild(hint);
+      } else if (!need && hint) { hint.remove(); hint = null; }
+    }, 400);
+    var this_ = root._tapWatch;
+    var wake = function () {
+      if (!root || !root.isConnected) { ["pointerdown", "keydown", "touchend", "click"].forEach(function (ev) { document.removeEventListener(ev, wake, true); }); return; }   /* only while the intro is open */
+      try { S.page("i_music"); } catch (e) {}
+    };
+    ["pointerdown", "keydown", "touchend", "click"].forEach(function (ev) { document.addEventListener(ev, wake, { capture: true }); });
   }
 
   /* ---------- picture transition on the title slide.
