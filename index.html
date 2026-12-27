@@ -1545,7 +1545,7 @@ window.KK_DEFAULTS.sounds = {};
   };
   S.ready = S.load();
   /* browsers refuse sound until the visitor does something: on the first tap, click or key press, retry the song that should be playing right now */
-  ["pointerdown", "keydown", "touchend", "click"].forEach(function (ev) { document.addEventListener(ev, function () { kick(); var w = winner(); if (w && st[w] && st[w].a.paused) playEl(st[w].a); }, true); });
+  ["pointerdown", "pointerup", "mousedown", "mouseup", "keydown", "touchend", "click"].forEach(function (ev) { document.addEventListener(ev, function () { kick(); var w = winner(); if (w && st[w] && st[w].a.paused) playEl(st[w].a); }, true); });
 })();
 
 </script>
@@ -8782,10 +8782,10 @@ window.KK_INTRO_SYMS = { flag: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
     }, 400);
     var this_ = root._tapWatch;
     var wake = function () {
-      if (!root || !root.isConnected) { ["pointerdown", "keydown", "touchend", "click"].forEach(function (ev) { document.removeEventListener(ev, wake, true); }); return; }   /* only while the intro is open */
+      if (!root || !root.isConnected) { ["pointerdown", "pointerup", "mousedown", "mouseup", "keydown", "touchend", "click"].forEach(function (ev) { document.removeEventListener(ev, wake, true); }); return; }   /* only while the intro is open */
       try { S.page("i_music"); } catch (e) {}
     };
-    ["pointerdown", "keydown", "touchend", "click"].forEach(function (ev) { document.addEventListener(ev, wake, { capture: true }); });
+    ["pointerdown", "pointerup", "mousedown", "mouseup", "keydown", "touchend", "click"].forEach(function (ev) { document.addEventListener(ev, wake, { capture: true }); });
   }
 
   /* ---------- picture transition on the title slide.
