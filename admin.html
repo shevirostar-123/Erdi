@@ -700,6 +700,7 @@ window.KK_SOUND_SLOTS = [
   { id: "a_instrument", en: "Playing the instruments", idn: "Memainkan alat musik", note: "Plays once." },
   { id: "a_donate", en: "Opening the Donation Box", idn: "Membuka kotak donasi", note: "Plays once." },
   { id: "a_surchod", loop: 1, en: "Sur-chod puja at the bonfire", idn: "Puja Sur-chod di api unggun", note: "Repeats while the puja at the bonfire goes on. Only this song plays then (the bonfire song is silenced). If empty, the \"A puja is going on\" song is used." },
+  { id: "a_marme", loop: 1, en: "Marme Monlam (butter-lamp prayer)", idn: "Marme Monlam (doa lampu mentega)", note: "Repeats while the lights are off and everyone raises their lamps in the Marme Monlam puja (floor 2). If empty, the built-in chanting is used." },
   { id: "a_lift", en: "Using the lift", idn: "Memakai lift", note: "Plays once." },
   { id: "a_stairs", en: "Climbing the stairs", idn: "Naik tangga", note: "Plays once. Replaces the three footstep thuds." },
   { g: "Sound effects (replace the built-in sounds)" },
@@ -1504,7 +1505,7 @@ window.KK_INTRO_SYMS = { flag: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
     intro: ["i_music", "i_s1", "i_s2", "i_s3", "i_s4", "i_s5", "i_s6", "i_tap", "i_door"],
     about: ["w_about"], lineage: ["w_lineage"], karmapas: ["w_karmapas"], structure: ["w_structure"], teachings: ["w_teachings"], masters: ["w_masters"],
     gallery: ["w_gallery"], donate: ["w_donate"], events: ["w_events"], site: ["w_music", "w_home"],
-    prayers: ["a_puja", "a_surchod", "s_chant"], zhambala: ["p_floor1", "a_eat"], sakyamuni: ["p_floor5", "a_prostrate"]
+    prayers: ["a_puja", "a_surchod", "a_marme", "s_chant"], zhambala: ["p_floor1", "a_eat"], sakyamuni: ["p_floor5", "a_prostrate"]
   };
   async function songBox(key, host) {
     var ids = SONGS_FOR[key]; if (!ids || !host) return;
