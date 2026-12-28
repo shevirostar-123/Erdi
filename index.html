@@ -3883,8 +3883,8 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
           if (cat) { for (var k = 0; k < 4; k++) { var seg = sp(tail, 0.036 * S * (1 - k * 0.06), 0, k * 0.075 * S, -k * 0.035 * S, k === 3 ? mB : mF, 1, 1.6, 1); } tail.rotation.x = -0.55; }
           else { var tc = cone(tail, 0.045 * S, 0.3 * S, 0, 0.13 * S, -0.04, mF, 8); tc.rotation.x = -0.1; tail.rotation.x = -0.7; sp(tail, 0.03 * S, 0, 0.28 * S, -0.045, mB); }
           if (!cat && PR() < 0.6) { var col = cy(body, 0.07 * S, 0.075 * S, 0.035, 0, H + 0.1 * S, 0.17 * S, M([0xc83a3a, 0x2f6fb5, 0x3aa05a][(PR() * 3) | 0], { r: 0.6 }), 12); col.rotation.x = 0.9; }
-          var sc = young ? 0.58 : 1; g.scale.setScalar(sc * 1.35);
-          return { g: g, body: body, hd: hd, legs: legs, tail: tail, H: H, young: young, scale: sc * 1.35 };
+          var sc = young ? 0.58 : 1; g.scale.setScalar(sc * 2.1);
+          return { g: g, body: body, hd: hd, legs: legs, tail: tail, H: H, young: young, scale: sc * 2.1 };
         }
         var plan = [["cat", 0, 0], ["cat", 1, 0], ["kitten", 0, 1], ["dog", 0, 0], ["dog", 1, 0], ["pup", 1, 1]];
         plan.forEach(function (d, i) {
@@ -3905,7 +3905,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
           var o = pets[+k]; loadDog(DOGM[k], function (gl) {
             try {
               var m = c.GL.clone(gl.scene), bb = new THREE.Box3(), tv = new THREE.Vector3(); m.updateMatrixWorld(true); m.traverse(function (n) { if (n.isBone) { n.getWorldPosition(tv); bb.expandByPoint(tv); } }); if (bb.isEmpty()) bb.setFromObject(m);
-              var box = bb, len = Math.max(box.max.z - box.min.z, 0.001) * 1.18, ht = Math.max(box.max.y - box.min.y, 0.001), sc = (o.young ? 0.72 : 1.0) * 1.15 / len;
+              var box = bb, len = Math.max(box.max.z - box.min.z, 0.001) * 1.18, ht = Math.max(box.max.y - box.min.y, 0.001), sc = (o.young ? 0.72 : 1.0) * 1.8 / len;
               var wrap = new THREE.Group(); wrap.add(m); m.scale.setScalar(sc); m.position.y = -box.min.y * sc; wrap.scale.setScalar(1);
               m.traverse(function (n) { if (n.isMesh) { n.castShadow = false; n.frustumCulled = false; } });
               var mix = new THREE.AnimationMixer(m), act = {}; gl.animations.forEach(function (cl) { var nm = cl.name.split("|").pop(); act[nm] = mix.clipAction(cl); });
@@ -6703,7 +6703,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
         if (Math.random() < 0.5) addMerit(1);
       }, 1100);
     }
-    function petGo(o) { if (o.st === "away" || W.cur !== 0 || me.ride) return; c.goNear(o.x, o.z, function () { if (o.st !== "away") petTalk(o.i); }, 0.85); }
+    function petGo(o) { if (o.st === "away" || W.cur !== 0 || me.ride) return; c.goNear(o.x, o.z, function () { if (o.st !== "away") petTalk(o.i); }, 1.0); }
     E.tapPet = function (i) { var o = W.pets && W.pets[i]; if (o) petGo(o); };
     function nearPet() { if (W.cur !== 0 || !W.pets) return null; var best = null, bd = 2.0; W.pets.forEach(function (o) { if (o.st === "away" || !o.g.visible) return; var d = Math.hypot(me.x - o.x, me.z - o.z); if (d < bd) { bd = d; best = o; } }); return best ? { o: best, d: bd } : null; }
     ACT.petpet = ["🐾", function () { var n = nearPet(); return n ? (n.o.kind === "cat" ? t("Pet the cat", "Elus kucing") : t("Pet the dog", "Elus anjing")) : t("Pet", "Elus"); }, function () { var n = nearPet(); if (n) petGo(n.o); }];
