@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Karma Kagyu Dharma</title>
@@ -3894,6 +3895,28 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
           b.g.visible = false; OUT.add(b.g); pets.push(o);
         });
         pets[2].mom = pets[0]; pets[5].mom = pets[3];
+        /* real dog models (Quaternius, CC0): Husky + Shiba Inu with walk / idle / head-low animations; the procedural dog stays as the fallback */
+        var DOGM = { 3: "Husky", 4: "ShibaInu", 5: "ShibaInu" }, dogCache = {};
+        function loadDog(name, cb) {
+          if (!c.GL) return; var e = dogCache[name]; if (e && e.g) return cb(e.g); if (e) { e.q.push(cb); return; } e = dogCache[name] = { q: [cb] };
+          try { new c.GL.Loader().load("models/" + name + ".glb", function (gl) { e.g = gl; e.q.forEach(function (f) { f(gl); }); e.q = []; }, undefined, function () { }); } catch (er) { }
+        }
+        Object.keys(DOGM).forEach(function (k) {
+          var o = pets[+k]; loadDog(DOGM[k], function (gl) {
+            try {
+              var m = c.GL.clone(gl.scene), bb = new THREE.Box3(), tv = new THREE.Vector3(); m.updateMatrixWorld(true); m.traverse(function (n) { if (n.isBone) { n.getWorldPosition(tv); bb.expandByPoint(tv); } }); if (bb.isEmpty()) bb.setFromObject(m);
+              var box = bb, len = Math.max(box.max.z - box.min.z, 0.001) * 1.18, ht = Math.max(box.max.y - box.min.y, 0.001), sc = (o.young ? 0.72 : 1.0) * 1.15 / len;
+              var wrap = new THREE.Group(); wrap.add(m); m.scale.setScalar(sc); m.position.y = -box.min.y * sc; wrap.scale.setScalar(1);
+              m.traverse(function (n) { if (n.isMesh) { n.castShadow = false; n.frustumCulled = false; } });
+              var mix = new THREE.AnimationMixer(m), act = {}; gl.animations.forEach(function (cl) { var nm = cl.name.split("|").pop(); act[nm] = mix.clipAction(cl); });
+              o.g.add(wrap); o.B.body.visible = false; o.M = { wrap: wrap, mix: mix, act: act, cur: null, h: ht * sc };
+              o.g.scale.setScalar(o.sc == null ? 1 : o.sc * 1);   /* the model carries its own size: undo the procedural scale */
+              o.B.scale = 1; o.bh = o.M.h + 0.35; if (!o.g.visible) o.g.scale.setScalar(1);
+              playDog(o, "Idle", 0);
+            } catch (er) { console.warn("dog model", er); }
+          });
+        });
+        function playDog(o, name, fade) { var M2 = o.M, a = M2.act[name]; if (!a || M2.cur === name) return; var prev = M2.cur && M2.act[M2.cur]; M2.cur = name; a.reset().setEffectiveWeight(1).play(); if (prev) a.crossFadeFrom(prev, fade == null ? 0.25 : fade, false); }
         /* where each kind of spot is: 0 = front lawn / forecourt, 1 = pavement in front of the gate, 2 = far side of the street */
         var ZONES = [[-7, 7, 6, 21.5], [-26, 26, 24.7, 26.0], [-24, 24, 34.2, 37.4]];
         function free(x, z, r) { if (W.blocked(x, z)) return false; var q = { x: x, z: z }; c.pushOut(q, r || 0.35, W.cols[0]); return Math.hypot(q.x - x, q.z - z) < 0.02; }
@@ -3942,6 +3965,11 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
             B.tail.rotation.y = Math.sin(tt * tspd + o.ph) * wag * (o.kind === "dog" ? 1 : 0.9); if (o.kind === "cat") B.tail.rotation.x = -0.55 + Math.sin(tt * 1.4 + o.ph) * 0.12 + (o.react > 0 ? 0.5 : 0);
             B.hd.rotation.x = (moving ? 0.05 : -0.04) + (o.react > 0 ? 0.22 : 0) + Math.sin(tt * 0.9 + o.ph) * 0.03; B.hd.rotation.y = (moving ? Math.sin(tt * 1.7 + o.ph) * 0.12 : Math.sin(tt * 0.6 + o.ph) * 0.35 * (dp > 5 ? 1 : 0.3));
             var tg = B.hd.userData.tongue; if (tg) tg.visible = o.react > 0 || (moving && spd > 1.6);
+            if (o.M) {
+              o.M.mix.update(dt); o.B.body.visible = false;
+              var want = o.react > 0 ? "Idle_2_HeadLow" : moving ? "Walk" : (o.sit && o.t > 1.5 ? "Idle_2" : "Idle"); if (want === "Idle_2" && (o.i % 2)) want = "Idle"; playDog(o, want);
+              if (o.M.act.Walk) o.M.act.Walk.timeScale = moving ? Math.max(0.6, spd / 1.5) : 1; o.g.position.y = 0;
+            }
             o.ht.position.set(0, 0.45, 0);
           }
         });
@@ -7385,7 +7413,9 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     if (!webglOK()) return false;
     var THREE;
     try { THREE = await import(THREE_URL); } catch (e) { console.warn("three.js could not be loaded", e); return false; }
-    try { S = build(THREE, opts); } catch (e) { console.warn("3D scene failed", e); S = null; return false; }
+    var GL = null;   /* real 3D models (glTF) are optional: if the loader cannot be fetched the built-in procedural models are used */
+    try { var gm = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js"), sm = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js"); GL = { Loader: gm.GLTFLoader, clone: sm.clone }; } catch (e) { console.warn("glTF loader not available", e); }
+    try { S = build(THREE, opts, GL); } catch (e) { console.warn("3D scene failed", e); S = null; return false; }
     KK3D.active = true;
     return true;
   };
@@ -7417,7 +7447,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
   function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
   function angDiff(a, b) { var d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
 
-  function build(THREE, opts) {
+  function build(THREE, opts, GL) {
     var host = opts.host, LAMPS = 9, R = rng(11);
     var narrow = window.innerWidth < 700;
     var coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
@@ -7742,7 +7772,7 @@ window.KK_TERGAR_URL = window.KK_TERGAR_URL || "https://shevirostar-123.github.i
     function goNear(x, z, fn, r) { if (Math.hypot(me.x - x, me.z - z) < (r || 1.2)) { fn && fn(); return; } me.target = { x: x, z: z }; me.after = fn; me.afterR = r || 0.45; }
 
     /* ---------- the world (building, street) and its interface (HUD, prayers) ---------- */
-    var W = KK3D._world({ applyLook: applyLook, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, makePerson: makePerson, SKINS: SKINS, setPose: setPose, setSit: setSit, animateWalker: animateWalker, blob: blob, label: label, R: R, hitTargets: hitTargets, envTex: envTex, mGoldB: mGoldB, mRobe: mRobe, pushOut: function (p, r, cols) { pushOut(p, r, cols); } });
+    var W = KK3D._world({ GL: GL, applyLook: applyLook, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, makePerson: makePerson, SKINS: SKINS, setPose: setPose, setSit: setSit, animateWalker: animateWalker, blob: blob, label: label, R: R, hitTargets: hitTargets, envTex: envTex, mGoldB: mGoldB, mRobe: mRobe, pushOut: function (p, r, cols) { pushOut(p, r, cols); } });
     W.me = me;
     var E = KK3D._ui({ applyLook: applyLook, DEFAULT_LOOK: DEFAULT_LOOK, SKINS: SKINS, THREE: THREE, scene: scene, camera: camera, renderer: renderer, host: host, opts: opts, state: state, me: me, player: player, clamp: clamp, angDiff: angDiff, additive: additive, texWarm: texWarm, texSun: texSun, hemi: hemi, ambient: ambient, sunLight: sunLight, setPose: setPose, goals: goals, narrow: narrow, goNear: goNear, getYaw: function () { return userYaw; }, setSit: setSit, snapRig: function () { snapRig(); }, getYaw: function () { return userYaw; }, setSit: setSit, setYaw: setYaw, setFocus: function (x, y, z) { state.focus = x == null ? null : { x: x, y: y, z: z }; }, applyTod: function (t) { applyTod(t); }, setDayGoal: function (d) { state.todGoal = d ? 1 : 0; }, getGfx: function () { return gfx; }, getSpd: function () { return spdMul; }, setSpd: function (v) { spdMul = v; try { localStorage.setItem("kk_spd", String(v)); } catch (e) {} }, setGfx: function (v) { gfx = v; try { localStorage.setItem("kk_gfx", v); } catch (e) {} applyGfx(); }, gfxInfo: function () { return { pr: curPR, dpr: dpr0, w: renderer.domElement.width, h: renderer.domElement.height }; } }, W);
     if (window.KK_MODE === "tergar" && W.tgSpawn) { me.x = W.tgSpawn.stopT[0]; me.z = W.tgSpawn.stopT[1]; me.rot = Math.PI; }
