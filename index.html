@@ -1326,6 +1326,7 @@ window.KK_DEFAULTS.sounds = {};
     var path = folder + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
     var up = await KK.sb.storage.from("media").upload(path, blob, { contentType: blob.type || "image/png", upsert: false });
     if (up.error) throw up.error;
+    try { KK.sb.rpc("log_admin_event", { p_action: "uploaded photo", p_target: path }); } catch (e) {}
     return KK.sb.storage.from("media").getPublicUrl(path).data.publicUrl;
   };
   /* Upload a song / sound to the public "sounds" bucket (admin only). Returns public URL. */
@@ -1334,6 +1335,7 @@ window.KK_DEFAULTS.sounds = {};
     var path = "audio/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
     var up = await KK.sb.storage.from("sounds").upload(path, file, { contentType: file.type || "audio/mpeg", upsert: false });
     if (up.error) throw up.error;
+    try { KK.sb.rpc("log_admin_event", { p_action: "uploaded song", p_target: file.name || path }); } catch (e) {}
     return KK.sb.storage.from("sounds").getPublicUrl(path).data.publicUrl;
   };
   KK.resize = function (file, maxSide) {

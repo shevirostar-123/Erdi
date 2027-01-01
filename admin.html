@@ -811,6 +811,7 @@ window.KK_DEFAULTS.sounds = {};
     var path = folder + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
     var up = await KK.sb.storage.from("media").upload(path, blob, { contentType: blob.type || "image/png", upsert: false });
     if (up.error) throw up.error;
+    try { KK.sb.rpc("log_admin_event", { p_action: "uploaded photo", p_target: path }); } catch (e) {}
     return KK.sb.storage.from("media").getPublicUrl(path).data.publicUrl;
   };
   /* Upload a song / sound to the public "sounds" bucket (admin only). Returns public URL. */
@@ -819,6 +820,7 @@ window.KK_DEFAULTS.sounds = {};
     var path = "audio/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
     var up = await KK.sb.storage.from("sounds").upload(path, file, { contentType: file.type || "audio/mpeg", upsert: false });
     if (up.error) throw up.error;
+    try { KK.sb.rpc("log_admin_event", { p_action: "uploaded song", p_target: file.name || path }); } catch (e) {}
     return KK.sb.storage.from("sounds").getPublicUrl(path).data.publicUrl;
   };
   KK.resize = function (file, maxSide) {
@@ -1284,6 +1286,9 @@ window.KK_INTRO_SYMS = { flag: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
     { id: "payments", label: "Payment notices", custom: openPayments },
     { g: "Visitors" },
     { id: "visitors", label: "👥 Visitor counter", custom: openVisitors },
+    { g: "Admin team" },
+    { id: "users", label: "🔑 Admin users", custom: openUsers },
+    { id: "log", label: "📜 Activity log (7 days)", custom: openLog },
     { g: "Account" },
     { id: "account", label: "Password & sign out", custom: openAccount }
   ];
@@ -1699,6 +1704,73 @@ window.KK_INTRO_SYMS = { flag: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
       list.map(function (o) { return "<tr style='border-top:1px solid #ddd'><td>" + esc(o.ip) + "</td><td><b>" + o.visits + "</b></td><td>" + o.days + "</td><td>" + esc(new Date(o.first).toLocaleString()) + "</td><td>" + esc(new Date(o.last).toLocaleString()) + "</td><td>" + esc(dev(o.ua)) + "</td></tr>"; }).join("") + "</table></div>" : '<p class="muted">No visits recorded yet.</p>');
   }
 
+
+  /* ---------- admin users (created through the admin-users edge function) ---------- */
+  async function callUsers(body) {
+    var s = (await sb.auth.getSession()).data.session;
+    var r = await fetch(KK_CFG_URL() + "/functions/v1/admin-users", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (s ? s.access_token : ""), apikey: window.KK_CONFIG ? window.KK_CONFIG.SUPABASE_ANON_KEY : "" }, body: JSON.stringify(body) });
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error(j.error || ("Error " + r.status));
+    return j;
+  }
+  function KK_CFG_URL() { return (window.KK_CONFIG || window.KK_CFG || {}).SUPABASE_URL || ""; }
+  async function openUsers() {
+    ctx.root = null;
+    panel.innerHTML = "<h1>Admin users</h1><p>Loading…</p>";
+    var me = ((await sb.auth.getUser()).data.user || {}).email || "", list = [];
+    try { list = (await callUsers({ action: "list" })).users; } catch (e) { panel.innerHTML = '<h1>Admin users</h1><p class="msg">' + esc(errText(e)) + "</p>"; return; }
+    panel.innerHTML = "<h1>Admin users</h1><p class='notice'>Everyone listed here can sign in to this admin page and edit the website. Every change they make is written to the <b>Activity log</b> (kept 7 days).</p>" +
+      "<h2>Current admins</h2><div class='records'>" + list.map(function (u) {
+        var self = u.email.toLowerCase() === me.toLowerCase();
+        return "<div class='pay'><div class='pay-top'><b>" + esc(u.name || u.email) + (self ? " (you)" : "") + "</b></div><div>" + esc(u.email) + (u.phones ? " · " + esc(u.phones) : "") + "</div>" +
+          "<div class='muted'>" + (u.created_at ? "Added " + esc(new Date(u.created_at).toLocaleString()) : "") + (u.created_by ? " by " + esc(u.created_by) : "") + "</div>" +
+          (self ? "" : "<p><button class='btn' data-rm='" + esc(u.email) + "'>Remove access</button></p>") + "</div>";
+      }).join("") + "</div>" +
+      "<h2>Add a new admin</h2><form id='uForm' class='field' style='max-width:420px'>" +
+      "<label for='un'>Name</label><input id='un' required maxlength='120' autocomplete='off'>" +
+      "<label for='ue' style='margin-top:.6rem'>Email (used to sign in)</label><input id='ue' type='email' required autocomplete='off'>" +
+      "<label for='up' style='margin-top:.6rem'>Phone number(s)</label><input id='up' maxlength='200' placeholder='e.g. 628123456789, 0217654321' autocomplete='off'>" +
+      "<label for='upw' style='margin-top:.6rem'>Password (at least 8 characters)</label><input id='upw' type='password' minlength='8' required autocomplete='new-password'>" +
+      "<p class='muted'>Tell the new admin their password yourself. They can change it later under “Password & sign out”.</p>" +
+      "<p><button class='btn primary' type='submit'>Add admin</button></p><p class='msg' id='uMsg'></p></form>";
+    $("#uForm").onsubmit = async function (e) {
+      e.preventDefault();
+      var m = $("#uMsg"), btn = $("button[type=submit]", e.target); m.textContent = ""; btn.disabled = true;
+      try {
+        await callUsers({ action: "create", name: $("#un").value, email: $("#ue").value, phones: $("#up").value, password: $("#upw").value });
+        toast("Admin added."); openUsers();
+      } catch (er) { m.textContent = errText(er); btn.disabled = false; }
+    };
+    $$("[data-rm]", panel).forEach(function (b) {
+      b.onclick = async function () {
+        if (!confirm("Remove admin access and the account of " + b.dataset.rm + "?")) return;
+        try { await callUsers({ action: "remove", email: b.dataset.rm }); toast("Removed."); openUsers(); } catch (er) { toast(errText(er), true); }
+      };
+    });
+  }
+
+  /* ---------- activity log (who changed what and when; kept 7 days) ---------- */
+  async function openLog() {
+    ctx.root = null;
+    panel.innerHTML = "<h1>Activity log</h1><p>Loading…</p>";
+    try { await sb.rpc("purge_admin_log"); } catch (e) {}
+    var r = await sb.from("admin_log").select("*").gte("at", new Date(Date.now() - 7 * 864e5).toISOString()).order("at", { ascending: false }).limit(1000);
+    if (r.error) { panel.innerHTML = '<p class="msg">' + esc(errText(r.error)) + "</p>"; return; }
+    var rows = r.data || [], who = {};
+    rows.forEach(function (x) { who[x.who] = 1; });
+    panel.innerHTML = "<h1>Activity log</h1><p class='notice'>Shows which admin made which change, with date and time. Entries older than <b>7 days</b> are deleted automatically. Times are in your local time zone.</p>" +
+      "<p><label>Admin: <select id='lgWho'><option value=''>Everyone</option>" + Object.keys(who).sort().map(function (w) { return "<option>" + esc(w) + "</option>"; }).join("") + "</select></label> <span class='muted' id='lgN'></span></p>" +
+      "<div style='overflow-x:auto'><table style='width:100%;border-collapse:collapse;font-size:14px'><thead><tr style='text-align:left'><th>Date & time</th><th>Admin</th><th>What</th><th>Where</th><th>Details</th></tr></thead><tbody id='lgB'></tbody></table></div>";
+    function draw() {
+      var f = $("#lgWho").value, v = rows.filter(function (x) { return !f || x.who === f; });
+      $("#lgN").textContent = v.length + " entries";
+      $("#lgB").innerHTML = v.length ? v.map(function (x) {
+        return "<tr style='border-top:1px solid #ddd;vertical-align:top'><td style='white-space:nowrap'>" + esc(new Date(x.at).toLocaleString()) + "</td><td>" + esc(x.who) + "</td><td><b>" + esc(x.action) + "</b></td><td>" + esc(x.target || "") + "</td><td>" + esc(x.detail || "") + "</td></tr>";
+      }).join("") : "<tr><td colspan='5' class='muted'>Nothing yet.</td></tr>";
+    }
+    $("#lgWho").onchange = draw; draw();
+  }
+
   async function openAccount() {
     ctx.root = null;
     var u = (await sb.auth.getUser()).data.user;
@@ -1706,7 +1778,7 @@ window.KK_INTRO_SYMS = { flag: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
       '<form id="pwForm" class="field" style="max-width:380px"><label for="pw1">New password</label><input id="pw1" type="password" minlength="8" autocomplete="new-password" required>' +
       '<label for="pw2" style="margin-top:.6rem">Repeat the new password</label><input id="pw2" type="password" minlength="8" autocomplete="new-password" required>' +
       '<p><button class="btn primary" type="submit">Change password</button></p><p class="msg" id="pwMsg"></p></form>' +
-      '<p class="notice">To add another admin: in Supabase open <b>Authentication → Users → Add user</b>, then add their email to the <code>admins</code> table (see README.md).</p>';
+      '<p class="notice">To add another admin, open the <b>Admin users</b> tab.</p>';
     $("#pwForm").onsubmit = async function (e) {
       e.preventDefault();
       var a = $("#pw1").value, b = $("#pw2").value, m = $("#pwMsg");
@@ -1734,7 +1806,7 @@ window.KK_INTRO_SYMS = { flag: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
     var r = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
     btn.disabled = false;
     if (r.error) m.textContent = /invalid/i.test(r.error.message) ? "Wrong email or password." : errText(r.error);
-    else { f.password.value = ""; route(); }
+    else { f.password.value = ""; try { await sb.rpc("log_admin_event", { p_action: "signed in" }); } catch (x) {} route(); }
   });
   $("#forgotBtn").addEventListener("click", async function () {
     var email = $("#loginForm").email.value.trim(), m = $("#loginMsg");
